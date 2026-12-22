@@ -566,18 +566,33 @@
               morphCtx.fill();
             }
 
-            const isEn = document.body.classList.contains('en');
-            const chordText = activeChordNames.length ? `${activeChordNames.slice(0, 3).join(' · ')}  ✓` : 'C4 · E4 · G4  ✓';
-            morphCtx.fillStyle = `rgba(245, 239, 228, ${hudA.toFixed(3)})`;
-            morphCtx.font = '700 12px "Plus Jakarta Sans", sans-serif';
-            morphCtx.textAlign = 'left';
-            morphCtx.textBaseline = 'middle';
-            morphCtx.fillText(`${isEn ? 'Wait Mode' : 'Chờ nốt'}  ·  ${chordText}`, wfLeft + 70, barY + 13);
+      // Live progress & accuracy badge right inside Act 4 Practice Console (top right)
+      const isEn = document.body.classList.contains('en');
+      const chordText = activeChordNames.length ? `${activeChordNames.slice(0, 3).join(' · ')}  ✓` : 'C4 · E4 · G4  ✓';
+      morphCtx.fillStyle = `rgba(245, 239, 228, ${hudA.toFixed(3)})`;
+      morphCtx.font = '700 12px "Plus Jakarta Sans", sans-serif';
+      morphCtx.textAlign = 'left';
+      morphCtx.textBaseline = 'middle';
+      morphCtx.fillText(`${isEn ? 'Wait Mode' : 'Chờ nốt'}  ·  ${chordText}`, wfLeft + 70, barY + 13);
 
-            morphCtx.fillStyle = `rgba(245, 216, 150, ${(hudA * 0.92).toFixed(3)})`;
-            morphCtx.font = '600 11px "Plus Jakarta Sans", sans-serif';
-            morphCtx.textAlign = 'right';
-            morphCtx.fillText(isEn ? '23 Units · 74 Lessons' : '23 Chặng · 74 Bài', wfLeft + wfW - 6, barY + 13);
+      // Animated mini emerald accuracy ring + percentage (96% · 12p)
+      const ringCx = wfLeft + wfW - 118;
+      const ringCy = barY + 13;
+      morphCtx.beginPath();
+      morphCtx.arc(ringCx, ringCy, 7.5, 0, Math.PI * 2);
+      morphCtx.strokeStyle = `rgba(245, 239, 228, ${(hudA * 0.16).toFixed(3)})`;
+      morphCtx.lineWidth = 2.2;
+      morphCtx.stroke();
+      morphCtx.beginPath();
+      morphCtx.arc(ringCx, ringCy, 7.5, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * 0.96 * hudA);
+      morphCtx.strokeStyle = `rgba(62, 224, 158, ${hudA.toFixed(3)})`;
+      morphCtx.lineWidth = 2.2;
+      morphCtx.stroke();
+
+      morphCtx.fillStyle = `rgba(245, 216, 150, ${(hudA * 0.94).toFixed(3)})`;
+      morphCtx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+      morphCtx.textAlign = 'right';
+      morphCtx.fillText(isEn ? '96% · 23 Units' : '96% · 23 Chặng', wfLeft + wfW - 6, barY + 13);
           }
 
           morphCtx.strokeStyle = `rgba(245, 239, 228, ${(kbAlpha * 0.055).toFixed(3)})`;
@@ -1164,7 +1179,13 @@
     animateBeat('b3', smoothstep(0.28, 0.335, p), smoothstep(0.39, 0.425, p), rm);
     animateBeat('b4', smoothstep(0.43, 0.48, p), smoothstep(0.54, 0.57, p), rm);
     animateBeat('b5', smoothstep(0.57, 0.62, p), smoothstep(0.68, 0.71, p), rm);
-    animateBeat('b6', smoothstep(0.715, 0.76, p), smoothstep(0.81, 0.845, p), rm);
+    const b6In = smoothstep(0.715, 0.76, p);
+    animateBeat('b6', b6In, smoothstep(0.81, 0.845, p), rm);
+    const goalArc = document.getElementById('goal-ring-arc');
+    if (goalArc && b6In > 0.01) {
+      const fillP = rm || isScreenshot ? 1 : easeOutCubic(b6In);
+      goalArc.style.strokeDashoffset = lerp(119.4, 16, fillP).toFixed(1);
+    }
 
     // =========================================================================
     // ACT 7 FINALE: ETUDIA LOGO LAUNCHES & ROTATES -90° OUT OF STUDENT'S IPHONE
