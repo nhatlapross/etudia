@@ -1,22 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Etudia">
   <defs>
-    <linearGradient id="etGold" x1="12" y1="12" x2="52" y2="38" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#f3d48b"/>
-      <stop offset="52%" stop-color="#d9a441"/>
-      <stop offset="100%" stop-color="#b98126"/>
+    <linearGradient id="etGold" x1="11" y1="11.5" x2="15" y2="52.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f7de9c"/>
+      <stop offset="48%" stop-color="#dfa944"/>
+      <stop offset="100%" stop-color="#b88124"/>
     </linearGradient>
-    <linearGradient id="etIvory" x1="14" y1="42" x2="50" y2="52" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#f7f2e8"/>
-      <stop offset="100%" stop-color="#dfd7c8"/>
+    <linearGradient id="etIvoryTop" x1="17.4" y1="11.5" x2="52.4" y2="20.3" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#e8e0cf"/>
+    </linearGradient>
+    <linearGradient id="etIvoryMid" x1="17.4" y1="27.8" x2="45.6" y2="36.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fdf7eb"/>
+      <stop offset="68%" stop-color="#f0d9a8"/>
+      <stop offset="100%" stop-color="#e2ac48"/>
+    </linearGradient>
+    <linearGradient id="etIvoryBot" x1="17.4" y1="43.7" x2="52.4" y2="52.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fcf8f0"/>
+      <stop offset="100%" stop-color="#e2d9c6"/>
+    </linearGradient>
+    <linearGradient id="etEbony" x1="17.4" y1="21.5" x2="36.6" y2="26.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c3549"/>
+      <stop offset="55%" stop-color="#151b28"/>
+      <stop offset="100%" stop-color="#0c1018"/>
     </linearGradient>
   </defs>
-  <!-- Left piano spine + sweeping Grand Piano wing (top bar of E) -->
-  <path d="M14 16 C14 13.79 15.79 12 18 12 H41.5 C48.2 12 51.5 14.9 50.8 18.8 C50.2 21.8 47.4 23 43.2 22.8 C38.5 22.6 34.8 20.6 29.8 20.6 H22.5 V48 C22.5 49.93 20.93 51.5 19 51.5 H17.5 C15.57 51.5 14 49.93 14 48 V16 Z" fill="url(#etGold)"/>
-  <!-- Middle bar of E + crimson wool felt whisper -->
-  <rect x="22.5" y="29" width="21.5" height="6.2" rx="1.6" fill="url(#etGold)"/>
-  <rect x="22.5" y="35.6" width="20.2" height="2" rx="1" fill="#a82730"/>
-  <!-- Bottom bar of E sculpted as warm ivory piano keys -->
-  <rect x="14" y="42.5" width="11.2" height="9" rx="1.8" fill="url(#etIvory)"/>
-  <rect x="26.6" y="42.5" width="11.2" height="9" rx="1.8" fill="url(#etIvory)"/>
-  <rect x="39.2" y="42.5" width="11.2" height="9" rx="1.8" fill="url(#etIvory)"/>
+  <!-- Left brushed champagne-brass fallboard rail & Steinway crimson felt spine -->
+  <rect x="11" y="11.5" width="3.2" height="41" rx="1.6" fill="url(#etGold)"/>
+  <rect x="14.9" y="12.3" width="1.7" height="39.4" rx="0.85" fill="#ba2935"/>
+
+  <!-- Top warm-ivory key forming upper bar of E with sleek grand-piano wing curve -->
+  <path d="M17.4 13.3 C17.4 12.3 18.2 11.5 19.2 11.5 H44 C49.2 11.5 52.4 14.5 52.4 18.4 C52.4 19.5 51.5 20.3 50.3 20.3 H19.2 C18.2 20.3 17.4 19.5 17.4 18.5 V13.3 Z" fill="url(#etIvoryTop)"/>
+
+  <!-- Middle warm-ivory key kissed with champagne gold (active live note) -->
+  <rect x="17.4" y="27.8" width="28.2" height="8.4" rx="2.1" fill="url(#etIvoryMid)"/>
+
+  <!-- Bottom warm-ivory key anchoring the E with matching grand-wing bevel -->
+  <path d="M17.4 45.5 C17.4 44.5 18.2 43.7 19.2 43.7 H50.3 C51.5 43.7 52.4 44.5 52.4 45.6 C52.4 49.5 49.2 52.5 44 52.5 H19.2 C18.2 52.5 17.4 51.7 17.4 50.7 V45.5 Z" fill="url(#etIvoryBot)"/>
+
+  <!-- Two raised sculpted satin-ebony black keys nestled inside the two cavities of E -->
+  <rect x="17.4" y="21.5" width="19.2" height="5" rx="1.35" fill="url(#etEbony)" stroke="#dfa944" stroke-opacity="0.62" stroke-width="0.9"/>
+  <rect x="17.4" y="37.5" width="19.2" height="5" rx="1.35" fill="url(#etEbony)" stroke="#dfa944" stroke-opacity="0.62" stroke-width="0.9"/>
 </svg>
