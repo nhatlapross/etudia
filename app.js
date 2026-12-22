@@ -418,11 +418,11 @@
     const effectiveStage = stageH || kbH * 0.72;
     const bottomMargin = Math.min(6.0, effectiveStage * 0.10);
     const availPalmBelow = Math.max(36.0, effectiveStage - bottomMargin);
-    const maxPalmScaleY = Math.max(rawScale * 0.56, availPalmBelow / (HAND_RIG.palmSize.h * 0.82));
+    const maxPalmScaleY = availPalmBelow / (HAND_RIG.palmSize.h * 0.86);
 
-    const scaleX = rawScale * (0.76 + 0.24 * squat);
-    const scaleY = Math.min(rawScale * 0.68, maxPalmScaleY);
-    const widthScaleBase = Math.min(scaleX, Math.max(boneScale * 1.15, scaleX * 0.80));
+    const scaleX = rawScale * (0.74 + 0.24 * squat);
+    const scaleY = Math.min(rawScale * 0.64, Math.max(rawScale * 0.48, maxPalmScaleY));
+    const widthScaleBase = Math.min(scaleX, Math.max(boneScale * 1.12, scaleX * 0.78));
 
     const palmDrawW = HAND_RIG.palmSize.w * scaleX;
     const palmDrawH = HAND_RIG.palmSize.h * scaleY;
@@ -534,10 +534,12 @@
     // 2. Composite all 6 photorealistic 3D hand parts onto ONE offscreen buffer so joints blend with zero seam darkening!
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const boxPad = Math.max(44, kw * 1.6);
-    const boxLeft = Math.floor(minX - boxPad);
+    const boxLeft = Math.floor(Math.min(minX, sol.palmCenter.x - palmDrawW * 0.55) - boxPad);
+    const boxRight = Math.ceil(Math.max(maxX, sol.palmCenter.x + palmDrawW * 0.55) + boxPad);
     const boxTop = Math.floor(ky + slideY - 12);
-    const boxW = Math.ceil((maxX - minX) + boxPad * 2);
-    const boxH = Math.ceil(kbH + effectiveStage + 48);
+    const boxBot = Math.ceil(Math.max(ky + slideY + kbH + effectiveStage, sol.palmCenter.y + palmDrawH * 0.58) + 16);
+    const boxW = Math.max(64, boxRight - boxLeft);
+    const boxH = Math.max(64, boxBot - boxTop);
     const needW = Math.max(64, Math.ceil(boxW * dpr));
     const needH = Math.max(64, Math.ceil(boxH * dpr));
     if (handOffCanvas.width < needW || handOffCanvas.height < needH) {
