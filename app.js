@@ -568,6 +568,7 @@
           morphCtx.fill();
         }
 
+        const isEn = document.body.classList.contains('en');
         const chordText = activeChordNames.length
           ? `${activeChordNames.slice(0, 3).join(' · ')}  ✓`
           : 'C4 · E4 · G4  ✓';
@@ -575,13 +576,13 @@
         morphCtx.font = '700 12px "Plus Jakarta Sans", sans-serif';
         morphCtx.textAlign = 'left';
         morphCtx.textBaseline = 'middle';
-        morphCtx.fillText(`Wait Mode  ·  ${chordText}`, wfLeft + 70, barY + 13);
+        morphCtx.fillText(`${isEn ? 'Wait Mode' : 'Chờ nốt'}  ·  ${chordText}`, wfLeft + 70, barY + 13);
 
-        // Right badge: 23 Units · 74 Lessons
+        // Right badge: 23 Units · 74 Lessons (bilingual)
         morphCtx.fillStyle = `rgba(245, 216, 150, ${(hudA * 0.92).toFixed(3)})`;
         morphCtx.font = '600 11px "Plus Jakarta Sans", sans-serif';
         morphCtx.textAlign = 'right';
-        morphCtx.fillText('23 Units · 74 Lessons', wfLeft + wfW - 6, barY + 13);
+        morphCtx.fillText(isEn ? '23 Units · 74 Lessons' : '23 Chặng · 74 Bài', wfLeft + wfW - 6, barY + 13);
       }
 
       // Faint vertical lane dividers aligned EXACTLY with white-key boundaries
@@ -748,7 +749,7 @@
 
       morphCtx.fillStyle = `rgba(108, 100, 88, ${(sheetAlpha * lineDraw).toFixed(3)})`;
       morphCtx.font = `600 ${Math.max(6, Math.round(8.5 * curSheetScale))}px "Plus Jakarta Sans", sans-serif`;
-      morphCtx.fillText('ETUDIA · PRINTABLE A4 PDF', 0, -sh * 0.5 + sh * 0.132);
+      morphCtx.fillText('ETUDIA · A4', 0, -sh * 0.5 + sh * 0.132);
 
       // Draw 2 Grand Staff Systems (Treble + Bass) sweeping cleanly left-to-right!
       const marginX = sw * 0.095;
@@ -786,14 +787,6 @@
           });
         }
       });
-
-      // Footer
-      morphCtx.fillStyle = `rgba(132, 123, 110, ${(sheetAlpha * lineDraw).toFixed(3)})`;
-      morphCtx.font = `600 ${Math.max(5.5, Math.round(8 * curSheetScale))}px "Plus Jakarta Sans", sans-serif`;
-      morphCtx.textAlign = 'left';
-      morphCtx.fillText('ALVIN MUSIC', -sw * 0.5 + marginX, sh * 0.5 - sh * 0.048);
-      morphCtx.textAlign = 'right';
-      morphCtx.fillText('A4 · 300 DPI', sw * 0.5 - marginX, sh * 0.5 - sh * 0.048);
 
       morphCtx.restore();
     }
@@ -1237,9 +1230,19 @@
       return;
     }
 
-    render(currentP, 0);
+    // Hard failsafe: loader can NEVER hang even on slow/cached networks
+    const dismissLoader = () => {
+      if (el.loader) el.loader.classList.add('is-ready');
+    };
+    const failsafeTimer = setTimeout(dismissLoader, 1200);
+    try {
+      render(currentP, 0);
+    } catch (_) {
+      dismissLoader();
+    }
     Promise.all(beat0.map(waitImg)).then(() => {
-      el.loader.classList.add('is-ready');
+      clearTimeout(failsafeTimer);
+      dismissLoader();
       setTimeout(warmDecodeOffscreen, 250);
     });
 
