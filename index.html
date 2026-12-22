@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Etudia — Chạm phím thật. Khơi hồn nhạc.</title>
-  <meta name="description" content="Từ âm thanh nhạc cụ, tệp MP3, dòng phím rơi hai tay, luyện tập cùng tay 3D đến sheet nhạc PDF A4 — tất cả hội tụ trong Etudia trên iPhone.">
+  <meta name="description" content="Từ âm thanh nhạc cụ, tệp MP3, dòng phím rơi hai tay, luyện tập cùng tay 3D, bản in PDF A4 đến khoảnh khắc mở Etudia trên iPhone.">
   <meta name="theme-color" content="#080b12">
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Etudia — Real keys. Pure artistry.">
-  <meta property="og:description" content="Follow a melody from raw acoustic resonance to MP3 spectrum, falling two-hand notes, 3D piano practice, A4 sheet PDF, and your iPhone.">
+  <meta property="og:description" content="Follow a melody from raw acoustic resonance to MP3, falling two-hand notes, 3D piano practice, A4 sheet music, teacher and student, into Etudia on iPhone.">
   <meta property="og:image" content="https://nhatlapross.github.io/etudia/assets/brand/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://nhatlapross.github.io/etudia/assets/brand/og-cover.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261222c">
+  <link rel="stylesheet" href="styles.css?v=20261222d">
 </head>
 <body>
   <div id="stage-loader" aria-hidden="true">
@@ -38,7 +38,7 @@
       <span class="lockup-tail">TUDIA</span>
     </a>
 
-    <!-- Live 6-stage metamorphosis story breadcrumb -->
+    <!-- Live 7-stage story breadcrumb -->
     <nav class="story-stepper" id="story-stepper" aria-label="Melody journey stages">
       <button class="step-pill is-active" data-act="0" type="button">
         <span data-lang="vi">Âm thanh</span><span data-lang="en">Sound</span>
@@ -58,7 +58,11 @@
         <span data-lang="vi">Sheet A4</span><span data-lang="en">A4 PDF</span>
       </button>
       <span class="step-arrow" aria-hidden="true">→</span>
-      <button class="step-pill" data-act="5" type="button"><span>iPhone</span></button>
+      <button class="step-pill" data-act="5" type="button">
+        <span data-lang="vi">Thầy &amp; Trò</span><span data-lang="en">Studio</span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">→</span>
+      <button class="step-pill" data-act="6" type="button"><span>Etudia</span></button>
     </nav>
 
     <div class="header-actions">
@@ -73,6 +77,7 @@
   <main id="top">
     <!-- Fixed 4K concert-hall parallax backdrop stage -->
     <div id="stage" aria-hidden="true">
+      <!-- Scene 1: Concert Grand Piano Opening -->
       <section class="scene is-active" id="scene-1">
         <div class="stage-frame">
           <img class="layer layer-scene" id="s1-scene" src="assets/layers/s1-scene-3840.webp" alt="">
@@ -86,6 +91,7 @@
         </div>
       </section>
 
+      <!-- Scene 2: Golden Piano Harp Strings (Acts 2 & 3) -->
       <section class="scene" id="scene-2">
         <div class="stage-frame">
           <img class="layer layer-scene" id="s2-scene" src="assets/layers/s2-scene-3840.webp" alt="">
@@ -93,6 +99,7 @@
         </div>
       </section>
 
+      <!-- Scene 3: Concert Keyboard (Act 4 Practice) -->
       <section class="scene" id="scene-3">
         <div class="stage-frame">
           <img class="layer layer-scene" id="s3-scene" src="assets/layers/s3-scene-3840.webp" alt="">
@@ -101,6 +108,7 @@
         </div>
       </section>
 
+      <!-- Scene 4: Mahogany Desk (Act 5 A4 Sheet) -->
       <section class="scene" id="scene-4">
         <div class="stage-frame">
           <img class="layer layer-scene" id="s4-scene" src="assets/layers/s4-scene-3840.webp" alt="">
@@ -108,6 +116,14 @@
         </div>
       </section>
 
+      <!-- Scene 6: Teacher Holding A4 Sheet & Student Opening iPhone (Act 6 -> Camera Dollies Into Student's iPhone!) -->
+      <section class="scene" id="scene-6">
+        <div class="stage-frame stage-frame-studio" id="s6-frame">
+          <img class="layer layer-scene" id="s6-scene" src="assets/layers/s6-teacher-student-3840.webp" alt="">
+        </div>
+      </section>
+
+      <!-- Scene 5: Grand Concert Hall Finale (Act 7 Logo Launch & Download) -->
       <section class="scene" id="scene-5">
         <div class="stage-frame">
           <img class="layer layer-scene" id="s5-scene" src="assets/layers/s5-scene-3840.webp" alt="">
@@ -118,11 +134,6 @@
 
       <div id="cinema-flare" aria-hidden="true"></div>
       <div id="cinema-scrim" aria-hidden="true"></div>
-
-      <div class="wipe-layer" id="curtain-wrap">
-        <img class="curtain-half curtain-left" id="curtain-left" src="assets/layers/curtain-left-3840.webp" alt="">
-        <img class="curtain-half curtain-right" id="curtain-right" src="assets/layers/curtain-right-3840.webp" alt="">
-      </div>
     </div>
 
     <!-- Clean Minimal MP3 Glass Shell (Act 2) -->
@@ -148,10 +159,10 @@
       </div>
     </div>
 
-    <!-- CONTINUOUS 60FPS MORPH CANVAS: Sound -> MP3 Bars -> Key-Locked Falling Notes -> Live Hands Practice -> Ink A4 Sheet -> Fly into iPhone! -->
+    <!-- CONTINUOUS 60FPS MORPH CANVAS: Sound -> MP3 Bars -> Key-Locked Falling Notes -> Live Hands -> Ink A4 Sheet -> Lands Into Teacher's Hands -> Golden Link & Logo Launch Out Of Student's iPhone! -->
     <canvas id="morph-canvas" aria-hidden="true"></canvas>
 
-    <!-- Story Copy Beats (Concise, Zero Clutter) -->
+    <!-- Story Copy Beats (7 Seamless Chapters) -->
     <div class="copy-layer">
       <!-- ACT 1: Clean Opening Concert Cover -->
       <div class="hero-overlay is-active" id="hero-overlay">
@@ -213,7 +224,7 @@
         </div>
       </section>
 
-      <!-- ACT 4: Falling Notes -> Pianist Practice with Live Hands & Wait Mode -->
+      <!-- ACT 4: Falling Notes -> Live Hands Practice -->
       <section class="story-beat beat-left" id="beat-4">
         <div class="beat-copy">
           <div class="chapter-eyebrow">
@@ -262,23 +273,49 @@
         </div>
       </section>
 
-      <!-- ACT 6: Everything Converges Inside Etudia on iPhone + Interactive Mini Piano -->
-      <section class="finale-split" id="beat-6">
-        <div class="finale-left">
+      <!-- ACT 6: Teacher Holds Printed PDF A4 -> Student Opens iPhone Beside the Grand Piano -->
+      <section class="story-beat beat-studio-top" id="beat-6">
+        <div class="beat-copy">
           <div class="chapter-eyebrow">
             <span class="eyebrow-num">06</span>
             <span class="eyebrow-rule" aria-hidden="true"></span>
-            <span>IPHONE</span>
+            <span data-lang="vi">THẦY &amp; TRÒ BÊN PHÍM ĐÀN</span>
+            <span data-lang="en">TEACHER &amp; STUDENT</span>
           </div>
           <div data-lang="vi">
-            <h2 class="kinetic-heading">Cả hành trình âm nhạc trong tay bạn</h2>
-            <p class="kinetic-body">Chạm thử phím đàn bên dưới — không cần tài khoản, không quảng cáo, dữ liệu micro xử lý hoàn toàn trên máy.</p>
+            <h2 class="kinetic-heading">Thầy cầm bản in. Trò mở Etudia.</h2>
+            <p class="kinetic-body">Từ tờ sheet A4 trên giá đàn đến chiếc iPhone trên tay — âm nhạc nối liền buổi học truyền thống và trải nghiệm tương tác hiện đại.</p>
           </div>
           <div data-lang="en">
-            <h2 class="kinetic-heading">Your entire piano studio in hand</h2>
-            <p class="kinetic-body">Tap a key below to hear a live concert chord — no account, no ads, microphone stays strictly on your device.</p>
+            <h2 class="kinetic-heading">Printed score in hand. Etudia on screen.</h2>
+            <p class="kinetic-body">From the teacher’s A4 sheet on the grand piano to the student’s iPhone — classical discipline meets effortless interactive practice.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 7: CINEMATIC LOGO LAUNCH OUT OF STUDENT'S IPHONE -> [E]TUDIA + SLOGAN + MINI PIANO + DOWNLOAD & LINKS -->
+      <section class="finale-center" id="beat-7">
+        <!-- Monumental [E]TUDIA Reveal Lockup (E logo physically zooms & rotates -90° out of the student's iPhone!) -->
+        <div class="finale-brand-stage" id="finale-brand-stage" aria-label="Etudia">
+          <img class="finale-logo-e" id="launch-logo-e" src="assets/brand/etudia-mark.svg" alt="E" width="84" height="84">
+          <div class="finale-word-tail" id="finale-word-tail" aria-hidden="true">
+            <span class="ft-char" data-fi="0">T</span><span class="ft-char" data-fi="1">U</span><span class="ft-char" data-fi="2">D</span><span class="ft-char" data-fi="3">I</span><span class="ft-char" data-fi="4">A</span>
+          </div>
+        </div>
+
+        <div class="finale-gold-rule" id="finale-gold-rule" aria-hidden="true"></div>
+
+        <div class="finale-copy-block" id="finale-copy-block">
+          <div data-lang="vi">
+            <h2 class="finale-slogan">Chạm phím thật. Khơi hồn nhạc.</h2>
+            <p class="finale-sub">Chạm thử phím đàn bên dưới — không cần tài khoản, không quảng cáo, micro xử lý hoàn toàn trên iPhone.</p>
+          </div>
+          <div data-lang="en">
+            <h2 class="finale-slogan">Real keys. Pure artistry.</h2>
+            <p class="finale-sub">Tap a key below to hear a live concert chord — no account, no ads, microphone stays strictly on your iPhone.</p>
           </div>
 
+          <!-- Interactive Live WebAudio Mini Concert Piano -->
           <div class="mini-piano-wrap">
             <div class="mini-piano-bar">
               <span class="piano-readout" id="piano-readout">C4 · E4 · G4</span>
@@ -322,24 +359,6 @@
             </a>
           </nav>
         </div>
-
-        <div class="finale-right" id="finale-phone-wrap">
-          <div class="iphone-frame finale-iphone" id="finale-iphone">
-            <div class="iphone-sheen" aria-hidden="true"></div>
-            <img id="finale-screen-img" src="assets/screens/practice-wait.webp" alt="Etudia iPhone app live preview" loading="eager">
-          </div>
-          <div class="screen-tabs" role="tablist" aria-label="App screen preview">
-            <button class="screen-tab is-active" data-src="assets/screens/practice-wait.webp" type="button">
-              <span data-lang="vi">Chờ nốt</span><span data-lang="en">Wait Mode</span>
-            </button>
-            <button class="screen-tab" data-src="assets/screens/course-roadmap.webp" type="button">
-              <span data-lang="vi">23 Chặng</span><span data-lang="en">23 Units</span>
-            </button>
-            <button class="screen-tab" data-src="assets/screens/splash-logo.webp" type="button">
-              <span>Etudia</span>
-            </button>
-          </div>
-        </div>
       </section>
     </div>
 
@@ -377,6 +396,6 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=20261222c"></script>
+  <script src="app.js?v=20261222d"></script>
 </body>
 </html>
