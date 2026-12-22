@@ -661,15 +661,23 @@
       }
     }
 
-    // 1. ACT 1 (0.00 -> 0.16): Acoustic Piano Strings & Expanding Soundwave Rings
-    const act1WaveAlpha = 1 - smoothstep(0.08, 0.16, p);
-    if (act1WaveAlpha > 0.01) {
+    // Shared Luxury Vinyl Disc & Frameless Soundwave Anchor (Act 1 coiling -> Act 2 spinning vinyl -> Act 3 falling notes)
+    const discR = narrow
+      ? Math.min(100, Math.max(72, Math.min(cW * 0.175, cH * 0.118)))
+      : Math.min(144, Math.max(106, Math.min(cW * 0.106, cH * 0.172)));
+    const discCx = (narrow ? cW * 0.50 : cW * 0.715) - px * (narrow ? 6 : 11);
+    const discCy = (narrow ? Math.max(cH * 0.525, 396) : cH * 0.405) - py * (narrow ? 4 : 8);
+    const spinAngle = (isScreenshot ? 0.52 : t * 0.88) + p * 9.5;
+
+    // 1. ACT 1 -> ACT 2 (0.00 -> 0.185): Acoustic Soundwave Rings + 5 Golden Melody Strings Physically Coiling Into Vinyl Grooves!
+    const act1RingAlpha = 1 - smoothstep(0.06, 0.145, p);
+    if (act1RingAlpha > 0.01) {
       const originX = cW * 0.5 - px * 10;
       const originY = cH * 0.64 - py * 8;
       for (let i = 0; i < 4; i++) {
         const ringPhase = (t * 0.34 + i * 0.25) % 1;
         const radius = lerp(48, Math.min(cW, cH) * 0.44, ringPhase);
-        const a = act1WaveAlpha * (1 - ringPhase) * 0.36;
+        const a = act1RingAlpha * (1 - ringPhase) * 0.36;
         morphCtx.beginPath();
         morphCtx.ellipse(originX, originY, radius * 1.35, radius * 0.62, 0, Math.PI * 1.05, Math.PI * 1.95);
         morphCtx.strokeStyle = i % 2 === 0
@@ -678,47 +686,352 @@
         morphCtx.lineWidth = 1.6;
         morphCtx.stroke();
       }
+    }
 
-      const compressToMp3 = smoothstep(0.08, 0.16, p);
+    const coilRibbonAlpha = 1 - smoothstep(0.145, 0.188, p);
+    if (coilRibbonAlpha > 0.01) {
+      const coilT = easeInOutCubic(smoothstep(0.045, 0.155, p));
       for (let s = 0; s < 5; s++) {
-        const baseY = lerp(cH * (0.48 + s * 0.032), cH * 0.50, compressToMp3);
-        const leftX = lerp(cW * 0.10, narrow ? cW * 0.14 : cW * 0.56, compressToMp3);
-        const rightX = lerp(cW * 0.90, narrow ? cW * 0.86 : cW * 0.86, compressToMp3);
-        const amp = (1 - compressToMp3 * 0.4) * (10 + s * 3.5) * Math.sin(t * (2.6 + s * 0.45) + s);
+        const baseY = cH * (0.48 + s * 0.032);
+        const leftX = cW * 0.10;
+        const rightX = cW * 0.90;
+        const amp = (1 - coilT * 0.72) * (10 + s * 3.5) * Math.sin(t * (2.6 + s * 0.45) + s);
+        const grooveR = discR * (0.47 + s * 0.118);
+        const arcSpan = Math.PI * (2.05 + s * 0.06);
+        const angOffset = spinAngle + s * 0.85;
+
         morphCtx.beginPath();
-        morphCtx.moveTo(leftX, baseY);
-        for (let k = 1; k <= 40; k++) {
-          const u = k / 40;
+        const steps = 48;
+        for (let k = 0; k <= steps; k++) {
+          const u = k / steps;
           const env = Math.sin(u * Math.PI);
-          morphCtx.lineTo(lerp(leftX, rightX, u), baseY + Math.sin(u * Math.PI * (3 + s) + t * 3.2) * amp * env);
+          const lx = lerp(leftX, rightX, u);
+          const ly = baseY + Math.sin(u * Math.PI * (3 + s) + t * 3.2) * amp * env;
+
+          const theta = angOffset + (u - 0.5) * arcSpan;
+          const spiralR = grooveR * (1 + (1 - coilT) * 0.25 * (u - 0.5));
+          const cxPt = discCx + Math.cos(theta) * spiralR;
+          const cyPt = discCy + Math.sin(theta) * spiralR;
+
+          const xPt = lerp(lx, cxPt, coilT);
+          const yPt = lerp(ly, cyPt, coilT);
+          if (k === 0) morphCtx.moveTo(xPt, yPt);
+          else morphCtx.lineTo(xPt, yPt);
         }
         morphCtx.strokeStyle = s === 2
-          ? `rgba(246, 214, 134, ${(act1WaveAlpha * 0.58).toFixed(3)})`
-          : `rgba(224, 173, 72, ${(act1WaveAlpha * 0.30).toFixed(3)})`;
-        morphCtx.lineWidth = s === 2 ? 1.8 : 1.1;
+          ? `rgba(248, 218, 142, ${(coilRibbonAlpha * lerp(0.58, 0.84, coilT)).toFixed(3)})`
+          : s % 2 === 1
+            ? `rgba(116, 224, 255, ${(coilRibbonAlpha * lerp(0.28, 0.54, coilT)).toFixed(3)})`
+            : `rgba(224, 173, 72, ${(coilRibbonAlpha * lerp(0.32, 0.62, coilT)).toFixed(3)})`;
+        morphCtx.lineWidth = s === 2 ? 2.0 : 1.25;
         morphCtx.stroke();
+
+        // Luminous melody spark riding the coiling string into the vinyl grooves
+        if (coilT > 0.08) {
+          const su = ((isScreenshot ? 0.58 : t * 0.55) + s * 0.19) % 1;
+          const sTheta = angOffset + (su - 0.5) * arcSpan;
+          const sxPt = lerp(lerp(leftX, rightX, su), discCx + Math.cos(sTheta) * grooveR, coilT);
+          const syPt = lerp(baseY, discCy + Math.sin(sTheta) * grooveR, coilT);
+          morphCtx.beginPath();
+          morphCtx.arc(sxPt, syPt, 2.8, 0, Math.PI * 2);
+          morphCtx.fillStyle = `rgba(255, 240, 198, ${(coilRibbonAlpha * coilT * 0.92).toFixed(3)})`;
+          morphCtx.fill();
+        }
       }
     }
 
-    // 2. ACTS 2 -> 6 CONTINUOUS METAMORPHOSIS (p = 0.11 -> 0.77)
-    // MP3 Bars -> Key-Locked Falling Notes -> Gliding Practice Console w/ Hands -> Ink A4 Sheet -> Lands Pixel-Exact Into Teacher's Left Page!
-    if (p >= 0.11 && p <= 0.78) {
-      const mp3In = smoothstep(0.11, 0.17, p);
+    // 2. ACTS 2 -> 6 CONTINUOUS METAMORPHOSIS (p = 0.10 -> 0.78)
+    // Coiled Vinyl Record + Glowing Stylus -> Frameless 16-Bar Soundwave Sculpture -> Key-Locked Falling Notes -> Live 3D Hands -> Ink A4 Sheet -> Teacher's Left Page!
+    if (p >= 0.10 && p <= 0.78) {
+      const discIn = easeOutCubic(smoothstep(0.105, 0.168, p));
+      const discOut = smoothstep(0.24, 0.30, p);
+      const discAlpha = discIn * (1 - discOut);
+      const mp3In = smoothstep(0.125, 0.185, p);
+      const waveBloom = easeOutCubic(smoothstep(0.13, 0.20, p));
       const toNotes = smoothstep(0.24, 0.32, p);       // Act 2 -> Act 3
       const toPractice = smoothstep(0.39, 0.47, p);    // Act 3 -> Act 4
       const toSheet = smoothstep(0.54, 0.62, p);       // Act 4 -> Act 5
       const toTeacher = smoothstep(0.655, 0.745, p);   // Act 5 -> Act 6 (Sheet lands pixel-exact onto teacher's left page!)
       const masterAlpha = mp3In * (1 - smoothstep(0.71, 0.76, p));
 
+      // Frameless soundwave row directly beneath the spinning vinyl record
+      const mp3Cx = discCx;
+      const mp3Cy = discCy + discR + (narrow ? 66 : 86);
+      const mp3W = narrow ? Math.min(310, cW * 0.80) : Math.min(388, cW * 0.295);
+      const mp3H = narrow ? 62 : 84;
+
+      // Exact diamond stylus contact point on the spinning vinyl groove
+      const curDiscR = discR * lerp(0.84, 1.0, discIn) * lerp(1.0, 0.86, discOut);
+      const stylusPt = {
+        x: discCx + curDiscR * 0.66,
+        y: discCy + curDiscR * 0.28,
+      };
+
+      // Draw Luxury Spinning Vinyl Record + Glowing Studio Tonearm + Stylus-to-Soundwave Filament (Act 2)
+      if (discAlpha > 0.01) {
+        const isEn = document.body.classList.contains('en');
+        const liftY = lerp(18, 0, discIn) - discOut * 22;
+        const vCx = discCx;
+        const vCy = discCy + liftY;
+        const vStylus = { x: stylusPt.x, y: stylusPt.y + liftY };
+
+        morphCtx.save();
+
+        // Warm concert halo glowing behind the vinyl
+        const backHalo = morphCtx.createRadialGradient(vCx, vCy, curDiscR * 0.35, vCx, vCy, curDiscR * 1.55);
+        backHalo.addColorStop(0, `rgba(224, 173, 72, ${(discAlpha * 0.22).toFixed(3)})`);
+        backHalo.addColorStop(0.55, `rgba(92, 211, 255, ${(discAlpha * 0.08).toFixed(3)})`);
+        backHalo.addColorStop(1, 'rgba(0,0,0,0)');
+        morphCtx.fillStyle = backHalo;
+        morphCtx.beginPath();
+        morphCtx.arc(vCx, vCy, curDiscR * 1.55, 0, Math.PI * 2);
+        morphCtx.fill();
+
+        // Deep obsidian lacquer vinyl body with soft studio drop shadow
+        morphCtx.save();
+        morphCtx.shadowColor = `rgba(0, 0, 0, ${(discAlpha * 0.72).toFixed(3)})`;
+        morphCtx.shadowBlur = 42;
+        morphCtx.shadowOffsetY = 18;
+        const bodyGrad = morphCtx.createRadialGradient(vCx - curDiscR * 0.18, vCy - curDiscR * 0.22, curDiscR * 0.06, vCx, vCy, curDiscR);
+        bodyGrad.addColorStop(0, `rgba(34, 39, 52, ${(discAlpha * 0.98).toFixed(3)})`);
+        bodyGrad.addColorStop(0.45, `rgba(14, 17, 25, ${(discAlpha * 0.99).toFixed(3)})`);
+        bodyGrad.addColorStop(0.86, `rgba(9, 12, 19, ${(discAlpha * 0.99).toFixed(3)})`);
+        bodyGrad.addColorStop(1, `rgba(24, 28, 39, ${(discAlpha * 0.98).toFixed(3)})`);
+        morphCtx.beginPath();
+        morphCtx.arc(vCx, vCy, curDiscR, 0, Math.PI * 2);
+        morphCtx.fillStyle = bodyGrad;
+        morphCtx.fill();
+        morphCtx.restore();
+
+        // Rotating anisotropic satin specular light cones (makes it unmistakably real glossy vinyl!)
+        morphCtx.save();
+        morphCtx.beginPath();
+        morphCtx.arc(vCx, vCy, curDiscR - 1, 0, Math.PI * 2);
+        morphCtx.clip();
+        const sheenAngle = -0.62 + Math.sin(spinAngle * 0.45) * 0.14;
+        [sheenAngle, sheenAngle + Math.PI].forEach((ang, idx) => {
+          morphCtx.save();
+          morphCtx.translate(vCx, vCy);
+          morphCtx.rotate(ang);
+          const coneGrad = morphCtx.createLinearGradient(0, -curDiscR * 0.42, 0, curDiscR * 0.42);
+          coneGrad.addColorStop(0, 'rgba(255, 240, 200, 0)');
+          coneGrad.addColorStop(0.45, idx === 0
+            ? `rgba(248, 224, 168, ${(discAlpha * 0.14).toFixed(3)})`
+            : `rgba(130, 220, 255, ${(discAlpha * 0.10).toFixed(3)})`);
+          coneGrad.addColorStop(0.55, idx === 0
+            ? `rgba(255, 246, 222, ${(discAlpha * 0.18).toFixed(3)})`
+            : `rgba(160, 232, 255, ${(discAlpha * 0.12).toFixed(3)})`);
+          coneGrad.addColorStop(1, 'rgba(255, 240, 200, 0)');
+          morphCtx.beginPath();
+          morphCtx.moveTo(0, 0);
+          morphCtx.arc(0, 0, curDiscR, -0.34, 0.34);
+          morphCtx.closePath();
+          morphCtx.fillStyle = coneGrad;
+          morphCtx.fill();
+          morphCtx.restore();
+        });
+
+        // 16 ultra-fine concentric micro-grooves catching champagne & glacier highlights
+        for (let g = 0; g < 16; g++) {
+          const gr = curDiscR * (0.43 + g * 0.033);
+          const isAccent = g === 4 || g === 9 || g === 13;
+          morphCtx.beginPath();
+          morphCtx.arc(vCx, vCy, gr, 0, Math.PI * 2);
+          morphCtx.strokeStyle = isAccent
+            ? `rgba(236, 190, 102, ${(discAlpha * 0.24).toFixed(3)})`
+            : `rgba(245, 239, 228, ${(discAlpha * (0.055 + (g % 3) * 0.02)).toFixed(3)})`;
+          morphCtx.lineWidth = isAccent ? 1.05 : 0.7;
+          morphCtx.stroke();
+        }
+        // Subtle rotating golden groove glint arcs (makes vinyl rotation visibly alive!)
+        for (let a = 0; a < 3; a++) {
+          const ar = curDiscR * (0.56 + a * 0.14);
+          const aStart = spinAngle + a * 2.1;
+          morphCtx.beginPath();
+          morphCtx.arc(vCx, vCy, ar, aStart, aStart + 0.65);
+          morphCtx.strokeStyle = a === 1
+            ? `rgba(116, 224, 255, ${(discAlpha * 0.42).toFixed(3)})`
+            : `rgba(246, 212, 134, ${(discAlpha * 0.48).toFixed(3)})`;
+          morphCtx.lineWidth = 1.4;
+          morphCtx.stroke();
+        }
+        morphCtx.restore();
+
+        // Outer champagne bevel rim
+        morphCtx.beginPath();
+        morphCtx.arc(vCx, vCy, curDiscR, 0, Math.PI * 2);
+        morphCtx.strokeStyle = `rgba(238, 194, 108, ${(discAlpha * 0.42).toFixed(3)})`;
+        morphCtx.lineWidth = 1.5;
+        morphCtx.stroke();
+
+        // Sculpted Brushed-Gold & Obsidian Center Label
+        const labelR = curDiscR * 0.37;
+        const lblGrad = morphCtx.createRadialGradient(vCx - labelR * 0.25, vCy - labelR * 0.25, 2, vCx, vCy, labelR);
+        lblGrad.addColorStop(0, `rgba(232, 182, 86, ${(discAlpha * 0.96).toFixed(3)})`);
+        lblGrad.addColorStop(0.52, `rgba(164, 114, 38, ${(discAlpha * 0.96).toFixed(3)})`);
+        lblGrad.addColorStop(0.86, `rgba(38, 28, 18, ${(discAlpha * 0.98).toFixed(3)})`);
+        lblGrad.addColorStop(1, `rgba(16, 18, 26, ${(discAlpha * 0.98).toFixed(3)})`);
+        morphCtx.beginPath();
+        morphCtx.arc(vCx, vCy, labelR, 0, Math.PI * 2);
+        morphCtx.fillStyle = lblGrad;
+        morphCtx.fill();
+        morphCtx.strokeStyle = `rgba(255, 232, 178, ${(discAlpha * 0.65).toFixed(3)})`;
+        morphCtx.lineWidth = 1.2;
+        morphCtx.stroke();
+
+        // Dark inner ring for crisp label legibility
+        morphCtx.beginPath();
+        morphCtx.arc(vCx, vCy, labelR * 0.84, 0, Math.PI * 2);
+        morphCtx.fillStyle = `rgba(12, 15, 23, ${(discAlpha * 0.88).toFixed(3)})`;
+        morphCtx.fill();
+        morphCtx.strokeStyle = `rgba(224, 173, 72, ${(discAlpha * 0.45).toFixed(3)})`;
+        morphCtx.lineWidth = 0.8;
+        morphCtx.stroke();
+
+        // Label typography + brass center spindle
+        morphCtx.textAlign = 'center';
+        morphCtx.textBaseline = 'middle';
+        morphCtx.fillStyle = `rgba(245, 214, 146, ${(discAlpha * 0.95).toFixed(3)})`;
+        morphCtx.font = `700 ${Math.max(7, Math.round(curDiscR * 0.068))}px "Plus Jakarta Sans", sans-serif`;
+        morphCtx.fillText('ETUDIA', vCx, vCy - labelR * 0.42);
+        morphCtx.fillStyle = `rgba(252, 248, 240, ${discAlpha.toFixed(3)})`;
+        morphCtx.font = `600 ${Math.max(9, Math.round(curDiscR * 0.095))}px "Cormorant Garamond", Georgia, serif`;
+        morphCtx.fillText('Nocturne', vCx, vCy + labelR * 0.36);
+
+        // Gleaming brass spindle hole
+        morphCtx.beginPath();
+        morphCtx.arc(vCx, vCy, Math.max(4, curDiscR * 0.042), 0, Math.PI * 2);
+        morphCtx.fillStyle = `rgba(246, 214, 138, ${discAlpha.toFixed(3)})`;
+        morphCtx.fill();
+        morphCtx.beginPath();
+        morphCtx.arc(vCx, vCy, Math.max(2, curDiscR * 0.02), 0, Math.PI * 2);
+        morphCtx.fillStyle = `rgba(10, 13, 20, ${discAlpha.toFixed(3)})`;
+        morphCtx.fill();
+
+        // Articulated Golden Studio Tonearm pivoting onto the groove
+        const armSwing = (1 - discIn) * 0.32 + discOut * 0.36;
+        const pivotX = vCx + curDiscR * 0.96;
+        const pivotY = vCy - curDiscR * 0.70;
+        const elbowX = vCx + curDiscR * (0.90 + armSwing * 0.25);
+        const elbowY = vCy + curDiscR * (0.04 - armSwing * 0.28);
+        const tipX = lerp(vStylus.x, vCx + curDiscR * 1.15, armSwing);
+        const tipY = lerp(vStylus.y, vCy - curDiscR * 0.02, armSwing);
+
+        // Gimbal pivot base
+        morphCtx.beginPath();
+        morphCtx.arc(pivotX, pivotY, curDiscR * 0.125, 0, Math.PI * 2);
+        morphCtx.fillStyle = `rgba(18, 22, 32, ${(discAlpha * 0.95).toFixed(3)})`;
+        morphCtx.fill();
+        morphCtx.strokeStyle = `rgba(236, 190, 102, ${(discAlpha * 0.72).toFixed(3)})`;
+        morphCtx.lineWidth = 1.6;
+        morphCtx.stroke();
+        morphCtx.beginPath();
+        morphCtx.arc(pivotX, pivotY, curDiscR * 0.048, 0, Math.PI * 2);
+        morphCtx.fillStyle = `rgba(248, 218, 148, ${discAlpha.toFixed(3)})`;
+        morphCtx.fill();
+
+        // Brushed-gold arm tube
+        morphCtx.save();
+        morphCtx.strokeStyle = `rgba(244, 208, 132, ${(discAlpha * 0.92).toFixed(3)})`;
+        morphCtx.lineWidth = Math.max(2.6, curDiscR * 0.028);
+        morphCtx.lineCap = 'round';
+        morphCtx.lineJoin = 'round';
+        morphCtx.shadowColor = `rgba(0, 0, 0, ${(discAlpha * 0.55).toFixed(3)})`;
+        morphCtx.shadowBlur = 10;
+        morphCtx.beginPath();
+        morphCtx.moveTo(pivotX, pivotY);
+        morphCtx.quadraticCurveTo(elbowX, elbowY, tipX, tipY);
+        morphCtx.stroke();
+        morphCtx.restore();
+
+        // Stylus diamond contact spark & micro-ripple when engaged on the groove
+        const engaged = clamp01(1 - armSwing * 2.5) * discAlpha;
+        if (engaged > 0.05) {
+          const sparkR = 14 + Math.sin(t * 7) * 3;
+          const spGrad = morphCtx.createRadialGradient(vStylus.x, vStylus.y, 1, vStylus.x, vStylus.y, sparkR);
+          spGrad.addColorStop(0, `rgba(255, 250, 232, ${engaged.toFixed(3)})`);
+          spGrad.addColorStop(0.42, `rgba(246, 202, 102, ${(engaged * 0.68).toFixed(3)})`);
+          spGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          morphCtx.fillStyle = spGrad;
+          morphCtx.beginPath();
+          morphCtx.arc(vStylus.x, vStylus.y, sparkR, 0, Math.PI * 2);
+          morphCtx.fill();
+
+          // Silky golden-cyan sound filament flowing FROM the diamond stylus DOWN into the 16 soundwave bars!
+          const beamAlpha = engaged * waveBloom * (1 - smoothstep(0.23, 0.275, p));
+          if (beamAlpha > 0.02) {
+            const beamGrad = morphCtx.createLinearGradient(vStylus.x, vStylus.y, mp3Cx, mp3Cy);
+            beamGrad.addColorStop(0, `rgba(255, 224, 146, ${(beamAlpha * 0.85).toFixed(3)})`);
+            beamGrad.addColorStop(0.55, `rgba(116, 224, 255, ${(beamAlpha * 0.58).toFixed(3)})`);
+            beamGrad.addColorStop(1, `rgba(224, 173, 72, ${(beamAlpha * 0.22).toFixed(3)})`);
+            morphCtx.strokeStyle = beamGrad;
+            morphCtx.lineWidth = 1.8;
+            morphCtx.beginPath();
+            morphCtx.moveTo(vStylus.x, vStylus.y);
+            morphCtx.bezierCurveTo(
+              vStylus.x + 28, (vStylus.y + mp3Cy) * 0.5,
+              mp3Cx + mp3W * 0.22, mp3Cy - mp3H * 0.72,
+              mp3Cx, mp3Cy
+            );
+            morphCtx.stroke();
+
+            // 3 luminous signal motes riding from the vinyl stylus into the soundwave
+            for (let m = 0; m < 3; m++) {
+              const u = ((isScreenshot ? 0.25 : t * 0.75) + m / 3) % 1;
+              const inv = 1 - u;
+              const bx = inv * inv * inv * vStylus.x
+                + 3 * inv * inv * u * (vStylus.x + 28)
+                + 3 * inv * u * u * (mp3Cx + mp3W * 0.22)
+                + u * u * u * mp3Cx;
+              const by = inv * inv * inv * vStylus.y
+                + 3 * inv * inv * u * ((vStylus.y + mp3Cy) * 0.5)
+                + 3 * inv * u * u * (mp3Cy - mp3H * 0.72)
+                + u * u * u * mp3Cy;
+              morphCtx.beginPath();
+              morphCtx.arc(bx, by, 2.6, 0, Math.PI * 2);
+              morphCtx.fillStyle = `rgba(255, 246, 218, ${(beamAlpha * Math.sin(u * Math.PI)).toFixed(3)})`;
+              morphCtx.fill();
+            }
+
+            // Razor-thin glossy piano-lid horizon line under the frameless 16-bar soundwave + minimal editorial caption (ZERO card box!)
+            const baseLineY = mp3Cy + mp3H * 0.52;
+            const lineGrad = morphCtx.createLinearGradient(mp3Cx - mp3W * 0.56, baseLineY, mp3Cx + mp3W * 0.56, baseLineY);
+            lineGrad.addColorStop(0, 'rgba(224, 173, 72, 0)');
+            lineGrad.addColorStop(0.25, `rgba(246, 206, 120, ${(beamAlpha * 0.55).toFixed(3)})`);
+            lineGrad.addColorStop(0.75, `rgba(110, 218, 255, ${(beamAlpha * 0.55).toFixed(3)})`);
+            lineGrad.addColorStop(1, 'rgba(110, 218, 255, 0)');
+            morphCtx.strokeStyle = lineGrad;
+            morphCtx.lineWidth = 1.1;
+            morphCtx.beginPath();
+            morphCtx.moveTo(mp3Cx - mp3W * 0.56, baseLineY);
+            morphCtx.lineTo(mp3Cx + mp3W * 0.56, baseLineY);
+            morphCtx.stroke();
+
+            morphCtx.fillStyle = `rgba(238, 232, 220, ${(beamAlpha * 0.84).toFixed(3)})`;
+            morphCtx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+            morphCtx.textAlign = 'center';
+            morphCtx.textBaseline = 'middle';
+            morphCtx.fillText(
+              isEn ? 'Nocturne in C  ·  MP3 / WAV / MIDI  ·  AI Two-Hand Split' : 'Nocturne in C  ·  MP3 / WAV / MIDI  ·  Tách hai tay AI',
+              mp3Cx,
+              baseLineY + 22
+            );
+          }
+        }
+
+        // Dissolving golden stardust halo when transitioning from Vinyl -> Falling Notes
+        if (discOut > 0.05) {
+          morphCtx.beginPath();
+          morphCtx.arc(vCx, vCy, curDiscR * (1 + discOut * 0.45), 0, Math.PI * 2);
+          morphCtx.strokeStyle = `rgba(245, 212, 134, ${(discAlpha * discOut * 0.7).toFixed(3)})`;
+          morphCtx.lineWidth = 1.6;
+          morphCtx.stroke();
+        }
+
+        morphCtx.restore();
+      }
+
       if (masterAlpha > 0.005) {
-        // Measure MP3 wave slot
-        const slotEl = el.objs.mp3 ? el.objs.mp3.querySelector('.mp3-wave-slot') : null;
-        const slotRect = slotEl && el.objs.mp3.classList.contains('is-active') ? slotEl.getBoundingClientRect() : null;
-        const hasSlot = slotRect && slotRect.width > 80 && toNotes < 0.35;
-        const mp3Cx = hasSlot ? (slotRect.left + slotRect.width * 0.5) : (narrow ? cW * 0.50 : cW * 0.72);
-        const mp3Cy = hasSlot ? (slotRect.top + slotRect.height * 0.5) : (narrow ? cH * 0.65 : cH * 0.515);
-        const mp3W = hasSlot ? (slotRect.width - 24) : (narrow ? Math.min(280, cW * 0.74) : Math.min(350, cW * 0.27));
-        const mp3H = hasSlot ? (slotRect.height - 20) : 86;
 
         // Continuous Living Piano Console (Glides Left [Act 3] -> Right [Act 4])
         const glideP = easeInOutCubic(toPractice);
@@ -1031,9 +1344,12 @@
           const barPitch = mp3W / SIGNAL_NOTES.length;
           const pulse = 0.72 + 0.28 * Math.sin(t * 3.4 + idx * 0.65);
           const sW = Math.max(6, barPitch * 0.52);
-          const sH = mp3H * n.barH * pulse;
-          const sX = mp3Cx - mp3W * 0.5 + idx * barPitch + (barPitch - sW) * 0.5;
-          const sY = mp3Cy - sH * 0.5;
+          const sH = mp3H * n.barH * pulse * lerp(0.18, 1.0, waveBloom);
+          const targetSX = mp3Cx - mp3W * 0.5 + idx * barPitch + (barPitch - sW) * 0.5;
+          const targetSY = mp3Cy - sH * 0.5;
+          // Bars physically emerge outward from the vinyl stylus contact point into their floating soundwave row!
+          const sX = lerp(stylusPt.x - sW * 0.5, targetSX, waveBloom);
+          const sY = lerp(stylusPt.y - sH * 0.5, targetSY, waveBloom);
 
           const np = notePositions[idx];
           let curX = lerp(sX, np.tX, toNotes);
@@ -1042,6 +1358,21 @@
           let curH = lerp(sH, Math.max(12, np.visH), toNotes);
           let curR = lerp(4, 7.5, toNotes);
           let curRot = 0;
+
+          // Subtle lacquer mirror reflection under each floating soundwave bar in Act 2
+          const reflA = waveBloom * (1 - toNotes) * masterAlpha * 0.22;
+          if (reflA > 0.015) {
+            const baseLineY = mp3Cy + mp3H * 0.52;
+            const refH = curH * 0.32;
+            const refGrad = morphCtx.createLinearGradient(0, baseLineY + 2, 0, baseLineY + 2 + refH);
+            refGrad.addColorStop(0, n.hand === 'R'
+              ? `rgba(116, 224, 255, ${reflA.toFixed(3)})`
+              : `rgba(252, 202, 102, ${reflA.toFixed(3)})`);
+            refGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            roundRectPath(morphCtx, curX, baseLineY + 2, curW, refH, 3);
+            morphCtx.fillStyle = refGrad;
+            morphCtx.fill();
+          }
 
           const sheetPos = getSheetNoteCoords(n);
           if (toSheet > 0.001) {
@@ -1650,23 +1981,6 @@
       el.layers.s5Scene.style.transform = `translate3d(${(-px * 5).toFixed(1)}px, ${(-64 - drift * 12 - py * 4).toFixed(1)}px, 0) scale(${(1.06 - drift * 0.03).toFixed(3)})`;
       el.layers.s5Mid.style.transform = `translate3d(${(px * 12).toFixed(1)}px, ${(lerp(122, 100, drift) + py * 7).toFixed(1)}px, 0)`;
       el.layers.s5Near.style.transform = `translate3d(${(px * 18).toFixed(1)}px, ${(py * 10).toFixed(1)}px, 0)`;
-    }
-
-    // MP3 Glass Capsule Shell (Act 2)
-    if (el.objs.mp3) {
-      const mp3In = smoothstep(0.11, 0.17, p);
-      const mp3Out = smoothstep(0.24, 0.295, p);
-      const mp3Op = mp3In * (1 - mp3Out);
-      el.objs.mp3.classList.toggle('is-active', mp3Op > 0.01);
-      el.objs.mp3.style.opacity = mp3Op.toFixed(3);
-      if (mp3Op > 0.01) {
-        const txVw = narrow ? 0 : lerp(24, 22, mp3In) - mp3Out * 22;
-        const tyVh = narrow ? 15 : lerp(6, 0, mp3In);
-        const ry = rm ? -7 : lerp(-18, -5, mp3In) + mp3Out * 14 + px * 6;
-        const rx = rm ? 2 : lerp(6, 1, mp3In) - py * 5;
-        const sc = lerp(0.86, 1.0, mp3In) * lerp(1.0, 0.88, mp3Out);
-        el.objs.mp3.style.transform = `translate3d(calc(-50% + ${txVw.toFixed(2)}vw), calc(-50% + ${tyVh.toFixed(2)}vh), 0) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-      }
     }
 
     // Story copy beats (Acts 2 -> 6)
