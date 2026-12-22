@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261222e">
+  <link rel="stylesheet" href="styles.css?v=20261222g">
 </head>
 <body>
   <div id="stage-loader" aria-hidden="true">
@@ -241,22 +241,22 @@
             <h2 class="kinetic-heading">Play your real piano at your pace</h2>
             <p class="kinetic-body"><strong>Wait Mode</strong> listens via noise-filtered mic or MIDI alongside <strong>live 3D two-hand guidance</strong> and phrase-by-phrase accuracy tracking.</p>
           </div>
-          <div class="pillar-list">
-            <div class="pillar-item">
+          <div class="pillar-list" id="practice-pillars" role="tablist" aria-label="Practice modes">
+            <button type="button" class="pillar-item is-active" data-demo="0">
               <span class="chip-dot chip-cyan" aria-hidden="true"></span>
-              <div data-lang="vi"><strong>Mô phỏng tay 3D</strong><span>Hiển thị thế tay &amp; số ngón 1–5 tự động từng hợp âm</span></div>
-              <div data-lang="en"><strong>3D Hand Simulation</strong><span>Live hand posture &amp; 1–5 fingering for every chord</span></div>
-            </div>
-            <div class="pillar-item">
+              <div data-lang="vi"><strong>Mô phỏng tay 3D</strong><span>Đặt ngón 1–5 &amp; đường chuyển ngón trực quan</span></div>
+              <div data-lang="en"><strong>3D Hand Simulation</strong><span>Live 1–5 posture &amp; finger transition arcs</span></div>
+            </button>
+            <button type="button" class="pillar-item" data-demo="1">
               <span class="chip-dot chip-gold" aria-hidden="true"></span>
-              <div data-lang="vi"><strong>Luyện từng đoạn &amp; chỉnh tốc độ</strong><span>Nghe mẫu nhanh, lặp đoạn khó từ 50% đến 100%</span></div>
-              <div data-lang="en"><strong>Section Loop &amp; Tempo</strong><span>Quick preview &amp; slow-down practice from 50% to 100%</span></div>
-            </div>
-            <div class="pillar-item">
+              <div data-lang="vi"><strong>Luyện từng đoạn &amp; chỉnh tốc độ</strong><span>Khoanh vùng A–B, lặp chậm từ 50%–100%</span></div>
+              <div data-lang="en"><strong>A–B Loop &amp; Slow Tempo</strong><span>Loop tricky phrases from 50% to 100% speed</span></div>
+            </button>
+            <button type="button" class="pillar-item" data-demo="2">
               <span class="chip-dot chip-emerald" aria-hidden="true"></span>
-              <div data-lang="vi"><strong>Chấm điểm &amp; kiểm soát tiến độ</strong><span>Theo dõi độ chính xác, phút tập &amp; chuỗi ngày liên tiếp</span></div>
-              <div data-lang="en"><strong>Progress &amp; Streaks</strong><span>Track accuracy, daily practice minutes &amp; streaks</span></div>
-            </div>
+              <div data-lang="vi"><strong>Chấm điểm &amp; kiểm soát tiến độ</strong><span>Bắt nhịp chuẩn xác, phút tập &amp; chuỗi ngày</span></div>
+              <div data-lang="en"><strong>Live Scoring &amp; Progress</strong><span>Real-time accuracy, daily minutes &amp; streaks</span></div>
+            </button>
           </div>
         </div>
       </section>
@@ -460,6 +460,6 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=20261222e"></script>
+  <script src="app.js?v=20261222g"></script>
 </body>
 </html>

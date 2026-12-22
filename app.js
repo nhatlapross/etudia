@@ -126,6 +126,19 @@
     });
   });
 
+  // Act 4 Interactive Practice Feature Demos (0: 3D Hands, 1: A-B Loop & Tempo, 2: Live Scoring & Progress)
+  const practicePillars = Array.from(document.querySelectorAll('#practice-pillars .pillar-item'));
+  let manualPracticeMode = null;
+  let manualModeTimer = null;
+  practicePillars.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = parseInt(btn.dataset.demo, 10);
+      manualPracticeMode = Number.isFinite(m) ? m : 0;
+      clearTimeout(manualModeTimer);
+      manualModeTimer = setTimeout(() => { manualPracticeMode = null; }, 9000);
+    });
+  });
+
   // Dialog wiring
   const openDialog = () => {
     if (el.dialog && typeof el.dialog.showModal === 'function') el.dialog.showModal();
@@ -472,15 +485,15 @@
       }
     }
 
-    // 2. ACTS 2 -> 6 CONTINUOUS METAMORPHOSIS (p = 0.11 -> 0.82)
-    // MP3 Bars -> Key-Locked Falling Notes -> Gliding Practice Console w/ Hands -> Ink A4 Sheet -> Lands Into Teacher's Hands!
-    if (p >= 0.11 && p <= 0.84) {
+    // 2. ACTS 2 -> 6 CONTINUOUS METAMORPHOSIS (p = 0.11 -> 0.77)
+    // MP3 Bars -> Key-Locked Falling Notes -> Gliding Practice Console w/ Hands -> Ink A4 Sheet -> Lands Pixel-Exact Into Teacher's Left Page!
+    if (p >= 0.11 && p <= 0.78) {
       const mp3In = smoothstep(0.11, 0.17, p);
       const toNotes = smoothstep(0.24, 0.32, p);       // Act 2 -> Act 3
       const toPractice = smoothstep(0.39, 0.47, p);    // Act 3 -> Act 4
       const toSheet = smoothstep(0.54, 0.62, p);       // Act 4 -> Act 5
-      const toTeacher = smoothstep(0.68, 0.76, p);     // Act 5 -> Act 6 (Sheet lands directly in teacher's hands!)
-      const masterAlpha = mp3In * (1 - smoothstep(0.735, 0.775, p));
+      const toTeacher = smoothstep(0.655, 0.745, p);   // Act 5 -> Act 6 (Sheet lands pixel-exact onto teacher's left page!)
+      const masterAlpha = mp3In * (1 - smoothstep(0.71, 0.76, p));
 
       if (masterAlpha > 0.005) {
         // Measure MP3 wave slot
@@ -507,8 +520,16 @@
         const kbH = narrow ? 72 : lerp(100, 112, glideP);
         const kw = wfW / WHITE_COUNT;
 
-        // Exact key-locked falling notes
-        const flowOffset = (p - 0.30) * 3.1 + (isScreenshot ? 0.18 : t * 0.15);
+        // Determine active visual showcase mode inside Act 4 (auto-cycles with scroll 0.41->0.55 or user click!)
+        const autoMode = p < 0.465 ? 0 : p < 0.505 ? 1 : 2;
+        const activeMode = manualPracticeMode !== null ? manualPracticeMode : autoMode;
+        if (glideP > 0.25 && practicePillars.length) {
+          practicePillars.forEach((btn, idx) => btn.classList.toggle('is-active', idx === activeMode));
+        }
+
+        // Exact key-locked falling notes (visibly slows down when A-B Loop 75% Tempo mode is active!)
+        const tempoScale = (glideP > 0.4 && activeMode === 1) ? 0.52 : 1.0;
+        const flowOffset = (p - 0.30) * 3.1 * tempoScale + (isScreenshot ? 0.18 : t * 0.15 * tempoScale);
         const struckWhite = new Map();
         const activeHandKeys = new Set();
         const activeChordNames = [];
@@ -661,12 +682,30 @@
               isRight: true, wfLeft, kw, ky, kbH, alpha: handsA, slideY: handsSlide, struckWhite, activeKeys: activeHandKeys,
             });
           }
+
+          // Translucent A-B Loop background band sits cleanly BEHIND the falling notes
+          const loopBandVis = smoothstep(0.415, 0.448, p) * kbAlpha;
+          if (loopBandVis > 0.02 && activeMode === 1) {
+            const loopTop = laneTop + (ky - laneTop) * 0.24;
+            const loopBot = laneTop + (ky - laneTop) * 0.68;
+            morphCtx.fillStyle = `rgba(224, 173, 72, ${(loopBandVis * 0.12).toFixed(3)})`;
+            morphCtx.fillRect(wfLeft, loopTop, wfW, loopBot - loopTop);
+            morphCtx.save();
+            morphCtx.strokeStyle = `rgba(245, 214, 142, ${(loopBandVis * 0.82).toFixed(3)})`;
+            morphCtx.lineWidth = 1.6;
+            morphCtx.setLineDash([6, 4]);
+            morphCtx.beginPath();
+            morphCtx.moveTo(wfLeft, loopTop); morphCtx.lineTo(wfLeft + wfW, loopTop);
+            morphCtx.moveTo(wfLeft, loopBot); morphCtx.lineTo(wfLeft + wfW, loopBot);
+            morphCtx.stroke();
+            morphCtx.restore();
+          }
         }
 
-        // Live Self-Drawing A4 Sheet (Act 5 -> Glides Smoothly Into Teacher's Printed Score at (40.5%, 52%) in Act 6!)
+        // Live Self-Drawing A4 Sheet (Act 5 -> Glides Pixel-Exact Into Teacher's Left Printed Page at (35.5%, 52%) in Act 6!)
         const sheetEnter = smoothstep(0.54, 0.61, p);
-        const sheetAlpha = sheetEnter * (1 - smoothstep(0.73, 0.77, p));
-        const teacherSheetPt = getStudioPoint(0.405, 0.52);
+        const sheetAlpha = sheetEnter * (1 - smoothstep(0.708, 0.755, p));
+        const teacherSheetPt = getStudioPoint(0.344, 0.520);
 
         const baseSheetW = narrow ? Math.min(250, cW * 0.70) : Math.min(340, cW * 0.27);
         const baseSheetH = baseSheetW * 1.30;
@@ -675,9 +714,9 @@
 
         const teachT = easeInOutCubic(toTeacher);
         const curSheetCx = lerp(baseSheetCx, teacherSheetPt.x, teachT) - px * (8 * (1 - teachT));
-        const curSheetCy = lerp(baseSheetCy, teacherSheetPt.y, teachT) - py * (6 * (1 - teachT));
-        const curSheetScale = lerp(0.82, 1.0, easeOutCubic(sheetEnter)) * lerp(1.0, 0.48, teachT);
-        const curSheetRot = lerp(-0.055, 0.04, teachT);
+        const curSheetCy = lerp(baseSheetCy, teacherSheetPt.y, teachT) - Math.sin(teachT * Math.PI) * 18 - py * (6 * (1 - teachT));
+        const curSheetScale = lerp(0.82, 1.0, easeOutCubic(sheetEnter)) * lerp(1.0, 0.38, teachT);
+        const curSheetRot = lerp(-0.055, 0.055, teachT);
 
         function getSheetNoteCoords(n) {
           const sw = baseSheetW * curSheetScale;
@@ -764,8 +803,8 @@
           morphCtx.restore();
         }
 
-        // Draw all 16 unified morphing notes across Acts 2 -> 5 -> landing into Teacher's sheet
-        const stemReveal = smoothstep(0.58, 0.63, p) * (1 - smoothstep(0.73, 0.77, p));
+        // Draw all 16 unified morphing notes across Acts 2 -> 5 -> seamlessly settling into Teacher's left page
+        const stemReveal = smoothstep(0.58, 0.63, p) * (1 - smoothstep(0.708, 0.755, p));
         const beamEndpoints = new Map();
 
         SIGNAL_NOTES.forEach((n, idx) => {
@@ -893,70 +932,306 @@
             }
           });
         }
+
+        // =================================================================
+        // FOREGROUND ACT 4 FEATURE OVERLAYS (Drawn ABOVE Falling Notes for 100% crisp legibility!)
+        // Mode 0: 3D Finger-Transition Arcs | Mode 1: A-B Loop Pills + 75% Tempo Slider | Mode 2: +100 Hit Scores & Progress Card
+        // =================================================================
+        const fgDemoVis = smoothstep(0.415, 0.448, p) * kbAlpha;
+        if (fgDemoVis > 0.02) {
+          const isEn = document.body.classList.contains('en');
+          const enterSlide = lerp(38, 0, smoothstep(0.26, 0.34, p));
+          const exitSlide = lerp(0, 44, smoothstep(0.53, 0.60, p));
+          const ky = wfKbY + enterSlide + exitSlide;
+          const laneTop = wfTop + enterSlide * 0.4 + exitSlide * 0.4;
+
+          if (activeMode === 0) {
+            const arcPairs = [
+              { fromK: 0, toK: 4, hand: 'L', label: '5 → 1' },
+              { fromK: 9, toK: 11, hand: 'R', label: '3 → 5' },
+            ];
+            arcPairs.forEach((ap) => {
+              const x1 = wfLeft + (ap.fromK + 0.5) * kw;
+              const x2 = wfLeft + (ap.toK + 0.5) * kw;
+              const yBase = ky - 10;
+              const yPeak = yBase - 46;
+              const pulse = 0.72 + 0.28 * Math.sin(t * 4.2);
+
+              morphCtx.save();
+              morphCtx.setLineDash([5, 4]);
+              morphCtx.lineDashOffset = -(isScreenshot ? 0 : t * 24);
+              morphCtx.strokeStyle = ap.hand === 'R'
+                ? `rgba(120, 228, 255, ${(fgDemoVis * pulse * 0.94).toFixed(3)})`
+                : `rgba(252, 206, 114, ${(fgDemoVis * pulse * 0.94).toFixed(3)})`;
+              morphCtx.lineWidth = 2.1;
+              morphCtx.beginPath();
+              morphCtx.moveTo(x1, yBase);
+              morphCtx.quadraticCurveTo((x1 + x2) * 0.5, yPeak, x2, yBase);
+              morphCtx.stroke();
+              morphCtx.setLineDash([]);
+
+              const mx = (x1 + x2) * 0.5;
+              roundRectPath(morphCtx, mx - 25, yPeak - 11, 50, 21, 10.5);
+              morphCtx.fillStyle = `rgba(9, 13, 21, ${(fgDemoVis * 0.96).toFixed(3)})`;
+              morphCtx.fill();
+              morphCtx.strokeStyle = ap.hand === 'R'
+                ? `rgba(92, 211, 255, ${(fgDemoVis * 0.80).toFixed(3)})`
+                : `rgba(224, 173, 72, ${(fgDemoVis * 0.80).toFixed(3)})`;
+              morphCtx.lineWidth = 1.1;
+              morphCtx.stroke();
+              morphCtx.fillStyle = `rgba(250, 246, 238, ${fgDemoVis.toFixed(3)})`;
+              morphCtx.font = '700 10.5px "Plus Jakarta Sans", sans-serif';
+              morphCtx.textAlign = 'center';
+              morphCtx.textBaseline = 'middle';
+              morphCtx.fillText(ap.label, mx, yPeak - 0.5);
+              morphCtx.restore();
+            });
+          } else if (activeMode === 1) {
+            const loopTop = laneTop + (ky - laneTop) * 0.24;
+            const loopBot = laneTop + (ky - laneTop) * 0.68;
+
+            [['A', loopTop], ['B', loopBot]].forEach(([lbl, ly]) => {
+              roundRectPath(morphCtx, wfLeft + 8, ly - 10, 22, 20, 6);
+              morphCtx.fillStyle = `rgba(224, 173, 72, ${(fgDemoVis * 0.96).toFixed(3)})`;
+              morphCtx.fill();
+              morphCtx.fillStyle = '#11151f';
+              morphCtx.font = '800 10px "Plus Jakarta Sans", sans-serif';
+              morphCtx.textAlign = 'center';
+              morphCtx.textBaseline = 'middle';
+              morphCtx.fillText(lbl, wfLeft + 19, ly + 0.5);
+            });
+
+            const pillW = 216;
+            const pillX = wfLeft + wfW - pillW - 10;
+            const pillY = loopTop + 12;
+            morphCtx.save();
+            morphCtx.shadowColor = 'rgba(0,0,0,0.6)';
+            morphCtx.shadowBlur = 18;
+            roundRectPath(morphCtx, pillX, pillY, pillW, 40, 12);
+            morphCtx.fillStyle = `rgba(9, 13, 21, ${(fgDemoVis * 0.97).toFixed(3)})`;
+            morphCtx.fill();
+            morphCtx.shadowColor = 'transparent';
+            morphCtx.strokeStyle = `rgba(224, 173, 72, ${(fgDemoVis * 0.68).toFixed(3)})`;
+            morphCtx.lineWidth = 1.2;
+            morphCtx.stroke();
+
+            const tempoPct = isScreenshot ? 75 : Math.round(75 + Math.sin(t * 2.2) * 10);
+            morphCtx.fillStyle = `rgba(245, 216, 150, ${fgDemoVis.toFixed(3)})`;
+            morphCtx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+            morphCtx.textAlign = 'left';
+            morphCtx.textBaseline = 'middle';
+            morphCtx.fillText(isEn ? `Loop 1/4 · ${tempoPct}%` : `Đoạn 1/4 · ${tempoPct}%`, pillX + 12, pillY + 14);
+
+            const trX = pillX + 12;
+            const trY = pillY + 29;
+            const trW = pillW - 24;
+            const knobU = (tempoPct - 50) / 50;
+            roundRectPath(morphCtx, trX, trY - 2, trW, 4, 2);
+            morphCtx.fillStyle = `rgba(245, 239, 228, ${(fgDemoVis * 0.20).toFixed(3)})`;
+            morphCtx.fill();
+            roundRectPath(morphCtx, trX, trY - 2, trW * knobU, 4, 2);
+            morphCtx.fillStyle = `rgba(224, 173, 72, ${fgDemoVis.toFixed(3)})`;
+            morphCtx.fill();
+            morphCtx.beginPath();
+            morphCtx.arc(trX + trW * knobU, trY, 5.2, 0, Math.PI * 2);
+            morphCtx.fillStyle = '#fff8eb';
+            morphCtx.fill();
+            morphCtx.restore();
+          } else {
+            let shownBadges = 0;
+            struckWhite.forEach((hand, k) => {
+              if (shownBadges >= 2) return;
+              shownBadges++;
+              const bx = Math.max(wfLeft + 44, Math.min(wfLeft + wfW - 44, wfLeft + (k + 0.5) * kw));
+              const floatY = ky - 38 - ((isScreenshot ? 0.35 : (t * 1.4 + k * 0.2) % 1) * 26);
+              const text = isEn ? 'Perfect +100' : 'Chuẩn! +100';
+              morphCtx.save();
+              morphCtx.shadowColor = 'rgba(0,0,0,0.55)';
+              morphCtx.shadowBlur = 12;
+              roundRectPath(morphCtx, bx - 42, floatY - 11.5, 84, 23, 11.5);
+              morphCtx.fillStyle = `rgba(10, 26, 22, ${(fgDemoVis * 0.97).toFixed(3)})`;
+              morphCtx.fill();
+              morphCtx.shadowColor = 'transparent';
+              morphCtx.strokeStyle = `rgba(62, 224, 158, ${(fgDemoVis * 0.85).toFixed(3)})`;
+              morphCtx.lineWidth = 1.2;
+              morphCtx.stroke();
+              morphCtx.fillStyle = `rgba(170, 250, 218, ${fgDemoVis.toFixed(3)})`;
+              morphCtx.font = '700 10.5px "Plus Jakarta Sans", sans-serif';
+              morphCtx.textAlign = 'center';
+              morphCtx.textBaseline = 'middle';
+              morphCtx.fillText(text, bx, floatY + 0.5);
+              morphCtx.restore();
+            });
+
+            const cardW = 216;
+            const cardX = wfLeft + wfW - cardW - 10;
+            const cardY = laneTop + 14;
+            morphCtx.save();
+            morphCtx.shadowColor = 'rgba(0,0,0,0.62)';
+            morphCtx.shadowBlur = 20;
+            roundRectPath(morphCtx, cardX, cardY, cardW, 56, 14);
+            morphCtx.fillStyle = `rgba(9, 13, 21, ${(fgDemoVis * 0.97).toFixed(3)})`;
+            morphCtx.fill();
+            morphCtx.shadowColor = 'transparent';
+            morphCtx.strokeStyle = `rgba(62, 224, 158, ${(fgDemoVis * 0.65).toFixed(3)})`;
+            morphCtx.lineWidth = 1.2;
+            morphCtx.stroke();
+
+            const rCx = cardX + 26;
+            const rCy = cardY + 28;
+            const pctAnim = isScreenshot ? 0.96 : (0.86 + 0.10 * (0.5 + 0.5 * Math.sin(t * 1.8)));
+            morphCtx.beginPath();
+            morphCtx.arc(rCx, rCy, 15, 0, Math.PI * 2);
+            morphCtx.strokeStyle = `rgba(245, 239, 228, ${(fgDemoVis * 0.14).toFixed(3)})`;
+            morphCtx.lineWidth = 3.2;
+            morphCtx.stroke();
+            morphCtx.beginPath();
+            morphCtx.arc(rCx, rCy, 15, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * pctAnim);
+            morphCtx.strokeStyle = `rgba(62, 224, 158, ${fgDemoVis.toFixed(3)})`;
+            morphCtx.lineWidth = 3.2;
+            morphCtx.stroke();
+            morphCtx.fillStyle = `rgba(250, 246, 238, ${fgDemoVis.toFixed(3)})`;
+            morphCtx.font = '700 9.5px "Plus Jakarta Sans", sans-serif';
+            morphCtx.textAlign = 'center';
+            morphCtx.textBaseline = 'middle';
+            morphCtx.fillText(`${Math.round(pctAnim * 100)}%`, rCx, rCy + 0.5);
+
+            morphCtx.textAlign = 'left';
+            morphCtx.fillStyle = `rgba(250, 246, 238, ${fgDemoVis.toFixed(3)})`;
+            morphCtx.font = '700 11.5px "Plus Jakarta Sans", sans-serif';
+            morphCtx.fillText(isEn ? '12 / 10 min today' : '12 / 10 phút hôm nay', cardX + 50, cardY + 20);
+            morphCtx.fillStyle = `rgba(245, 216, 150, ${(fgDemoVis * 0.94).toFixed(3)})`;
+            morphCtx.font = '600 10.5px "Plus Jakarta Sans", sans-serif';
+            morphCtx.fillText(isEn ? '7-day streak · Synced' : 'Chuỗi 7 ngày · iCloud', cardX + 50, cardY + 37);
+            morphCtx.restore();
+          }
+        }
       }
     }
 
-    // 3. ACT 6 -> ACT 7 CINEMATIC BRIDGE (p = 0.72 -> 0.92):
-    // Golden light ribbon bridges Teacher's A4 Sheet (40.5%, 52%) -> Student's iPhone (70.5%, 59.5%),
-    // then erupts into a luminous champagne-gold portal ring as the Etudia Logo LAUNCHES out of her phone!
-    const studioActive = smoothstep(0.71, 0.76, p) * (1 - smoothstep(0.84, 0.90, p));
-    if (studioActive > 0.01) {
-      const sheetPt = getStudioPoint(0.405, 0.52);
-      const phonePt = getStudioPoint(0.705, 0.595);
+    // 3. ACT 6 -> ACT 7 CINEMATIC FLOW (p = 0.71 -> 0.93):
+    // Step A: Luminous musical notes & silky double-ribbon stream physically flow from the Teacher's A4 Sheet
+    //         across the grand piano straight INTO the Student's iPhone screen (70.5%, 59.5%).
+    // Step B: As her iPhone charges with golden-cyan light and the camera dollies in, a glowing golden
+    //         comet arc & expanding harmonic portal rings trace the exact Etudia Logo launching out of her phone!
+    const studioActive = smoothstep(0.70, 0.75, p) * (1 - smoothstep(0.86, 0.91, p));
+    const sheetPt = getStudioPoint(0.41, 0.515);
+    const phonePt = getStudioPoint(0.705, 0.595);
 
-      // Luminous golden arc connecting teacher's paper sheet to student's iPhone
-      const arcDraw = smoothstep(0.72, 0.80, p) * (1 - smoothstep(0.82, 0.87, p));
-      if (arcDraw > 0.01) {
-        const g = morphCtx.createLinearGradient(sheetPt.x, sheetPt.y, phonePt.x, phonePt.y);
-        g.addColorStop(0, 'rgba(245, 216, 150, 0.0)');
-        g.addColorStop(0.5, `rgba(245, 216, 150, ${(arcDraw * 0.65).toFixed(3)})`);
-        g.addColorStop(1, `rgba(116, 224, 255, ${(arcDraw * 0.85).toFixed(3)})`);
-        morphCtx.strokeStyle = g;
+    if (studioActive > 0.01) {
+      const flowIn = smoothstep(0.72, 0.78, p);
+      const flowOut = 1 - smoothstep(0.83, 0.88, p);
+      const flowA = flowIn * flowOut;
+      if (flowA > 0.01) {
+        const mx = (sheetPt.x + phonePt.x) * 0.5;
+        const my = sheetPt.y - 58;
+
+        // Soft glowing double light stream connecting Teacher's Sheet -> Student's iPhone
+        const g1 = morphCtx.createLinearGradient(sheetPt.x, sheetPt.y, phonePt.x, phonePt.y);
+        g1.addColorStop(0, 'rgba(245, 216, 150, 0.0)');
+        g1.addColorStop(0.45, `rgba(245, 216, 150, ${(flowA * 0.55).toFixed(3)})`);
+        g1.addColorStop(1, `rgba(116, 224, 255, ${(flowA * 0.78).toFixed(3)})`);
+        morphCtx.strokeStyle = g1;
         morphCtx.lineWidth = 2.0;
         morphCtx.beginPath();
         morphCtx.moveTo(sheetPt.x, sheetPt.y);
-        morphCtx.quadraticCurveTo((sheetPt.x + phonePt.x) * 0.5, sheetPt.y - 64, phonePt.x, phonePt.y);
+        morphCtx.quadraticCurveTo(mx, my, phonePt.x, phonePt.y);
         morphCtx.stroke();
 
-        // Traveling golden spark bead gliding along the curve into the student's iPhone
-        const u = isScreenshot ? 0.68 : ((t * 0.65) % 1);
-        const mx = (sheetPt.x + phonePt.x) * 0.5;
-        const my = sheetPt.y - 64;
-        const bx = (1 - u) * (1 - u) * sheetPt.x + 2 * (1 - u) * u * mx + u * u * phonePt.x;
-        const by = (1 - u) * (1 - u) * sheetPt.y + 2 * (1 - u) * u * my + u * u * phonePt.y;
-        const spark = morphCtx.createRadialGradient(bx, by, 1, bx, by, 18);
-        spark.addColorStop(0, `rgba(255, 240, 194, ${(arcDraw * 0.95).toFixed(3)})`);
-        spark.addColorStop(1, 'rgba(0,0,0,0)');
-        morphCtx.fillStyle = spark;
+        morphCtx.strokeStyle = `rgba(245, 216, 150, ${(flowA * 0.22).toFixed(3)})`;
+        morphCtx.lineWidth = 1.1;
         morphCtx.beginPath();
-        morphCtx.arc(bx, by, 18, 0, Math.PI * 2);
-        morphCtx.fill();
+        morphCtx.moveTo(sheetPt.x, sheetPt.y + 16);
+        morphCtx.quadraticCurveTo(mx, my + 26, phonePt.x, phonePt.y + 4);
+        morphCtx.stroke();
+
+        // 7 luminous musical note droplets physically flowing from Teacher's paper sheet into Student's iPhone!
+        const scrollDrive = seg(p, 0.72, 0.85) * 1.4 + (isScreenshot ? 0.22 : t * 0.42);
+        for (let i = 0; i < 7; i++) {
+          const u = ((scrollDrive + i * 0.145) % 1 + 1) % 1;
+          const env = Math.sin(u * Math.PI);
+          const bx = (1 - u) * (1 - u) * sheetPt.x + 2 * (1 - u) * u * mx + u * u * phonePt.x;
+          const by = (1 - u) * (1 - u) * sheetPt.y + 2 * (1 - u) * u * (my + (i % 2 === 0 ? -8 : 10)) + u * u * phonePt.y;
+
+          // Soft glow halo
+          const halo = morphCtx.createRadialGradient(bx, by, 1, bx, by, 16);
+          halo.addColorStop(0, i % 2 === 0
+            ? `rgba(255, 232, 162, ${(flowA * env * 0.85).toFixed(3)})`
+            : `rgba(128, 230, 255, ${(flowA * env * 0.85).toFixed(3)})`);
+          halo.addColorStop(1, 'rgba(0,0,0,0)');
+          morphCtx.fillStyle = halo;
+          morphCtx.beginPath();
+          morphCtx.arc(bx, by, 16, 0, Math.PI * 2);
+          morphCtx.fill();
+
+          // Tiny tilted musical notehead + micro stem flowing into the iPhone!
+          morphCtx.save();
+          morphCtx.translate(bx, by);
+          morphCtx.rotate(-0.28);
+          morphCtx.fillStyle = `rgba(255, 250, 238, ${(flowA * env * 0.96).toFixed(3)})`;
+          morphCtx.beginPath();
+          morphCtx.ellipse(0, 0, 4.0, 2.8, 0, 0, Math.PI * 2);
+          morphCtx.fill();
+          morphCtx.rotate(0.28);
+          morphCtx.fillRect(3.2, -10, 1.1, 10);
+          morphCtx.restore();
+        }
       }
 
-      // Soft warm glow awakening on the student's iPhone screen
-      const phoneGlow = smoothstep(0.74, 0.82, p) * studioActive;
-      const glowR = lerp(24, 110, smoothstep(0.79, 0.87, p));
+      // Warm charging aura & concentric listening ripples awakening on the Student's iPhone screen
+      const phoneCharge = smoothstep(0.74, 0.83, p) * studioActive;
+      const glowR = lerp(26, 132, smoothstep(0.78, 0.87, p));
       const pg = morphCtx.createRadialGradient(phonePt.x, phonePt.y, 2, phonePt.x, phonePt.y, glowR);
-      pg.addColorStop(0, `rgba(248, 218, 146, ${(phoneGlow * 0.62).toFixed(3)})`);
-      pg.addColorStop(0.5, `rgba(92, 211, 255, ${(phoneGlow * 0.24).toFixed(3)})`);
+      pg.addColorStop(0, `rgba(252, 224, 152, ${(phoneCharge * 0.72).toFixed(3)})`);
+      pg.addColorStop(0.45, `rgba(92, 211, 255, ${(phoneCharge * 0.28).toFixed(3)})`);
       pg.addColorStop(1, 'rgba(0,0,0,0)');
       morphCtx.fillStyle = pg;
       morphCtx.beginPath();
       morphCtx.arc(phonePt.x, phonePt.y, glowR, 0, Math.PI * 2);
       morphCtx.fill();
+
+      // Subtle expanding ripple from phone right before launch
+      for (let rIdx = 0; rIdx < 2; rIdx++) {
+        const rp = ((t * 0.65 + rIdx * 0.5) % 1);
+        const rr = lerp(16, 78, rp);
+        morphCtx.beginPath();
+        morphCtx.arc(phonePt.x, phonePt.y, rr, 0, Math.PI * 2);
+        morphCtx.strokeStyle = `rgba(245, 216, 150, ${(phoneCharge * (1 - rp) * 0.42).toFixed(3)})`;
+        morphCtx.lineWidth = 1.2;
+        morphCtx.stroke();
+      }
     }
 
-    // Portal Burst Ring right as the Etudia Logo rockets out of the student's iPhone toward center stage!
-    const launchBurst = Math.sin(seg(p, 0.81, 0.92) * Math.PI);
-    if (launchBurst > 0.02) {
-      const bt = seg(p, 0.81, 0.92);
-      const cx = lerp(getStudioPoint(0.705, 0.595).x, cW * 0.5, easeInOutCubic(bt));
-      const cy = lerp(getStudioPoint(0.705, 0.595).y, cH * 0.22, easeInOutCubic(bt));
-      const r = lerp(26, 220, bt);
+    // Golden Comet Trail & Expanding Portal Ring tracing the EXACT Logo Launch from Student's iPhone -> Center Stage!
+    const launchT = seg(p, 0.805, 0.905);
+    const launchArcVis = Math.sin(launchT * Math.PI);
+    if (launchArcVis > 0.02) {
+      const endX = cW * 0.43;
+      const endY = cH * 0.16;
+      const ctrlX = lerp(phonePt.x, endX, 0.45) + 46;
+      const ctrlY = lerp(phonePt.y, endY, 0.55) - 52;
+      const curU = easeInOutCubic(launchT);
+
+      // Trail curve behind the soaring Etudia logo
+      const trailGrad = morphCtx.createLinearGradient(phonePt.x, phonePt.y, endX, endY);
+      trailGrad.addColorStop(0, 'rgba(245, 216, 150, 0)');
+      trailGrad.addColorStop(0.55, `rgba(245, 216, 150, ${(launchArcVis * 0.50).toFixed(3)})`);
+      trailGrad.addColorStop(1, `rgba(128, 228, 255, ${(launchArcVis * 0.35).toFixed(3)})`);
+      morphCtx.strokeStyle = trailGrad;
+      morphCtx.lineWidth = 2.2;
+      morphCtx.beginPath();
+      morphCtx.moveTo(phonePt.x, phonePt.y);
+      morphCtx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+      morphCtx.stroke();
+
+      // Expanding portal ring following the soaring logo
+      const cx = (1 - curU) * (1 - curU) * phonePt.x + 2 * (1 - curU) * curU * ctrlX + curU * curU * endX;
+      const cy = (1 - curU) * (1 - curU) * phonePt.y + 2 * (1 - curU) * curU * ctrlY + curU * curU * endY;
+      const r = lerp(24, 190, launchT);
       morphCtx.beginPath();
       morphCtx.arc(cx, cy, r, 0, Math.PI * 2);
-      morphCtx.strokeStyle = `rgba(245, 216, 150, ${(launchBurst * 0.52).toFixed(3)})`;
-      morphCtx.lineWidth = 2.0;
+      morphCtx.strokeStyle = `rgba(245, 216, 150, ${(launchArcVis * 0.48).toFixed(3)})`;
+      morphCtx.lineWidth = 1.8;
       morphCtx.stroke();
     }
   }
@@ -1073,8 +1348,8 @@
     const t12 = smoothstep(0.10, 0.16, p);   // S1 -> S2 (Acoustic -> MP3 & Falling Notes)
     const t23 = smoothstep(0.39, 0.46, p);   // S2 -> S3 (Falling Notes -> Practice)
     const t34 = smoothstep(0.54, 0.61, p);   // S3 -> S4 (Practice -> Sheet Desk)
-    const t46 = smoothstep(0.68, 0.75, p);   // S4 -> S6 (Sheet Desk -> Teacher & Student Studio!)
-    const t65 = smoothstep(0.82, 0.90, p);   // S6 -> S5 (Camera Dollies Into Student's iPhone -> Grand Hall Finale!)
+    const t46 = smoothstep(0.665, 0.745, p); // S4 -> S6 (Sheet Desk -> Teacher & Student Studio!)
+    const t65 = smoothstep(0.825, 0.905, p); // S6 -> S5 (Camera Dollies Into Student's iPhone -> Grand Hall Finale!)
 
     const flareAmt = rm ? 0 : Math.max(
       Math.sin(t12 * Math.PI) * 0.65,
@@ -1177,78 +1452,89 @@
     // Story copy beats (Acts 2 -> 6)
     animateBeat('b2', smoothstep(0.13, 0.18, p), smoothstep(0.24, 0.275, p), rm);
     animateBeat('b3', smoothstep(0.28, 0.335, p), smoothstep(0.39, 0.425, p), rm);
-    animateBeat('b4', smoothstep(0.43, 0.48, p), smoothstep(0.54, 0.57, p), rm);
+    animateBeat('b4', smoothstep(0.415, 0.448, p), smoothstep(0.54, 0.57, p), rm);
     animateBeat('b5', smoothstep(0.57, 0.62, p), smoothstep(0.68, 0.71, p), rm);
     const b6In = smoothstep(0.715, 0.76, p);
     animateBeat('b6', b6In, smoothstep(0.81, 0.845, p), rm);
+    // Delayed gentle spring-glide entrance for Studio Companion Card AFTER the A4 sheet settles into the teacher's hands
+    const compCard = document.getElementById('studio-companion');
+    if (compCard) {
+      const compIn = rm || isScreenshot ? (b6In > 0.2 ? 1 : 0) : easeOutCubic(smoothstep(0.735, 0.785, p));
+      const compOut = smoothstep(0.805, 0.84, p);
+      const compA = compIn * (1 - compOut);
+      compCard.style.opacity = compA.toFixed(3);
+      compCard.style.transform = rm || isScreenshot
+        ? 'none'
+        : `translate3d(0, ${lerp(22, 0, compIn).toFixed(1)}px, 0) scale(${lerp(0.94, 1.0, compIn).toFixed(3)})`;
+    }
     const goalArc = document.getElementById('goal-ring-arc');
     if (goalArc && b6In > 0.01) {
-      const fillP = rm || isScreenshot ? 1 : easeOutCubic(b6In);
+      const fillP = rm || isScreenshot ? 1 : easeOutCubic(smoothstep(0.74, 0.79, p));
       goalArc.style.strokeDashoffset = lerp(119.4, 16, fillP).toFixed(1);
     }
 
     // =========================================================================
-    // ACT 7 FINALE: ETUDIA LOGO LAUNCHES & ROTATES -90° OUT OF STUDENT'S IPHONE
-    // -> UNFOLDS INTO [E]TUDIA -> GOLD RULE -> SLOGAN + MINI PIANO + DOWNLOAD!
+    // ACT 7 FINALE: PIXEL-LOCKED LOGO LAUNCH RIGHT OUT OF STUDENT'S IPHONE
+    // -> CURVED S-ARC + -90° ROTATION -> [E]TUDIA + SLOGAN + MINI PIANO!
     // =========================================================================
     if (el.beats.b7) {
-      const b7Active = p >= 0.80;
-      const launchP = smoothstep(0.81, 0.90, p); // 0 = inside student's iPhone, 1 = landed center-stage as E!
-      const b7Op = smoothstep(0.80, 0.835, p);
+      const b7Active = p >= 0.795;
+      const launchP = smoothstep(0.805, 0.905, p); // 0 = sitting ON student's iPhone, 1 = landed center-stage as E!
+      const b7Op = smoothstep(0.795, 0.83, p);
       el.beats.b7.classList.toggle('is-active', b7Active && b7Op > 0.01);
       el.beats.b7.style.opacity = b7Op.toFixed(3);
 
       if (b7Active && el.objs.launchLogoE) {
-        if (rm || isScreenshot) {
-          const settled = p >= 0.90;
-          el.objs.launchLogoE.style.transform = settled
-            ? 'translate3d(0, 0, 0) rotate(0deg) scale(1)'
-            : `translate3d(${lerp(210, 0, launchP).toFixed(1)}px, ${lerp(240, 0, launchP).toFixed(1)}px, 0) rotate(${lerp(90, 0, launchP).toFixed(1)}deg) scale(${lerp(0.28, 1.0, launchP).toFixed(3)})`;
-          el.objs.finaleTailChars.forEach((ch) => {
-            const show = p >= 0.90 ? 1 : smoothstep(0.87, 0.92, p);
+        // Measure settled target center of #launch-logo-e (without its transform) so start point locks 100% onto student's iPhone!
+        const phonePt = getStudioPoint(0.705, 0.595);
+        const stageEl = document.getElementById('finale-brand-stage');
+        const stageRect = stageEl ? stageEl.getBoundingClientRect() : null;
+        const logoRestX = stageRect ? (stageRect.left + 38) : (cW * 0.42);
+        const logoRestY = stageRect ? (stageRect.top + stageRect.height * 0.5) : (cH * 0.16);
+        const dxStart = phonePt.x - logoRestX;
+        const dyStart = phonePt.y - logoRestY;
+
+        const easeL = easeInOutCubic(launchP);
+        // Smooth parabolic lift arc from student's phone -> monumental E position
+        const arcLiftX = Math.sin(launchP * Math.PI) * 32;
+        const arcLiftY = -Math.sin(launchP * Math.PI) * 44;
+        const overshoot = Math.sin(launchP * Math.PI) * 0.30;
+        const curScale = rm ? 1.0 : lerp(0.18, 1.0, easeL) + overshoot;
+        const curRot = rm ? 0 : lerp(90, 0, easeL);
+        const curDx = rm ? 0 : lerp(dxStart, 0, easeL) + arcLiftX;
+        const curDy = rm ? 0 : lerp(dyStart, 0, easeL) + arcLiftY;
+        const logoAlpha = smoothstep(0.80, 0.835, p);
+
+        el.objs.launchLogoE.style.opacity = logoAlpha.toFixed(3);
+        el.objs.launchLogoE.style.transform = `translate3d(${curDx.toFixed(1)}px, ${curDy.toFixed(1)}px, 0) rotate(${curRot.toFixed(2)}deg) scale(${curScale.toFixed(3)})`;
+
+        // Staggered "T · U · D · I · A" unfolding directly out of the E logo!
+        const tailP = smoothstep(0.88, 0.945, p);
+        el.objs.finaleTailChars.forEach((ch, idx) => {
+          if (rm || isScreenshot) {
+            const show = p >= 0.90 ? 1 : smoothstep(0.88, 0.93, p);
             ch.style.opacity = show.toFixed(3);
             ch.style.transform = 'none';
             ch.style.filter = 'none';
-          });
-          if (el.objs.finaleRule) el.objs.finaleRule.style.transform = `scaleX(${(p >= 0.90 ? 1 : 0).toFixed(3)})`;
-          if (el.objs.finaleCopy) {
-            const cOp = smoothstep(0.90, 0.94, p);
-            el.objs.finaleCopy.style.opacity = cOp.toFixed(3);
-            el.objs.finaleCopy.style.transform = 'none';
+            return;
           }
-        } else {
-          // Physical vector launch from student's iPhone (70.5%, 59.5%) -> Hero [E] position!
-          const phonePt = getStudioPoint(0.705, 0.595);
-          const dxStart = phonePt.x - cW * 0.42;
-          const dyStart = phonePt.y - cH * 0.16;
-          const easeL = easeOutCubic(launchP);
-          // Heroic overshoot scale peak at mid-flight (0.22 -> 1.38 -> 1.0)
-          const overshoot = Math.sin(launchP * Math.PI) * 0.36;
-          const curScale = lerp(0.24, 1.0, easeL) + overshoot;
-          const curRot = lerp(90, 0, easeInOutCubic(launchP));
-          const curDx = lerp(dxStart, 0, easeL);
-          const curDy = lerp(dyStart, 0, easeL);
-          el.objs.launchLogoE.style.transform = `translate3d(${curDx.toFixed(1)}px, ${curDy.toFixed(1)}px, 0) rotate(${curRot.toFixed(2)}deg) scale(${curScale.toFixed(3)})`;
+          const delay = idx * 0.10;
+          const ct = easeOutCubic(clamp01((tailP - delay) / Math.max(0.28, 1 - delay)));
+          ch.style.opacity = ct.toFixed(3);
+          ch.style.transform = `translate3d(${lerp(-18, 0, ct).toFixed(1)}px, ${lerp(10, 0, ct).toFixed(1)}px, 0)`;
+          ch.style.filter = ct < 0.95 ? `blur(${lerp(6, 0, ct).toFixed(1)}px)` : 'none';
+        });
 
-          // Staggered "T · U · D · I · A" unfolding directly out of the E logo!
-          const tailP = smoothstep(0.875, 0.945, p);
-          el.objs.finaleTailChars.forEach((ch, idx) => {
-            const delay = idx * 0.11;
-            const ct = easeOutCubic(clamp01((tailP - delay) / Math.max(0.28, 1 - delay)));
-            ch.style.opacity = ct.toFixed(3);
-            ch.style.transform = `translate3d(${lerp(-18, 0, ct).toFixed(1)}px, ${lerp(10, 0, ct).toFixed(1)}px, 0)`;
-            ch.style.filter = ct < 0.95 ? `blur(${lerp(6, 0, ct).toFixed(1)}px)` : 'none';
-          });
+        if (el.objs.finaleRule) {
+          el.objs.finaleRule.style.transform = `scaleX(${easeOutCubic(smoothstep(0.90, 0.95, p)).toFixed(3)})`;
+        }
 
-          if (el.objs.finaleRule) {
-            el.objs.finaleRule.style.transform = `scaleX(${easeOutCubic(smoothstep(0.90, 0.95, p)).toFixed(3)})`;
-          }
-
-          if (el.objs.finaleCopy) {
-            const cOp = easeOutCubic(smoothstep(0.905, 0.96, p));
-            el.objs.finaleCopy.style.opacity = cOp.toFixed(3);
-            el.objs.finaleCopy.style.transform = `translate3d(0, ${lerp(24, 0, cOp).toFixed(1)}px, 0)`;
-          }
+        if (el.objs.finaleCopy) {
+          const cOp = easeOutCubic(smoothstep(0.905, 0.958, p));
+          el.objs.finaleCopy.style.opacity = cOp.toFixed(3);
+          el.objs.finaleCopy.style.transform = rm || isScreenshot
+            ? 'none'
+            : `translate3d(0, ${lerp(22, 0, cOp).toFixed(1)}px, 0)`;
         }
       }
     }
@@ -1339,10 +1625,10 @@
         smoothPtrX = 0;
         smoothPtrY = 0;
       } else {
-        const k = 1 - Math.exp(-9.0 * dt);
+        const k = 1 - Math.exp(-7.5 * dt);
         currentP += (targetP - currentP) * k;
-        smoothPtrX += (ptrX - smoothPtrX) * (1 - Math.exp(-6.5 * dt));
-        smoothPtrY += (ptrY - smoothPtrY) * (1 - Math.exp(-6.5 * dt));
+        smoothPtrX += (ptrX - smoothPtrX) * (1 - Math.exp(-6.0 * dt));
+        smoothPtrY += (ptrY - smoothPtrY) * (1 - Math.exp(-6.0 * dt));
       }
       render(currentP, now / 1000);
       requestAnimationFrame(tick);
