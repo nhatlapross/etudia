@@ -857,59 +857,98 @@ html, body {
 .chip-gold { background: var(--gold); box-shadow: 0 0 10px rgba(224, 173, 72, 0.72); }
 .chip-emerald { background: var(--emerald); box-shadow: 0 0 10px rgba(62, 224, 158, 0.72); }
 
-/* Act 4: Concise 3-pillar feature stack (3D Hands, Section Loop, Progress) */
-.pillar-list {
-  margin-top: 20px;
+/* Act 4: Single-row animated feature spotlight (1 active row per scroll step — airy & zero clutter!) */
+.pillar-spotlight {
+  margin-top: 18px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 }
 
-.pillar-item {
-  width: 100%;
-  text-align: left;
-  font-family: var(--font-body);
-  color: var(--ivory);
+.pillar-deck {
+  display: grid;
+}
+
+.pillar-slide {
+  grid-area: 1 / 1;
   display: flex;
   align-items: flex-start;
-  gap: 11px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: rgba(11, 15, 24, 0.88);
-  border: 1px solid rgba(245, 239, 228, 0.12);
-  cursor: pointer;
-  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 15px;
+  background: rgba(13, 18, 30, 0.94);
+  border: 1px solid rgba(224, 173, 72, 0.50);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 22px rgba(224, 173, 72, 0.10);
+  color: var(--ivory);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 12px, 0);
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.38s ease;
 }
 
-.pillar-item:hover {
-  border-color: rgba(245, 239, 228, 0.28);
+.pillar-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
 }
 
-.pillar-item.is-active {
-  background: rgba(16, 22, 36, 0.96);
-  border-color: rgba(224, 173, 72, 0.56);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 20px rgba(224, 173, 72, 0.12);
-  transform: translateX(4px);
-}
-
-.pillar-item .chip-dot {
+.pillar-slide .chip-dot {
   margin-top: 5px;
 }
 
-.pillar-item strong {
+.pillar-slide strong {
   display: block;
-  font-size: 0.84rem;
+  font-size: 0.90rem;
   font-weight: 700;
   color: var(--ivory);
-  line-height: 1.25;
+  line-height: 1.28;
 }
 
-.pillar-item span {
+.pillar-slide span {
   display: block;
-  margin-top: 2px;
-  font-size: 0.77rem;
-  color: #cfc8bb;
-  line-height: 1.4;
+  margin-top: 3px;
+  font-size: 0.80rem;
+  color: #d6cfc2;
+  line-height: 1.42;
+}
+
+.pillar-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 2px;
+}
+
+.pillar-counter {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--gold-soft);
+  font-variant-numeric: tabular-nums;
+  margin-right: 4px;
+}
+
+.pillar-dot {
+  width: 24px;
+  height: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(245, 239, 228, 0.24);
+  cursor: pointer;
+  transition: width 0.28s ease, background 0.28s ease, box-shadow 0.28s ease;
+}
+
+.pillar-dot:hover {
+  background: rgba(245, 239, 228, 0.48);
+}
+
+.pillar-dot.is-active {
+  width: 44px;
+  background: var(--gold);
+  box-shadow: 0 0 12px rgba(224, 173, 72, 0.58);
 }
 
 /* Act 6: Teacher & Student copy + upper-right Studio Companion Card in dark walnut negative space */
@@ -1358,7 +1397,9 @@ body.is-screenshot .btn-primary,
 body.is-screenshot .ct-char,
 body.is-screenshot .pulse-dot,
 body.is-screenshot .scroll-line,
-body.is-screenshot .hud-wave i {
+body.is-screenshot .hud-wave i,
+body.is-screenshot .pillar-slide,
+body.is-screenshot .pillar-dot {
   transition: none !important;
   animation: none !important;
 }
@@ -1388,13 +1429,13 @@ body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
     max-width: none;
   }
 
-  .pillar-list {
+  .pillar-spotlight {
     margin-top: 12px;
-    gap: 6px;
+    gap: 8px;
   }
 
-  .pillar-item {
-    padding: 7px 11px;
+  .pillar-slide {
+    padding: 10px 13px;
   }
 
   .story-beat,
@@ -1402,7 +1443,7 @@ body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
   .beat-right {
     left: 22px;
     right: 22px;
-    top: 84px;
+    top: 72px;
     width: auto;
   }
 

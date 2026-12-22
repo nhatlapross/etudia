@@ -126,11 +126,14 @@
     });
   });
 
-  // Act 4 Interactive Practice Feature Demos (0: 3D Hands, 1: A-B Loop & Tempo, 2: Live Scoring & Progress)
-  const practicePillars = Array.from(document.querySelectorAll('#practice-pillars .pillar-item'));
+  // Act 4 Interactive Single-Row Feature Spotlight (0: 3D Hands, 1: A-B Loop & Tempo, 2: Live Scoring & Progress)
+  const practiceSlides = Array.from(document.querySelectorAll('#practice-pillars .pillar-slide'));
+  const practiceDots = Array.from(document.querySelectorAll('#practice-pillars .pillar-dot'));
+  const pillarCounterEl = document.getElementById('pillar-counter');
   let manualPracticeMode = null;
   let manualModeTimer = null;
-  practicePillars.forEach((btn) => {
+  let lastRenderedMode = -1;
+  practiceDots.forEach((btn) => {
     btn.addEventListener('click', () => {
       const m = parseInt(btn.dataset.demo, 10);
       manualPracticeMode = Number.isFinite(m) ? m : 0;
@@ -324,94 +327,304 @@
     return `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
   }
 
+  // =========================================================================
+  // PHOTOREALISTIC 3D ARTICULATED HAND RIG (Exact 1:1 port of Etudia iOS HandGuideViews.swift!)
+  // Uses the real 6-part sculpted 3D hand sprites pre-tinted in warm honey-amber (L) & glacier sky-blue (R),
+  // composited into a single offscreen layer for seamless knuckle blending with zero double-alpha darkening.
+  // =========================================================================
+  const HAND_RIG = {
+    palmSize: { w: 467, h: 516 },
+    palmArchWidth: 244,
+    palmPivotsNorm: [
+      { x: 0.1370, y: 0.4031 }, // 1: thumb CMC/thenar
+      { x: 0.3490, y: 0.1667 }, // 2: index MCP
+      { x: 0.5396, y: 0.1202 }, // 3: middle MCP
+      { x: 0.7109, y: 0.1434 }, // 4: ring MCP
+      { x: 0.8715, y: 0.2093 }, // 5: pinky MCP
+    ],
+    fingers: [
+      { key: 'f1', w: 112, h: 298, px: 0.5268, py: 0.8389, restLen: 224.56 },
+      { key: 'f2', w: 105, h: 450, px: 0.5048, py: 0.9022, restLen: 393.04 },
+      { key: 'f3', w: 106, h: 474, px: 0.5000, py: 0.9072, restLen: 417.02 },
+      { key: 'f4', w: 97,  h: 433, px: 0.4639, py: 0.8984, restLen: 375.47 },
+      { key: 'f5', w: 85,  h: 342, px: 0.3882, py: 0.8713, restLen: 283.38 },
+    ],
+    minRelDeg: [-60, -26, -13, -9, -6],
+    maxRelDeg: [-8, 8, 13, 20, 34],
+    restRelDeg: [-26, -6, 0, 6, 16],
+    minLenFactor: [0.84, 0.78, 0.76, 0.78, 0.80],
+    maxLenFactor: [1.04, 1.03, 1.03, 1.03, 1.04],
+    whiteRatios: [0.84, 0.72, 0.68, 0.70, 0.76],
+  };
+
+  const handSprites = { l: {}, r: {} };
+  const handSpritePromises = [];
+  ['l', 'r'].forEach((sideKey) => {
+    ['palm', 'f1', 'f2', 'f3', 'f4', 'f5'].forEach((part) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = `assets/hands/hand-${part}-${sideKey}.webp`;
+      handSprites[sideKey][part] = img;
+      handSpritePromises.push(
+        new Promise((res) => {
+          if (img.complete && img.naturalWidth > 0) return res();
+          img.addEventListener('load', res, { once: true });
+          img.addEventListener('error', res, { once: true });
+        })
+      );
+    });
+  });
+
+  const handOffCanvas = document.createElement('canvas');
+  const handOffCtx = handOffCanvas.getContext('2d');
+
   function drawArticulatedHand(ctx, opts) {
-    const { isRight, wfLeft, kw, ky, kbH, alpha, slideY, struckWhite, activeKeys } = opts;
+    const { isRight, wfLeft, kw, ky, kbH, stageH, alpha, slideY, struckWhite, activeKeys } = opts;
     if (alpha <= 0.01) return;
 
-    const fingerSpecs = isRight
-      ? [
-          { f: '1', k: 7, w: 0.62, tipY: 0.72 },
-          { f: '2', k: 8, w: 0.56, tipY: 0.48 },
-          { f: '3', k: 9, w: 0.56, tipY: 0.43 },
-          { f: '4', k: 10, w: 0.54, tipY: 0.49 },
-          { f: '5', k: 11, w: 0.50, tipY: 0.60 },
-        ]
-      : [
-          { f: '5', k: 0, w: 0.50, tipY: 0.60 },
-          { f: '4', k: 1, w: 0.54, tipY: 0.49 },
-          { f: '3', k: 2, w: 0.56, tipY: 0.43 },
-          { f: '2', k: 3, w: 0.56, tipY: 0.48 },
-          { f: '1', k: 4, w: 0.62, tipY: 0.72 },
-        ];
+    const sideKey = isRight ? 'r' : 'l';
+    const sprites = handSprites[sideKey];
+    const palmImg = sprites.palm;
+    if (!palmImg || !palmImg.complete || palmImg.naturalWidth === 0) return;
 
-    const rgbHi = isRight ? [138, 228, 255] : [255, 212, 130];
-    const rgbLo = isRight ? [32, 134, 214] : [214, 126, 36];
+    const side = isRight ? 1 : -1;
+    // Finger 1..5 mapped to white keys (Right: C4..G4 [7..11], Left: G3..C3 [4..0])
+    const keyIndices = isRight ? [7, 8, 9, 10, 11] : [4, 3, 2, 1, 0];
 
-    const firstCx = wfLeft + (fingerSpecs[0].k + 0.5) * kw;
-    const lastCx = wfLeft + (fingerSpecs[4].k + 0.5) * kw;
-    const palmCx = (firstCx + lastCx) * 0.5;
-    const palmY = ky + kbH * 0.96 + slideY;
-    const palmW = (lastCx - firstCx) * 0.92;
-    const palmH = kbH * 0.58;
+    const targetTips = [];
+    const pressStates = [];
+    for (let i = 0; i < 5; i++) {
+      const kIdx = keyIndices[i];
+      const pressed = struckWhite.has(kIdx) || activeKeys.has(kIdx);
+      const pressDip = pressed ? Math.min(3.5, kw * 0.10) : 0;
+      targetTips.push({
+        x: wfLeft + (kIdx + 0.5) * kw,
+        y: ky + kbH * HAND_RIG.whiteRatios[i] + slideY + pressDip,
+      });
+      pressStates.push(pressed ? 1 : 0);
+    }
 
+    const xs = targetTips.map((pt) => pt.x);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const spanAll = maxX - minX;
+    const splayOpen = clamp01((spanAll - kw * 4.2) / (kw * 4.0));
+    const knuckleSpan = kw * (2.96 + 0.42 * splayOpen);
+    const rawScale = knuckleSpan / HAND_RIG.palmArchWidth;
+    const maxBoneScale = (kbH * 0.64) / HAND_RIG.fingers[2].restLen;
+    const boneScale = Math.min(rawScale, maxBoneScale);
+    const squat = Math.min(1.0, boneScale / Math.max(0.001, rawScale));
+
+    const effectiveStage = stageH || kbH * 0.72;
+    const bottomMargin = Math.min(6.0, effectiveStage * 0.10);
+    const availPalmBelow = Math.max(36.0, effectiveStage - bottomMargin);
+    const maxPalmScaleY = Math.max(rawScale * 0.56, availPalmBelow / (HAND_RIG.palmSize.h * 0.82));
+
+    const scaleX = rawScale * (0.76 + 0.24 * squat);
+    const scaleY = Math.min(rawScale * 0.68, maxPalmScaleY);
+    const widthScaleBase = Math.min(scaleX, Math.max(boneScale * 1.15, scaleX * 0.80));
+
+    const palmDrawW = HAND_RIG.palmSize.w * scaleX;
+    const palmDrawH = HAND_RIG.palmSize.h * scaleY;
+
+    const spanMidX = (minX + maxX) * 0.5;
+    const activeIndices = [];
+    for (let i = 0; i < 5; i++) if (pressStates[i] > 0) activeIndices.push(i);
+    let anchorX = spanMidX;
+    if (activeIndices.length) {
+      const actMid = activeIndices.reduce((s, idx) => s + targetTips[idx].x, 0) / activeIndices.length;
+      anchorX = spanMidX + (actMid - spanMidX) * 0.18;
+    }
+
+    const knuckleDrop = Math.min(kw * 0.14, Math.max(1.5, kbH * 0.025));
+    const midKnuckleY = ky + kbH + slideY + knuckleDrop;
+
+    let palmAngle = 0;
+    if (activeIndices.length === 1) {
+      const fDx = (targetTips[activeIndices[0]].x - anchorX) / Math.max(1, kw);
+      palmAngle = Math.max(-0.16, Math.min(0.16, fDx * 0.042));
+    }
+
+    const midPn = HAND_RIG.palmPivotsNorm[2];
+    const midLx = (midPn.x - 0.5) * palmDrawW * side;
+    const midLy = (midPn.y - 0.5) * palmDrawH;
+    let palmCenter = {
+      x: anchorX - (midLx * Math.cos(palmAngle) - midLy * Math.sin(palmAngle)),
+      y: midKnuckleY - (midLx * Math.sin(palmAngle) + midLy * Math.cos(palmAngle)),
+    };
+
+    function solveHand(center) {
+      const cA = Math.cos(palmAngle);
+      const sA = Math.sin(palmAngle);
+      const solved = [];
+      for (let idx = 0; idx < 5; idx++) {
+        const spec = HAND_RIG.fingers[idx];
+        const pn = HAND_RIG.palmPivotsNorm[idx];
+        const lx = (pn.x - 0.5) * palmDrawW * side;
+        const ly = (pn.y - 0.5) * palmDrawH;
+        const pivot = {
+          x: center.x + lx * cA - ly * sA,
+          y: center.y + lx * sA + ly * cA,
+        };
+        const tip = targetTips[idx];
+        const dx = tip.x - pivot.x;
+        const dy = tip.y - pivot.y;
+        const dist = Math.hypot(dx, dy);
+        const rawWorldAngle = Math.atan2(dx, -dy);
+        const relDeg = ((rawWorldAngle - palmAngle) * side * 180) / Math.PI;
+        const clampedDeg = Math.max(HAND_RIG.minRelDeg[idx], Math.min(HAND_RIG.maxRelDeg[idx], relDeg));
+        const worldAngle = palmAngle + side * ((clampedDeg * Math.PI) / 180);
+
+        const effBone = Math.hypot(Math.sin(worldAngle) * scaleX, Math.cos(worldAngle) * boneScale);
+        const rawLenFactor = dist / Math.max(1, spec.restLen * effBone);
+        const lenFactor = Math.max(HAND_RIG.minLenFactor[idx], Math.min(HAND_RIG.maxLenFactor[idx], rawLenFactor));
+        const lenScale = effBone * lenFactor;
+        const widthScale = widthScaleBase * (0.94 + 0.06 * clamp01((lenFactor - 0.80) / 0.24));
+        const boneLen = spec.restLen * lenScale;
+        solved.push({
+          pivot,
+          worldAngle,
+          widthScale,
+          lenScale,
+          renderedTip: {
+            x: pivot.x + Math.sin(worldAngle) * boneLen,
+            y: pivot.y - Math.cos(worldAngle) * boneLen,
+          },
+        });
+      }
+      return { palmCenter: center, fingers: solved };
+    }
+
+    let sol = solveHand(palmCenter);
+    if (activeIndices.length) {
+      let sumDx = 0;
+      let sumDy = 0;
+      for (const idx of activeIndices) {
+        sumDx += targetTips[idx].x - sol.fingers[idx].renderedTip.x;
+        sumDy += targetTips[idx].y - sol.fingers[idx].renderedTip.y;
+      }
+      const avgDx = sumDx / activeIndices.length;
+      const avgDy = sumDy / activeIndices.length;
+      const pullX = Math.max(-kw * 1.4, Math.min(kw * 1.4, avgDx * 0.78));
+      const pullY = Math.max(-kbH * 0.14, Math.min(kw * 0.36, avgDy * 0.72));
+      palmCenter = { x: palmCenter.x + pullX, y: palmCenter.y + pullY };
+      sol = solveHand(palmCenter);
+    }
+
+    const rgbAccent = isRight ? [92, 211, 255] : [255, 200, 100];
+
+    // 1. Soft additive key-glow directly UNDER active fingertips on the keys
     ctx.save();
-    const palmGrad = ctx.createLinearGradient(palmCx, palmY - palmH * 0.4, palmCx, palmY + palmH * 0.7);
-    palmGrad.addColorStop(0, `rgba(${rgbHi[0]}, ${rgbHi[1]}, ${rgbHi[2]}, ${(alpha * 0.58).toFixed(3)})`);
-    palmGrad.addColorStop(1, `rgba(${rgbLo[0]}, ${rgbLo[1]}, ${rgbLo[2]}, ${(alpha * 0.16).toFixed(3)})`);
-    ctx.beginPath();
-    ctx.ellipse(palmCx, palmY + palmH * 0.12, palmW * 0.54, palmH * 0.52, 0, 0, Math.PI * 2);
-    ctx.fillStyle = palmGrad;
-    ctx.fill();
-    ctx.strokeStyle = `rgba(${rgbHi[0]}, ${rgbHi[1]}, ${rgbHi[2]}, ${(alpha * 0.44).toFixed(3)})`;
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let idx = 0; idx < 5; idx++) {
+      if (!pressStates[idx]) continue;
+      const tip = sol.fingers[idx].renderedTip;
+      const r = kw * 1.15;
+      const g = ctx.createRadialGradient(tip.x, tip.y, 1, tip.x, tip.y, r);
+      g.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.56).toFixed(3)})`);
+      g.addColorStop(0.45, `rgba(${rgbAccent[0]}, ${rgbAccent[1]}, ${rgbAccent[2]}, ${(alpha * 0.34).toFixed(3)})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(tip.x, tip.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
 
-    fingerSpecs.forEach((fs) => {
-      const pressed = struckWhite.has(fs.k) || activeKeys.has(fs.k);
-      const dip = pressed ? 5.5 : 0;
-      const fx = wfLeft + (fs.k + 0.5) * kw;
-      const fw = Math.max(10, kw * fs.w);
-      const tipY = ky + kbH * fs.tipY + slideY + dip;
-      const baseY = palmY + 2;
-      const fh = Math.max(18, baseY - tipY);
+    // 2. Composite all 6 photorealistic 3D hand parts onto ONE offscreen buffer so joints blend with zero seam darkening!
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const boxPad = Math.max(44, kw * 1.6);
+    const boxLeft = Math.floor(minX - boxPad);
+    const boxTop = Math.floor(ky + slideY - 12);
+    const boxW = Math.ceil((maxX - minX) + boxPad * 2);
+    const boxH = Math.ceil(kbH + effectiveStage + 48);
+    const needW = Math.max(64, Math.ceil(boxW * dpr));
+    const needH = Math.max(64, Math.ceil(boxH * dpr));
+    if (handOffCanvas.width < needW || handOffCanvas.height < needH) {
+      handOffCanvas.width = Math.max(handOffCanvas.width, needW);
+      handOffCanvas.height = Math.max(handOffCanvas.height, needH);
+    }
+
+    handOffCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    handOffCtx.clearRect(0, 0, boxW, boxH);
+    handOffCtx.save();
+    handOffCtx.translate(-boxLeft, -boxTop);
+
+    // Draw sculpted 3D palm
+    handOffCtx.save();
+    handOffCtx.translate(sol.palmCenter.x, sol.palmCenter.y);
+    handOffCtx.rotate(palmAngle);
+    if (side < 0) handOffCtx.scale(-1, 1);
+    handOffCtx.drawImage(palmImg, -palmDrawW * 0.5, -palmDrawH * 0.5, palmDrawW, palmDrawH);
+    handOffCtx.restore();
+
+    // Draw all 5 rigid photorealistic 3D fingers pivoting smoothly from their exact knuckle sockets
+    for (let idx = 0; idx < 5; idx++) {
+      const spec = HAND_RIG.fingers[idx];
+      const fImg = sprites[spec.key];
+      if (!fImg || !fImg.complete || fImg.naturalWidth === 0) continue;
+      const sf = sol.fingers[idx];
+      const drawW = spec.w * sf.widthScale;
+      const drawH = spec.h * sf.lenScale;
+      handOffCtx.save();
+      handOffCtx.translate(sf.pivot.x, sf.pivot.y);
+      handOffCtx.rotate(sf.worldAngle);
+      if (side < 0) handOffCtx.scale(-1, 1);
+      handOffCtx.drawImage(fImg, -spec.px * drawW, -spec.py * drawH, drawW, drawH);
+      handOffCtx.restore();
+    }
+    handOffCtx.restore();
+
+    // Blit unified frosted 3D hand onto main canvas with soft studio drop shadow
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.84;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.46)';
+    ctx.shadowBlur = Math.max(5, kw * 0.28);
+    ctx.shadowOffsetY = Math.max(2.5, kw * 0.14);
+    ctx.drawImage(handOffCanvas, 0, 0, boxW * dpr, boxH * dpr, boxLeft, boxTop, boxW, boxH);
+    ctx.restore();
+
+    // 3. Crisp fingertip halo + numeral disc (1–5) anchored right on each actual 3D fingertip
+    ctx.save();
+    for (let idx = 0; idx < 5; idx++) {
+      const tip = sol.fingers[idx].renderedTip;
+      const pressed = pressStates[idx] > 0;
+      const r = Math.min(8.4, Math.max(6.2, kw * 0.28));
 
       if (pressed) {
-        const halo = ctx.createRadialGradient(fx, tipY + 6, 2, fx, tipY + 6, fw * 1.5);
-        halo.addColorStop(0, `rgba(${rgbHi[0]}, ${rgbHi[1]}, ${rgbHi[2]}, ${(alpha * 0.65).toFixed(3)})`);
-        halo.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = halo;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const auraR = kw * 0.54;
+        const ag = ctx.createRadialGradient(tip.x, tip.y, 1, tip.x, tip.y, auraR);
+        ag.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.76).toFixed(3)})`);
+        ag.addColorStop(0.5, `rgba(${rgbAccent[0]}, ${rgbAccent[1]}, ${rgbAccent[2]}, ${(alpha * 0.30).toFixed(3)})`);
+        ag.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = ag;
         ctx.beginPath();
-        ctx.arc(fx, tipY + 6, fw * 1.5, 0, Math.PI * 2);
+        ctx.arc(tip.x, tip.y, auraR, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
       }
 
-      roundRectPath(ctx, fx - fw * 0.5, tipY, fw, fh, fw * 0.48);
-      const fg = ctx.createLinearGradient(fx, tipY, fx, baseY);
-      fg.addColorStop(0, `rgba(${rgbHi[0]}, ${rgbHi[1]}, ${rgbHi[2]}, ${(alpha * (pressed ? 0.94 : 0.72)).toFixed(3)})`);
-      fg.addColorStop(1, `rgba(${rgbLo[0]}, ${rgbLo[1]}, ${rgbLo[2]}, ${(alpha * (pressed ? 0.66 : 0.38)).toFixed(3)})`);
-      ctx.fillStyle = fg;
-      ctx.fill();
-      ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * (pressed ? 0.68 : 0.28)).toFixed(3)})`;
-      ctx.lineWidth = pressed ? 1.4 : 0.9;
-      ctx.stroke();
-
-      const badgeR = Math.max(7.2, Math.min(9.5, fw * 0.42));
+      const badgeColor = isRight ? 'rgb(14, 96, 188)' : 'rgb(188, 96, 14)';
       ctx.beginPath();
-      ctx.arc(fx, tipY + badgeR + 2, badgeR, 0, Math.PI * 2);
+      ctx.arc(tip.x, tip.y, r, 0, Math.PI * 2);
       ctx.fillStyle = pressed
-        ? `rgba(10, 14, 22, ${(alpha * 0.92).toFixed(3)})`
-        : `rgba(10, 14, 22, ${(alpha * 0.66).toFixed(3)})`;
+        ? `rgba(255, 255, 255, ${(alpha * 0.96).toFixed(3)})`
+        : isRight
+          ? `rgba(14, 96, 188, ${(alpha * 0.78).toFixed(3)})`
+          : `rgba(188, 96, 14, ${(alpha * 0.78).toFixed(3)})`;
       ctx.fill();
-      ctx.strokeStyle = `rgba(${rgbHi[0]}, ${rgbHi[1]}, ${rgbHi[2]}, ${(alpha * 0.85).toFixed(3)})`;
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = pressed ? badgeColor : `rgba(255, 255, 255, ${(alpha * 0.88).toFixed(3)})`;
+      ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      ctx.fillStyle = `rgba(252, 248, 240, ${alpha.toFixed(3)})`;
-      ctx.font = `700 ${Math.round(badgeR * 1.15)}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillStyle = pressed ? badgeColor : `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+      ctx.font = `800 ${Math.round(r * 1.24)}px "Plus Jakarta Sans", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(fs.f, fx, tipY + badgeR + 2.5);
-    });
+      ctx.fillText(String(idx + 1), tip.x, tip.y + 0.5);
+    }
     ctx.restore();
   }
 
@@ -514,17 +727,21 @@
 
         const wfLeft = lerp(leftX3, leftX4, glideP) - px * (10 * (1 - toSheet));
         const wfW = lerp(w3, w4, glideP);
-        const wfTop = narrow ? cH * 0.46 : lerp(cH * 0.16, cH * 0.18, glideP);
-        const wfKbY = narrow ? cH * 0.79 : lerp(cH * 0.74, cH * 0.70, glideP);
-        const wfLaneH = wfKbY - wfTop;
-        const kbH = narrow ? 72 : lerp(100, 112, glideP);
+        const wfTop = narrow ? Math.max(cH * 0.48, 378) : lerp(cH * 0.16, cH * 0.17, glideP);
+        const kbH = narrow ? Math.min(82, Math.max(66, cH * 0.095)) : lerp(100, 114, glideP);
+        const palmStageH = lerp(18, narrow ? Math.max(66, kbH * 0.85) : Math.max(74, kbH * 0.70), glideP);
+        const wfKbY = narrow ? Math.min(cH - kbH - palmStageH - 14, Math.max(wfTop + 150, cH * 0.73)) : lerp(cH * 0.74, cH * 0.65, glideP);
+        const wfLaneH = Math.max(120, wfKbY - wfTop);
         const kw = wfW / WHITE_COUNT;
 
-        // Determine active visual showcase mode inside Act 4 (auto-cycles with scroll 0.41->0.55 or user click!)
+        // Determine active visual showcase mode inside Act 4 (auto-cycles 1 row per scroll stop or user dot click!)
         const autoMode = p < 0.465 ? 0 : p < 0.505 ? 1 : 2;
         const activeMode = manualPracticeMode !== null ? manualPracticeMode : autoMode;
-        if (glideP > 0.25 && practicePillars.length) {
-          practicePillars.forEach((btn, idx) => btn.classList.toggle('is-active', idx === activeMode));
+        if (glideP > 0.20 && activeMode !== lastRenderedMode) {
+          lastRenderedMode = activeMode;
+          practiceSlides.forEach((slide, idx) => slide.classList.toggle('is-active', idx === activeMode));
+          practiceDots.forEach((dot, idx) => dot.classList.toggle('is-active', idx === activeMode));
+          if (pillarCounterEl) pillarCounterEl.textContent = `0${activeMode + 1} / 03`;
         }
 
         // Exact key-locked falling notes (visibly slows down when A-B Loop 75% Tempo mode is active!)
@@ -559,9 +776,10 @@
           const exitSlide = lerp(0, 44, smoothstep(0.53, 0.60, p));
           const ky = wfKbY + enterSlide + exitSlide;
           const laneTop = wfTop + enterSlide * 0.4 + exitSlide * 0.4;
-          const consolePadTop = lerp(14, 52, glideP);
+          const consolePadTop = lerp(14, 48, glideP);
+          const consolePadBot = palmStageH;
 
-          roundRectPath(morphCtx, wfLeft - 12, laneTop - consolePadTop, wfW + 24, (ky - laneTop) + kbH + consolePadTop + 18, 24);
+          roundRectPath(morphCtx, wfLeft - 12, laneTop - consolePadTop, wfW + 24, (ky - laneTop) + kbH + consolePadTop + consolePadBot, 24);
           morphCtx.fillStyle = `rgba(9, 13, 21, ${(kbAlpha * 0.86).toFixed(3)})`;
           morphCtx.fill();
           morphCtx.strokeStyle = lerpRgb([224, 173, 72], [92, 211, 255], glideP * 0.45, kbAlpha * 0.34);
@@ -672,14 +890,14 @@
             morphCtx.stroke();
           });
 
-          const handsA = smoothstep(0.40, 0.47, p) * kbAlpha;
-          const handsSlide = lerp(42, 0, smoothstep(0.40, 0.48, p));
+          const handsA = smoothstep(0.40, 0.46, p) * kbAlpha;
+          const handsSlide = lerp(38, 0, smoothstep(0.40, 0.47, p));
           if (handsA > 0.01) {
             drawArticulatedHand(morphCtx, {
-              isRight: false, wfLeft, kw, ky, kbH, alpha: handsA, slideY: handsSlide, struckWhite, activeKeys: activeHandKeys,
+              isRight: false, wfLeft, kw, ky, kbH, stageH: palmStageH, alpha: handsA, slideY: handsSlide, struckWhite, activeKeys: activeHandKeys,
             });
             drawArticulatedHand(morphCtx, {
-              isRight: true, wfLeft, kw, ky, kbH, alpha: handsA, slideY: handsSlide, struckWhite, activeKeys: activeHandKeys,
+              isRight: true, wfLeft, kw, ky, kbH, stageH: palmStageH, alpha: handsA, slideY: handsSlide, struckWhite, activeKeys: activeHandKeys,
             });
           }
 
@@ -1038,10 +1256,10 @@
             morphCtx.fill();
             morphCtx.restore();
           } else {
-            let shownBadges = 0;
+            const shownHands = new Set();
             struckWhite.forEach((hand, k) => {
-              if (shownBadges >= 2) return;
-              shownBadges++;
+              if (shownHands.has(hand)) return;
+              shownHands.add(hand);
               const bx = Math.max(wfLeft + 44, Math.min(wfLeft + wfW - 44, wfLeft + (k + 0.5) * kw));
               const floatY = ky - 38 - ((isScreenshot ? 0.35 : (t * 1.4 + k * 0.2) % 1) * 26);
               const text = isEn ? 'Perfect +100' : 'Chuẩn! +100';
@@ -1588,6 +1806,7 @@
       });
       Promise.all([
         ...visibleImgs.map(waitImg),
+        ...handSpritePromises,
         document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
       ]).then(() => {
         render(currentP, 1.28);
