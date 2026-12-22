@@ -3,35 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Etudia - Learn Piano with Your Real Keyboard</title>
-  <meta name="description" content="Etudia listens to your real piano through the microphone or MIDI, pairing falling notes, 3D hand guides, 23 structured units, and printable A4 sheet music.">
+  <title>Etudia — Học Piano trên cây đàn thật</title>
+  <meta name="description" content="Etudia lắng nghe cây đàn piano thật qua micro hoặc MIDI, kết hợp nốt rơi trực quan, mô phỏng tay 3D, 23 chặng học bài bản và xuất sheet nhạc PDF A4.">
   <meta name="theme-color" content="#0a0d14">
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Etudia - Learn Piano on Your Real Keyboard">
+  <meta property="og:title" content="Etudia — Learn Piano on Your Real Keyboard">
   <meta property="og:description" content="Real-time mic pitch detection, 3D hand guide, 23 structured piano units, and printable A4 sheet music for iPhone.">
   <meta property="og:image" content="https://nhatlapross.github.io/etudia/assets/brand/og-cover.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://nhatlapross.github.io/etudia/assets/brand/og-cover.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div id="stage-loader" aria-hidden="true">
     <div class="loader-mark">
-      <img src="assets/brand/etudia-mark.svg" alt="" width="34" height="34">
+      <img src="assets/brand/etudia-mark.svg" alt="" width="38" height="38">
       <span>Etudia</span>
     </div>
   </div>
 
-  <!-- Bar-free corner header hidden completely at p = 0 -->
+  <!-- Minimal floating header (hidden cleanly at p = 0) -->
   <header id="corner-header" inert>
     <a class="brand-mark" href="#top" id="brand-home">
-      <img class="brand-logo" src="assets/brand/etudia-mark.svg" alt="" width="24" height="24">
+      <img class="brand-logo" src="assets/brand/etudia-mark.svg" alt="" width="26" height="26">
       <span>Etudia</span>
     </a>
     <div class="header-actions">
@@ -43,15 +43,36 @@
     </div>
   </header>
 
+  <!-- Right-edge cinematic chapter rail -->
+  <nav id="chapter-rail" aria-label="Story chapters">
+    <button class="rail-dot is-active" data-chapter="0" type="button" aria-label="01 Intro">
+      <span class="rail-pip"></span>
+    </button>
+    <button class="rail-dot" data-chapter="1" type="button" aria-label="02 Real-Time Mic">
+      <span class="rail-pip"></span>
+    </button>
+    <button class="rail-dot" data-chapter="2" type="button" aria-label="03 23 Units & 3D Hands">
+      <span class="rail-pip"></span>
+    </button>
+    <button class="rail-dot" data-chapter="3" type="button" aria-label="04 Import & PDF A4">
+      <span class="rail-pip"></span>
+    </button>
+    <button class="rail-dot" data-chapter="4" type="button" aria-label="05 Try Piano & Download">
+      <span class="rail-pip"></span>
+    </button>
+  </nav>
+
   <main id="top">
-    <!-- Fixed 16:9 multi-plane 2.5D stage -->
+    <!-- Fixed 16:9 multi-plane 2.5D/3D cinematic stage -->
     <div id="stage" aria-hidden="true">
-      <!-- Scene 1: Opening Concert Stage Cover (Z-sandwiched title) -->
+      <!-- Scene 1: Opening Concert Stage Cover (Z-sandwiched kinetic title) -->
       <section class="scene is-active" id="scene-1">
         <div class="stage-frame">
           <img class="layer layer-scene" id="s1-scene" src="assets/layers/s1-scene-3840.webp" alt="">
           <div class="cover-title-wrap layer-title" id="s1-title-wrap">
-            <h1 class="cover-title" data-qa-text="true">ETUDIA</h1>
+            <h1 class="cover-title" id="cover-title" data-qa-text="true">
+              <span class="ct-char" style="--ci:0">E</span><span class="ct-char" style="--ci:1">T</span><span class="ct-char" style="--ci:2">U</span><span class="ct-char" style="--ci:3">D</span><span class="ct-char" style="--ci:4">I</span><span class="ct-char" style="--ci:5">A</span>
+            </h1>
           </div>
           <img class="layer layer-mid" id="s1-mid" src="assets/layers/s1-mid-3840.webp" alt="">
           <img class="layer layer-near" id="s1-near" src="assets/layers/s1-near-3840.webp" alt="">
@@ -92,65 +113,336 @@
         </div>
       </section>
 
-      <!-- Transition opaque spines & parting concert curtains -->
-      <div class="wipe-layer" id="wipe-pillar-wrap">
-        <img class="wipe-pillar" id="wipe-pillar" src="assets/layers/wipe-pillar-3840.webp" alt="">
-      </div>
-      <div class="wipe-layer" id="wipe-lip-wrap">
-        <img class="wipe-lip" id="wipe-lip" src="assets/layers/wipe-lip-3840.webp" alt="">
-      </div>
+      <!-- Ambient golden concert dust motes -->
+      <canvas id="dust-canvas" aria-hidden="true"></canvas>
+
+      <!-- Cinematic anamorphic light sweep & velvet scrim -->
+      <div id="cinema-flare" aria-hidden="true"></div>
+      <div id="cinema-scrim" aria-hidden="true"></div>
+
+      <!-- Symmetrical concert curtains for Act IV -> Grand Finale -->
       <div class="wipe-layer" id="curtain-wrap">
         <img class="curtain-half curtain-left" id="curtain-left" src="assets/layers/curtain-left-3840.webp" alt="">
         <img class="curtain-half curtain-right" id="curtain-right" src="assets/layers/curtain-right-3840.webp" alt="">
       </div>
     </div>
 
-    <!-- Story copy overlay -->
+    <!-- Story Copy + Live 3D Product Showcases -->
     <div class="copy-layer">
-      <article class="beat beat-left" id="beat-2">
-        <div data-lang="vi">
-          <h2>Nghe từng nốt đàn thật</h2>
-          <p>Đặt iPhone cạnh cây đàn cơ và tập ngay với chế độ Chờ nốt biết lọc tạp âm phòng. Hoặc cắm USB và Bluetooth MIDI để bắt nhịp gần như tức thì.</p>
+      <!-- Hero Cover Overlays (p = 0.00 -> 0.14) -->
+      <div class="hero-overlay is-active" id="hero-overlay">
+        <div class="hero-top-badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span data-lang="vi">STUDIO PIANO THẾ HỆ MỚI · IOS</span>
+          <span data-lang="en">CONCERT PIANO STUDIO · IOS</span>
         </div>
-        <div data-lang="en">
-          <h2>Every real note heard</h2>
-          <p>Place your iPhone beside an acoustic piano and play with noise-filtered Wait Mode. Connect over USB or Bluetooth MIDI for instant zero-lag response.</p>
+        <div class="hero-bottom-cue">
+          <p class="hero-tagline">
+            <span data-lang="vi">Đặt iPhone cạnh cây đàn thật. Nghe từng nốt, dẫn từng ngón tay.</span>
+            <span data-lang="en">Place iPhone beside your real piano. Every note heard, every finger guided.</span>
+          </p>
+          <div class="scroll-cue" aria-hidden="true">
+            <span class="scroll-line"></span>
+          </div>
         </div>
-      </article>
+      </div>
 
-      <article class="beat beat-right" id="beat-3">
-        <div data-lang="vi">
-          <h2>23 chặng học bài bản</h2>
-          <p>Từ ba nốt đầu tiên đến Hanon, đệm Pop và đối vị Bach qua 74 bài học hai tay có mô phỏng ngón 3D trực quan. Nghe mẫu nhanh rồi tập chậm từng đoạn theo đúng tốc độ của bạn.</p>
+      <!-- Chapter 2: Real-Time Mic Wait Mode + 3D Portrait iPhone Showcase -->
+      <section class="chapter-grid chapter-split" id="beat-2">
+        <div class="beat-copy">
+          <div class="chapter-eyebrow">
+            <span class="eyebrow-num">01</span>
+            <span class="eyebrow-rule" aria-hidden="true"></span>
+            <span class="eyebrow-label" data-lang="vi">NGHE ĐÀN THẬT · CHỜ NỐT</span>
+            <span class="eyebrow-label" data-lang="en">ACOUSTIC MIC · WAIT MODE</span>
+          </div>
+          <div data-lang="vi">
+            <h2 class="kinetic-heading">Nghe từng nốt đàn thật</h2>
+            <p class="kinetic-body">Đặt iPhone cạnh đàn cơ và tập ngay với chế độ <strong>Chờ nốt</strong> biết lọc tạp âm phòng. Dòng nốt chỉ tiếp tục khi bạn chạm đúng phím — hoặc cắm USB và Bluetooth MIDI để phản hồi tức thì.</p>
+          </div>
+          <div data-lang="en">
+            <h2 class="kinetic-heading">Every real note heard</h2>
+            <p class="kinetic-body">Place iPhone beside your acoustic piano with noise-filtered <strong>Wait Mode</strong>. Falling notes wait patiently for your exact chord — or connect USB and Bluetooth MIDI for zero-lag response.</p>
+          </div>
+          <div class="feature-chips">
+            <span class="chip">
+              <span class="chip-dot chip-cyan" aria-hidden="true"></span>
+              <span data-lang="vi">Chờ nốt thông minh</span>
+              <span data-lang="en">Smart Wait Mode</span>
+            </span>
+            <span class="chip">
+              <span class="chip-dot chip-gold" aria-hidden="true"></span>
+              <span data-lang="vi">Lọc tạp âm phòng</span>
+              <span data-lang="en">Room Noise Filter</span>
+            </span>
+            <span class="chip">
+              <span class="chip-dot chip-emerald" aria-hidden="true"></span>
+              <span data-lang="vi">USB &amp; Bluetooth MIDI</span>
+              <span data-lang="en">USB &amp; Bluetooth MIDI</span>
+            </span>
+          </div>
         </div>
-        <div data-lang="en">
-          <h2>23 structured piano units</h2>
-          <p>Move through 74 two-hand lessons from first keys to Hanon, pop comping, and Bach counterpoint with a live 3D hand guide. Preview each phrase, then practice step by step at your own tempo.</p>
-        </div>
-      </article>
 
-      <article class="beat beat-left" id="beat-4">
-        <div data-lang="vi">
-          <h2>Nhập nhạc và in PDF A4</h2>
-          <p>Tách nốt MP3, WAV, M4A ngay trên iPhone, quét sheet in bằng camera hoặc mở file MIDI và MusicXML. Xuất bất kỳ bản tập nào thành sheet A4 rõ nét có gợi ý số ngón.</p>
+        <div class="beat-visual" id="visual-2">
+          <div class="device-stage device-portrait" id="phone-2">
+            <div class="iphone-frame">
+              <div class="iphone-sheen" aria-hidden="true"></div>
+              <img src="assets/screens/practice-wait.webp" alt="Etudia Wait Mode with falling notes and 3D hands" loading="eager">
+            </div>
+            <!-- Floating Acoustic Pitch Telemetry Pill -->
+            <div class="hud-card hud-mic" aria-hidden="true">
+              <div class="hud-wave">
+                <i style="--h:0.42; --d:0.0s"></i><i style="--h:0.85; --d:0.12s"></i><i style="--h:0.58; --d:0.24s"></i>
+                <i style="--h:1.00; --d:0.08s"></i><i style="--h:0.72; --d:0.18s"></i><i style="--h:0.92; --d:0.30s"></i>
+                <i style="--h:0.46; --d:0.15s"></i>
+              </div>
+              <div class="hud-meta">
+                <strong>C4 · E4 · G4</strong>
+                <span>Wait Mode · 100% On-device</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div data-lang="en">
-          <h2>Import songs and print A4</h2>
-          <p>Transcribe MP3, WAV, and M4A right on your iPhone, scan printed pages with the camera, or open MIDI and MusicXML. Export any piece as crisp A4 sheet music with optional fingering.</p>
-        </div>
-      </article>
+      </section>
 
-      <article class="beat beat-finale" id="beat-5">
+      <!-- Chapter 3: 23 Units, 74 Lessons & Widescreen 3D Hand Guide -->
+      <section class="chapter-grid chapter-split chapter-reverse" id="beat-3">
+        <div class="beat-visual" id="visual-3">
+          <div class="device-stage device-landscape" id="phone-3">
+            <div class="iphone-frame iphone-landscape">
+              <div class="iphone-sheen" aria-hidden="true"></div>
+              <img src="assets/screens/practice-landscape.webp" alt="Etudia widescreen two-hand practice with glowing keys and 3D hands" loading="eager">
+            </div>
+            <!-- Floating Curriculum Mini-Card -->
+            <div class="hud-card hud-units" aria-hidden="true">
+              <div class="hud-stat">
+                <strong>23</strong>
+                <span data-lang="vi">Chặng</span>
+                <span data-lang="en">Units</span>
+              </div>
+              <div class="hud-sep"></div>
+              <div class="hud-stat">
+                <strong>74</strong>
+                <span data-lang="vi">Bài học</span>
+                <span data-lang="en">Lessons</span>
+              </div>
+              <div class="hud-sep"></div>
+              <div class="hud-stat">
+                <strong>3D</strong>
+                <span data-lang="vi">Ngón tay</span>
+                <span data-lang="en">Hands</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="beat-copy">
+          <div class="chapter-eyebrow">
+            <span class="eyebrow-num">02</span>
+            <span class="eyebrow-rule" aria-hidden="true"></span>
+            <span class="eyebrow-label" data-lang="vi">LỘ TRÌNH 23 CHẶNG · TAY 3D</span>
+            <span class="eyebrow-label" data-lang="en">23 UNITS · 3D HAND GUIDE</span>
+          </div>
+          <div data-lang="vi">
+            <h2 class="kinetic-heading">74 bài học dẫn từng ngón tay</h2>
+            <p class="kinetic-body">Từ 3 nốt đầu tiên đến luyện ngón Hanon, đệm Pop và đối vị Bach với mô phỏng <strong>bàn tay 3D</strong> và hiệu ứng chạm phím phát sáng. Nghe mẫu nhanh từng đoạn, rồi tập chậm đúng tốc độ của bạn.</p>
+          </div>
+          <div data-lang="en">
+            <h2 class="kinetic-heading">74 lessons guiding every finger</h2>
+            <p class="kinetic-body">Progress from your first three keys to Hanon agility, pop comping, and Bach counterpoint with live <strong>3D hands</strong> and luminous strike feedback. Preview each phrase, then master it at your own pace.</p>
+          </div>
+          <div class="feature-chips">
+            <span class="chip">
+              <span class="chip-dot chip-cyan" aria-hidden="true"></span>
+              <span data-lang="vi">Đọc nốt &amp; Luyện tai</span>
+              <span data-lang="en">Sight &amp; Ear Training</span>
+            </span>
+            <span class="chip">
+              <span class="chip-dot chip-gold" aria-hidden="true"></span>
+              <span data-lang="vi">24 Gam &amp; Hợp âm rải</span>
+              <span data-lang="en">24 Scales &amp; Arpeggios</span>
+            </span>
+            <span class="chip">
+              <span class="chip-dot chip-emerald" aria-hidden="true"></span>
+              <span data-lang="vi">Chế độ ngang 2 tay</span>
+              <span data-lang="en">Widescreen Two-Hand</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chapter 4: Import Any Song & Printable A4 Sheet Music -->
+      <section class="chapter-grid chapter-split" id="beat-4">
+        <div class="beat-copy">
+          <div class="chapter-eyebrow">
+            <span class="eyebrow-num">03</span>
+            <span class="eyebrow-rule" aria-hidden="true"></span>
+            <span class="eyebrow-label" data-lang="vi">NHẬP NHẠC &amp; SHEET PDF A4</span>
+            <span class="eyebrow-label" data-lang="en">IMPORT AUDIO &amp; A4 SHEET PDF</span>
+          </div>
+          <div data-lang="vi">
+            <h2 class="kinetic-heading">Biến bài yêu thích thành sheet A4</h2>
+            <p class="kinetic-body">Tách nốt tự động từ file MP3, WAV, M4A ngay trên iPhone, quét sheet giấy bằng camera hoặc mở MIDI và MusicXML. Xuất bất kỳ bản tập nào thành <strong>PDF A4</strong> sắc nét có sẵn số ngón gợi ý.</p>
+          </div>
+          <div data-lang="en">
+            <h2 class="kinetic-heading">Turn any track into A4 sheets</h2>
+            <p class="kinetic-body">Transcribe MP3, WAV, and M4A right on iPhone, scan printed scores with the camera, or open MIDI and MusicXML. Export any piece as crisp <strong>A4 sheet music</strong> with optional fingering.</p>
+          </div>
+          <div class="feature-chips">
+            <span class="chip">
+              <span class="chip-dot chip-gold" aria-hidden="true"></span>
+              <span>MP3 · WAV · M4A</span>
+            </span>
+            <span class="chip">
+              <span class="chip-dot chip-cyan" aria-hidden="true"></span>
+              <span>MIDI · MusicXML</span>
+            </span>
+            <span class="chip">
+              <span class="chip-dot chip-emerald" aria-hidden="true"></span>
+              <span data-lang="vi">Xuất PDF A4 in ngay</span>
+              <span data-lang="en">Print-Ready A4 PDF</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="beat-visual" id="visual-4">
+          <div class="device-stage device-studio" id="phone-4">
+            <!-- Real Course & Tools App Screen -->
+            <div class="iphone-frame iphone-compact">
+              <div class="iphone-sheen" aria-hidden="true"></div>
+              <img src="assets/screens/course-roadmap.webp" alt="Etudia course home and practice tools" loading="eager">
+            </div>
+            <!-- Crisp Angled Floating A4 Sheet Music Card -->
+            <div class="sheet-card" id="sheet-card" aria-hidden="true">
+              <svg viewBox="0 0 240 310" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="240" height="310" rx="10" fill="#fbf7ef"/>
+                <rect x="0.75" y="0.75" width="238.5" height="308.5" rx="9.25" stroke="#d8cdb9" stroke-width="1.5"/>
+                <!-- Sheet Header -->
+                <text x="120" y="32" text-anchor="middle" fill="#171b24" font-family="Georgia, serif" font-size="13" font-weight="700">Nocturne in C</text>
+                <text x="120" y="46" text-anchor="middle" fill="#6b6457" font-family="sans-serif" font-size="7.5" letter-spacing="1.4">ETUDIA · PRINTABLE A4</text>
+                <!-- Grand Staff 1 -->
+                <g stroke="#2a2f3a" stroke-width="0.75" opacity="0.72">
+                  <line x1="22" y1="72" x2="218" y2="72"/><line x1="22" y1="78" x2="218" y2="78"/>
+                  <line x1="22" y1="84" x2="218" y2="84"/><line x1="22" y1="90" x2="218" y2="90"/>
+                  <line x1="22" y1="96" x2="218" y2="96"/>
+                  <line x1="22" y1="118" x2="218" y2="118"/><line x1="22" y1="124" x2="218" y2="124"/>
+                  <line x1="22" y1="130" x2="218" y2="130"/><line x1="22" y1="136" x2="218" y2="136"/>
+                  <line x1="22" y1="142" x2="218" y2="142"/>
+                  <line x1="22" y1="72" x2="22" y2="142" stroke-width="1.4"/>
+                  <line x1="122" y1="72" x2="122" y2="142"/>
+                  <line x1="218" y1="72" x2="218" y2="142"/>
+                </g>
+                <!-- Treble Notes & Fingering Numbers -->
+                <g fill="#161b26">
+                  <ellipse cx="52" cy="96" rx="4.2" ry="3.1" transform="rotate(-18 52 96)"/>
+                  <rect x="55.3" y="70" width="1.2" height="26"/>
+                  <ellipse cx="78" cy="90" rx="4.2" ry="3.1" transform="rotate(-18 78 90)"/>
+                  <rect x="81.3" y="66" width="1.2" height="24"/>
+                  <ellipse cx="102" cy="84" rx="4.2" ry="3.1" transform="rotate(-18 102 84)"/>
+                  <rect x="105.3" y="62" width="1.2" height="22"/>
+                  <path d="M55.3 70 L106.5 62 L106.5 65.5 L55.3 73.5 Z"/>
+                  <ellipse cx="144" cy="78" rx="4.2" ry="3.1" transform="rotate(-18 144 78)"/>
+                  <rect x="147.3" y="56" width="1.2" height="22"/>
+                  <ellipse cx="172" cy="84" rx="4.2" ry="3.1" transform="rotate(-18 172 84)"/>
+                  <rect x="175.3" y="60" width="1.2" height="24"/>
+                  <ellipse cx="198" cy="90" rx="4.2" ry="3.1" transform="rotate(-18 198 90)"/>
+                  <rect x="201.3" y="64" width="1.2" height="26"/>
+                  <path d="M147.3 56 L202.5 64 L202.5 67.5 L147.3 59.5 Z"/>
+                </g>
+                <!-- Cyan Right-Hand Fingering Badges -->
+                <g font-family="sans-serif" font-size="7.5" font-weight="700" text-anchor="middle">
+                  <circle cx="52" cy="60" r="6" fill="#0d6eaa"/><text x="52" y="62.7" fill="#fff">1</text>
+                  <circle cx="78" cy="56" r="6" fill="#0d6eaa"/><text x="78" y="58.7" fill="#fff">3</text>
+                  <circle cx="102" cy="52" r="6" fill="#0d6eaa"/><text x="102" y="54.7" fill="#fff">5</text>
+                </g>
+                <!-- Bass Chord Notes + Amber Fingering -->
+                <g fill="#161b26">
+                  <ellipse cx="52" cy="136" rx="4.4" ry="3.2" transform="rotate(-18 52 136)"/>
+                  <rect x="47.6" y="136" width="1.2" height="22"/>
+                  <ellipse cx="144" cy="130" rx="4.4" ry="3.2" transform="rotate(-18 144 130)"/>
+                  <rect x="139.6" y="130" width="1.2" height="22"/>
+                </g>
+                <g font-family="sans-serif" font-size="7.5" font-weight="700" text-anchor="middle">
+                  <circle cx="52" cy="166" r="6" fill="#c87918"/><text x="52" y="168.7" fill="#fff">5</text>
+                  <circle cx="144" cy="160" r="6" fill="#c87918"/><text x="144" y="162.7" fill="#fff">2</text>
+                </g>
+                <!-- Grand Staff 2 -->
+                <g stroke="#2a2f3a" stroke-width="0.75" opacity="0.62">
+                  <line x1="22" y1="196" x2="218" y2="196"/><line x1="22" y1="202" x2="218" y2="202"/>
+                  <line x1="22" y1="208" x2="218" y2="208"/><line x1="22" y1="214" x2="218" y2="214"/>
+                  <line x1="22" y1="220" x2="218" y2="220"/>
+                  <line x1="22" y1="242" x2="218" y2="242"/><line x1="22" y1="248" x2="218" y2="248"/>
+                  <line x1="22" y1="254" x2="218" y2="254"/><line x1="22" y1="260" x2="218" y2="260"/>
+                  <line x1="22" y1="266" x2="218" y2="266"/>
+                  <line x1="22" y1="196" x2="22" y2="266" stroke-width="1.4"/>
+                  <line x1="122" y1="196" x2="122" y2="266"/>
+                  <line x1="215" y1="196" x2="215" y2="266"/>
+                  <line x1="218" y1="196" x2="218" y2="266" stroke-width="2.2"/>
+                </g>
+                <g fill="#161b26" opacity="0.88">
+                  <ellipse cx="60" cy="214" rx="4.2" ry="3.1" transform="rotate(-18 60 214)"/>
+                  <rect x="63.3" y="190" width="1.2" height="24"/>
+                  <ellipse cx="94" cy="208" rx="4.2" ry="3.1" transform="rotate(-18 94 208)"/>
+                  <rect x="97.3" y="186" width="1.2" height="22"/>
+                  <ellipse cx="152" cy="202" rx="4.2" ry="3.1" transform="rotate(-18 152 202)"/>
+                  <rect x="155.3" y="180" width="1.2" height="22"/>
+                  <ellipse cx="190" cy="214" rx="4.6" ry="3.3" fill="none" stroke="#161b26" stroke-width="1.4" transform="rotate(-18 190 214)"/>
+                  <rect x="193.6" y="188" width="1.2" height="26"/>
+                </g>
+                <!-- Footer -->
+                <text x="22" y="294" fill="#8b8274" font-family="sans-serif" font-size="7" letter-spacing="0.8">ALVIN MUSIC</text>
+                <text x="218" y="294" text-anchor="end" fill="#8b8274" font-family="sans-serif" font-size="7">1 / 2</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chapter 5: Live Interactive Mini Concert Piano + Grand Finale CTA -->
+      <section class="beat beat-finale" id="beat-5">
+        <div class="chapter-eyebrow eyebrow-center">
+          <span class="eyebrow-num">04</span>
+          <span class="eyebrow-rule" aria-hidden="true"></span>
+          <span class="eyebrow-label" data-lang="vi">TRẢI NGHIỆM TRỰC TIẾP</span>
+          <span class="eyebrow-label" data-lang="en">TRY A CONCERT CHORD</span>
+        </div>
         <div data-lang="vi">
-          <h2>Bắt đầu buổi tập đầu tiên</h2>
-          <p>Không cần tài khoản, không quảng cáo, dữ liệu micro chỉ xử lý trực tiếp trên máy của bạn.</p>
+          <h2 class="kinetic-heading">Chạm phím thử ngay</h2>
+          <p class="kinetic-body">Bấm thử phím đàn bên dưới — không tài khoản, không quảng cáo, dữ liệu micro chỉ xử lý trực tiếp trên máy bạn.</p>
         </div>
         <div data-lang="en">
-          <h2>Start your next practice</h2>
-          <p>No account required, no ads, and microphone audio stays strictly on your device in real time.</p>
+          <h2 class="kinetic-heading">Touch a key. Start playing.</h2>
+          <p class="kinetic-body">Tap the keys below to hear a live concert grand tone — no account, no ads, microphone stays strictly on your device.</p>
         </div>
+
+        <!-- Live WebAudio Interactive 1-Octave Concert Mini Piano -->
+        <div class="mini-piano-wrap" id="mini-piano-wrap">
+          <div class="mini-piano-bar">
+            <span class="piano-readout" id="piano-readout">C4 · E4 · G4</span>
+            <button class="btn-arp" id="play-cmaj9" type="button">
+              <span data-lang="vi">Nghe hợp âm Cmaj9</span>
+              <span data-lang="en">Play Cmaj9 Arpeggio</span>
+            </button>
+          </div>
+          <div class="mini-piano" id="mini-piano" role="group" aria-label="Interactive piano preview">
+            <button class="pk pk-w" data-note="C4" data-freq="261.63" data-key="a" type="button" aria-label="C4"></button>
+            <button class="pk pk-w" data-note="D4" data-freq="293.66" data-key="s" type="button" aria-label="D4"></button>
+            <button class="pk pk-w" data-note="E4" data-freq="329.63" data-key="d" type="button" aria-label="E4"></button>
+            <button class="pk pk-w" data-note="F4" data-freq="349.23" data-key="f" type="button" aria-label="F4"></button>
+            <button class="pk pk-w" data-note="G4" data-freq="392.00" data-key="g" type="button" aria-label="G4"></button>
+            <button class="pk pk-w" data-note="A4" data-freq="440.00" data-key="h" type="button" aria-label="A4"></button>
+            <button class="pk pk-w" data-note="B4" data-freq="493.88" data-key="j" type="button" aria-label="B4"></button>
+            <button class="pk pk-w" data-note="C5" data-freq="523.25" data-key="k" type="button" aria-label="C5"></button>
+            <button class="pk pk-b" data-note="C#4" data-freq="277.18" data-key="w" style="--pos:1" type="button" aria-label="C sharp 4"></button>
+            <button class="pk pk-b" data-note="D#4" data-freq="311.13" data-key="e" style="--pos:2" type="button" aria-label="D sharp 4"></button>
+            <button class="pk pk-b" data-note="F#4" data-freq="369.99" data-key="t" style="--pos:4" type="button" aria-label="F sharp 4"></button>
+            <button class="pk pk-b" data-note="G#4" data-freq="415.30" data-key="y" style="--pos:5" type="button" aria-label="G sharp 4"></button>
+            <button class="pk pk-b" data-note="A#4" data-freq="466.16" data-key="u" style="--pos:6" type="button" aria-label="A sharp 4"></button>
+          </div>
+        </div>
+
         <div class="finale-actions">
-          <button class="btn-primary" id="open-download-finale" type="button">
+          <button class="btn-primary btn-gold" id="open-download-finale" type="button">
             <span data-lang="vi">Tải Etudia trên iOS</span>
             <span data-lang="en">Get Etudia on iOS</span>
           </button>
@@ -159,6 +451,7 @@
             <span data-lang="en">Read Support</span>
           </a>
         </div>
+
         <nav class="finale-links" aria-label="Legal and support">
           <a href="privacy.html">
             <span data-lang="vi">Chính sách quyền riêng tư</span>
@@ -170,7 +463,7 @@
           </a>
         </nav>
         <p class="finale-copy">2026 Alvin Music</p>
-      </article>
+      </section>
     </div>
 
     <div id="scroll-track" aria-hidden="true"></div>
@@ -179,7 +472,7 @@
   <dialog id="download-dialog" aria-labelledby="dialog-title">
     <div class="dialog-head">
       <div class="dialog-brand">
-        <img src="assets/brand/etudia-mark.svg" alt="" width="26" height="26">
+        <img src="assets/brand/etudia-mark.svg" alt="" width="28" height="28">
         <h3 id="dialog-title">Etudia</h3>
       </div>
       <button class="btn-close" id="close-download" type="button" aria-label="Close">&times;</button>
@@ -188,7 +481,7 @@
       <p class="dialog-body">Etudia dành cho iPhone (iOS 17 trở lên), giúp bạn tự học piano trên đàn thật với micro lọc tạp âm, tay 3D và 23 chặng bài bản.</p>
       <ul class="dialog-list">
         <li>Miễn phí toàn bộ Chặng 1 đến 4, Đọc nốt và Máy đếm nhịp.</li>
-        <li>Nhập MP3, WAV, M4A, PDF, MusicXML và xuất sheet A4.</li>
+        <li>Nhập MP3, WAV, M4A, PDF, MusicXML và xuất sheet A4 sắc nét.</li>
         <li>Đồng bộ thư viện bài tập qua tài khoản iCloud cá nhân.</li>
       </ul>
     </div>
@@ -196,7 +489,7 @@
       <p class="dialog-body">Etudia is built for iPhone (iOS 17+), helping you learn on a real piano with noise-filtered mic listening, 3D hands, and 23 guided units.</p>
       <ul class="dialog-list">
         <li>Free access to Units 1 to 4, Sight Reading, and Metronome.</li>
-        <li>Import MP3, WAV, M4A, PDF, MusicXML, and export A4 sheets.</li>
+        <li>Import MP3, WAV, M4A, PDF, MusicXML, and export crisp A4 sheets.</li>
         <li>Sync your personal song library via Apple iCloud.</li>
       </ul>
     </div>
