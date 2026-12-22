@@ -28,12 +28,33 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Scroll spacer driving the fixed cinematic stage */
+/* Extended 6-act scroll runway for silky continuous metamorphosis */
 #scroll-track {
   position: relative;
   width: 100%;
-  height: 920vh;
+  height: 1180vh;
   pointer-events: none;
+}
+
+/* Razor-thin top golden progress wire */
+#scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 80;
+  background: rgba(245, 239, 228, 0.08);
+  pointer-events: none;
+}
+
+#scroll-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--sky) 60%, var(--gold-soft) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
 }
 
 /* Boot loader */
@@ -65,7 +86,7 @@ html, body {
   color: var(--ivory);
 }
 
-/* Fixed full-viewport stage */
+/* Fixed 4K multi-plane stage */
 #stage {
   position: fixed;
   inset: 0;
@@ -83,7 +104,6 @@ html, body {
   transform-origin: center center;
 }
 
-/* Scene containers with smooth cinematic depth crossfade */
 .scene {
   position: absolute;
   inset: 0;
@@ -97,7 +117,6 @@ html, body {
   visibility: visible;
 }
 
-/* Image depth planes */
 .layer {
   position: absolute;
   inset: 0;
@@ -116,20 +135,19 @@ html, body {
 .layer-mid { z-index: 3; }
 .layer-near { z-index: 4; }
 
-#s2-near { opacity: 0.65; filter: blur(2.5px); }
-#s4-near { opacity: 0.68; filter: blur(2px); }
+#s2-near { opacity: 0.55; filter: blur(2.5px); }
+#s4-near { opacity: 0.62; filter: blur(2px); }
 
-/* Ambient golden concert dust Canvas2D */
-#dust-canvas {
+/* Continuous 60fps Signal -> MP3 -> Falling Notes -> Sparks Morph Canvas (above #morph-objects, below .copy-layer) */
+#morph-canvas {
   position: fixed;
   inset: 0;
-  z-index: 12;
+  z-index: 23;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
 
-/* Anamorphic champagne-gold transition flare */
 #cinema-flare {
   position: fixed;
   inset: 0;
@@ -138,20 +156,45 @@ html, body {
   opacity: 0;
   mix-blend-mode: screen;
   background:
-    radial-gradient(60% 110% at 50% 50%, rgba(236, 186, 88, 0.32), rgba(224, 173, 72, 0.08) 42%, rgba(0, 0, 0, 0) 75%),
-    linear-gradient(90deg, rgba(0, 0, 0, 0) 35%, rgba(255, 224, 152, 0.24) 50%, rgba(0, 0, 0, 0) 65%);
+    radial-gradient(60% 110% at 50% 50%, rgba(236, 186, 88, 0.30), rgba(92, 211, 255, 0.10) 44%, rgba(0, 0, 0, 0) 76%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 35%, rgba(255, 224, 152, 0.22) 50%, rgba(0, 0, 0, 0) 65%);
 }
 
-/* Soft radial vignette + top/bottom cinema framing */
 #cinema-scrim {
   position: fixed;
   inset: 0;
   z-index: 14;
   pointer-events: none;
   background:
-    radial-gradient(92% 84% at 50% 48%, rgba(8, 11, 18, 0.06) 28%, rgba(8, 11, 18, 0.64) 100%),
-    linear-gradient(180deg, rgba(8, 11, 18, 0.56) 0%, rgba(8, 11, 18, 0.04) 18%, rgba(8, 11, 18, 0.08) 78%, rgba(8, 11, 18, 0.68) 100%);
+    radial-gradient(92% 84% at 50% 48%, rgba(8, 11, 18, 0.08) 28%, rgba(8, 11, 18, 0.68) 100%),
+    linear-gradient(180deg, rgba(8, 11, 18, 0.64) 0%, rgba(8, 11, 18, 0.05) 18%, rgba(8, 11, 18, 0.10) 78%, rgba(8, 11, 18, 0.72) 100%);
 }
+
+/* Velvet curtains for Finale */
+.wipe-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.wipe-layer.is-active {
+  visibility: visible;
+}
+
+.curtain-half {
+  position: absolute;
+  top: -4vh;
+  left: 0;
+  width: 100vw;
+  height: 108vh;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.curtain-left { transform: translate3d(-56%, 0, 0); }
+.curtain-right { transform: translate3d(56%, 0, 0); }
 
 /* Opening Cover monumental Z-sandwiched kinetic title */
 .cover-title-wrap {
@@ -183,7 +226,7 @@ html, body {
   transform: translate3d(0, 34px, 0) scale(0.96);
   filter: blur(8px);
   animation: heroLetterIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  animation-delay: calc(0.12s + var(--ci) * 0.075s);
+  animation-delay: calc(0.10s + var(--ci) * 0.075s);
 }
 
 @keyframes heroLetterIn {
@@ -194,16 +237,402 @@ html, body {
   }
 }
 
-/* Hero editorial eyebrow & bottom tagline + animated scroll cue */
+/* Header with 6-stage interactive story stepper */
+#corner-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: clamp(14px, 2.4dvh, 22px) clamp(18px, 3.6vw, 40px) 10px;
+  background: transparent;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+#corner-header.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.0vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ivory);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.brand-logo {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.story-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(10, 14, 22, 0.88);
+  border: 1px solid rgba(245, 239, 228, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+.step-pill {
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #cbc4b8;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease;
+}
+
+.step-pill:hover {
+  color: var(--ivory);
+}
+
+.step-pill.is-active {
+  background: rgba(224, 173, 72, 0.24);
+  color: var(--gold-soft);
+}
+
+.step-arrow {
+  font-size: 0.68rem;
+  color: rgba(245, 239, 228, 0.30);
+  user-select: none;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-lang {
+  background: rgba(14, 19, 30, 0.88);
+  color: var(--ivory);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--ivory);
+  color: var(--ink-dark);
+  border: 1px solid var(--ivory);
+  border-radius: 12px;
+  padding: 9px 20px;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(245, 239, 228, 0.20);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #f6dc9b 0%, #dfa844 100%);
+  border-color: #f6dc9b;
+  color: #11151f;
+  padding: 11px 24px;
+  font-size: 0.88rem;
+}
+
+.btn-gold:hover {
+  box-shadow: 0 12px 32px rgba(224, 173, 72, 0.36);
+}
+
+.btn-secondary {
+  background: rgba(14, 19, 30, 0.88);
+  color: var(--ivory);
+  border: 1px solid rgba(245, 239, 228, 0.28);
+  border-radius: 12px;
+  padding: 10px 20px;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===========================================================
+   CONTINUOUS 3D HERO MORPH OBJECTS LAYER (ACTS 2, 4, 5 -> 6)
+   =========================================================== */
+#morph-objects {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  perspective: 1400px;
+  overflow: hidden;
+}
+
+.morph-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+}
+
+.morph-card.is-active {
+  visibility: visible;
+}
+
+/* Object A: Translucent Glass MP3 Audio Capsule (Act 2 -> dissolves into Falling Notes) */
+.mp3-capsule {
+  width: clamp(310px, 34vw, 430px);
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(16, 22, 35, 0.90), rgba(10, 14, 23, 0.86));
+  border: 1px solid rgba(224, 173, 72, 0.34);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 36px rgba(224, 173, 72, 0.12);
+  backdrop-filter: blur(14px);
+}
+
+.mp3-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.mp3-badge {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(224, 173, 72, 0.18);
+  color: var(--gold-soft);
+  border: 1px solid rgba(224, 173, 72, 0.38);
+}
+
+.mp3-time {
+  color: #bfb8ab;
+  font-variant-numeric: tabular-nums;
+}
+
+.mp3-title {
+  font-family: var(--font-display);
+  font-size: 1.48rem;
+  font-weight: 600;
+  color: var(--ivory);
+  line-height: 1.15;
+}
+
+.mp3-sub {
+  margin-top: 3px;
+  font-size: 0.76rem;
+  color: #bfb8ab;
+}
+
+/* Open space where the Canvas2D live MP3 spectrum bars pulse right inside the capsule! */
+.mp3-wave-slot {
+  height: 112px;
+  margin: 14px 0 12px;
+  border-radius: 12px;
+  background: rgba(6, 9, 15, 0.64);
+  border: 1px solid rgba(245, 239, 228, 0.08);
+}
+
+.mp3-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mp3-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.mp3-tag-cyan {
+  background: rgba(92, 211, 255, 0.14);
+  color: #a9e8ff;
+  border: 1px solid rgba(92, 211, 255, 0.30);
+}
+
+.mp3-tag-amber {
+  background: rgba(224, 173, 72, 0.14);
+  color: var(--gold-soft);
+  border: 1px solid rgba(224, 173, 72, 0.30);
+}
+
+/* Object B: Widescreen 3D Practice iPhone (Act 4) */
+.practice-device {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.iphone-frame {
+  position: relative;
+  width: clamp(204px, min(22vw, 31dvh), 264px);
+  padding: 8px;
+  border-radius: 36px;
+  background: linear-gradient(145deg, #3f4656 0%, #1a1f2c 45%, #2d3444 100%);
+  box-shadow:
+    0 34px 72px rgba(0, 0, 0, 0.74),
+    0 0 0 1px rgba(245, 239, 228, 0.16) inset,
+    0 0 42px rgba(224, 173, 72, 0.14);
+  overflow: hidden;
+}
+
+.iphone-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+  background: #080b12;
+}
+
+.iphone-landscape {
+  width: clamp(320px, min(42vw, 62dvh), 540px);
+  border-radius: 30px;
+}
+
+.iphone-landscape img {
+  border-radius: 22px;
+}
+
+.iphone-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0) 74%, rgba(224, 173, 72, 0.10) 100%);
+  z-index: 2;
+}
+
+.hud-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(10, 14, 23, 0.92);
+  border: 1px solid rgba(224, 173, 72, 0.36);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.64);
+}
+
+.hud-wait {
+  margin-top: 14px;
+}
+
+.hud-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+
+.hud-wave i {
+  display: block;
+  width: 3px;
+  height: calc(var(--h) * 20px);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--sky), var(--gold));
+  animation: waveBar 1.1s ease-in-out infinite alternate;
+  animation-delay: var(--d);
+}
+
+@keyframes waveBar {
+  0% { transform: scaleY(0.45); opacity: 0.72; }
+  100% { transform: scaleY(1.12); opacity: 1; }
+}
+
+.hud-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-meta strong {
+  font-size: 0.84rem;
+  color: var(--ivory);
+  letter-spacing: 0.04em;
+}
+
+.hud-meta span {
+  font-size: 0.72rem;
+  color: var(--gold-soft);
+  font-weight: 600;
+}
+
+/* Object C: 3D Floating A4 Sheet Music Card (Act 5 -> flies into iPhone in Act 6!) */
+.sheet-hero {
+  width: clamp(230px, min(26vw, 44dvh), 330px);
+  border-radius: 14px;
+  box-shadow: 0 34px 76px rgba(0, 0, 0, 0.72), 0 0 42px rgba(224, 173, 72, 0.14);
+}
+
+.sheet-hero svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+/* ===========================================================
+   STORY COPY LAYER (6 CONNECTED ACTS)
+   =========================================================== */
+.copy-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* Act 1 Hero Overlay */
 .hero-overlay {
   position: fixed;
   inset: 0;
-  z-index: 28;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: clamp(26px, 4.5dvh, 44px) 24px clamp(24px, 4dvh, 38px);
+  padding: clamp(24px, 4.2dvh, 42px) 24px clamp(22px, 3.8dvh, 36px);
   pointer-events: none;
   visibility: hidden;
   opacity: 0;
@@ -219,11 +648,11 @@ html, body {
   gap: 10px;
   padding: 8px 18px;
   border-radius: 999px;
-  background: rgba(10, 14, 23, 0.80);
+  background: rgba(10, 14, 23, 0.84);
   border: 1px solid rgba(224, 173, 72, 0.36);
   font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   color: var(--gold-soft);
 }
 
@@ -253,12 +682,11 @@ html, body {
   margin: 0;
   padding: 9px 22px;
   border-radius: 999px;
-  background: rgba(8, 11, 18, 0.82);
+  background: rgba(8, 11, 18, 0.86);
   border: 1px solid rgba(245, 239, 228, 0.14);
-  font-size: clamp(0.88rem, 1.15vw, 1.02rem);
+  font-size: clamp(0.88rem, 1.12vw, 1.02rem);
   font-weight: 500;
   color: var(--ivory);
-  letter-spacing: 0.01em;
 }
 
 .scroll-cue {
@@ -285,271 +713,53 @@ html, body {
   100% { transform: translateY(200%); opacity: 0; }
 }
 
-/* Symmetrical velvet curtains for Act IV -> Grand Finale */
-.wipe-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 25;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.wipe-layer.is-active {
-  visibility: visible;
-}
-
-.curtain-half {
+/* Acts 2, 3, 4, 5 positioned left/right opposite the morphing centerpiece */
+.story-beat {
   position: absolute;
-  top: -4vh;
-  left: 0;
-  width: 100vw;
-  height: 108vh;
-  object-fit: cover;
-  pointer-events: none;
-}
-
-.curtain-left { transform: translate3d(-56%, 0, 0); }
-.curtain-right { transform: translate3d(56%, 0, 0); }
-
-/* Minimal floating corner header (hidden at p = 0) */
-#corner-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: clamp(16px, 2.8dvh, 26px) clamp(20px, 4vw, 44px) 12px;
-  background: transparent;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.35s ease, visibility 0.35s ease;
-}
-
-#corner-header.is-visible {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.brand-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 2px;
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--ivory);
-  text-transform: uppercase;
-  text-decoration: none;
-}
-
-.brand-logo {
-  display: block;
-  width: 26px;
-  height: 26px;
-  flex-shrink: 0;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.btn-lang {
-  background: rgba(14, 19, 30, 0.84);
-  color: var(--ivory);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 8px 14px;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.btn-lang:hover {
-  background: rgba(24, 31, 48, 0.96);
-  border-color: rgba(245, 239, 228, 0.36);
-}
-
-.btn-primary {
-  background: var(--ivory);
-  color: var(--ink-dark);
-  border: 1px solid var(--ivory);
-  border-radius: 12px;
-  padding: 9px 20px;
-  font-family: var(--font-body);
-  font-size: 0.84rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.2s ease;
-}
-
-.btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 28px rgba(245, 239, 228, 0.20);
-}
-
-.btn-gold {
-  background: linear-gradient(135deg, #f6dc9b 0%, #dfa844 100%);
-  border-color: #f6dc9b;
-  color: #12151e;
-  padding: 11px 24px;
-  font-size: 0.88rem;
-}
-
-.btn-gold:hover {
-  box-shadow: 0 12px 34px rgba(224, 173, 72, 0.36);
-}
-
-.btn-secondary {
-  background: rgba(14, 19, 30, 0.86);
-  color: var(--ivory);
-  border: 1px solid rgba(245, 239, 228, 0.28);
-  border-radius: 12px;
-  padding: 10px 20px;
-  font-family: var(--font-body);
-  font-size: 0.86rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.btn-secondary:hover {
-  background: rgba(24, 31, 48, 0.96);
-  border-color: rgba(245, 239, 228, 0.48);
-}
-
-/* Right-edge cinematic chapter rail */
-#chapter-rail {
-  position: fixed;
-  right: clamp(14px, 2.2vw, 28px);
   top: 50%;
-  transform: translateY(-50%);
-  z-index: 45;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-}
-
-#chapter-rail.is-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.rail-dot {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-.rail-pip {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(245, 239, 228, 0.32);
-  transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease;
-}
-
-.rail-dot:hover .rail-pip {
-  background: rgba(245, 239, 228, 0.72);
-}
-
-.rail-dot.is-active .rail-pip {
-  height: 24px;
-  background: var(--gold);
-  box-shadow: 0 0 12px rgba(224, 173, 72, 0.65);
-}
-
-/* Copy + 3D Showcase Layer */
-.copy-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  pointer-events: none;
-}
-
-/* 2-column cinematic split chapters */
-.chapter-grid {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: center;
-  gap: clamp(28px, 4.5vw, 72px);
-  padding: clamp(78px, 10dvh, 108px) clamp(32px, 6.5vw, 104px) clamp(34px, 5dvh, 56px);
+  width: min(500px, 44vw);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   will-change: opacity, transform;
 }
 
-.chapter-grid.is-active {
+.story-beat.is-active {
   visibility: visible;
   pointer-events: auto;
 }
 
-.chapter-reverse {
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+.beat-left {
+  left: clamp(28px, 6vw, 88px);
 }
 
-/* Editorial copy card with deep soft radial cushion for guaranteed WCAG AAA contrast */
+.beat-right {
+  right: clamp(28px, 6vw, 88px);
+}
+
 .beat-copy {
   position: relative;
-  max-width: 540px;
   isolation: isolate;
 }
 
 .beat-copy::before {
   content: "";
   position: absolute;
-  inset: -44px -54px;
+  inset: -44px -52px;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(8, 11, 18, 0.86), rgba(8, 11, 18, 0.62) 60%, rgba(8, 11, 18, 0) 100%);
+  background: radial-gradient(closest-side, rgba(8, 11, 18, 0.90), rgba(8, 11, 18, 0.68) 62%, rgba(8, 11, 18, 0) 100%);
   pointer-events: none;
 }
 
-/* Animated chapter eyebrow + drawing gold line */
 .chapter-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 14px;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.15em;
   color: var(--gold-soft);
-}
-
-.eyebrow-center {
-  justify-content: center;
 }
 
 .eyebrow-num {
@@ -559,19 +769,18 @@ html, body {
 
 .eyebrow-rule {
   display: inline-block;
-  width: 34px;
+  width: 32px;
   height: 1.5px;
   background: linear-gradient(90deg, var(--gold), rgba(245, 216, 150, 0.2));
   transform-origin: left center;
   transform: scaleX(var(--rule-p, 1));
 }
 
-/* Kinetic masked-word headings */
 .beat-copy h2,
-.beat-finale h2 {
-  margin: 0 0 16px;
+.finale-left h2 {
+  margin: 0 0 15px;
   font-family: var(--font-display);
-  font-size: clamp(2.15rem, min(4.3vw, 6.6dvh), 3.75rem);
+  font-size: clamp(2.1rem, min(4.0vw, 6.2dvh), 3.45rem);
   font-weight: 600;
   line-height: 1.06;
   letter-spacing: -0.01em;
@@ -592,13 +801,12 @@ html, body {
 }
 
 .beat-copy p,
-.beat-finale p {
+.finale-left p {
   margin: 0;
   font-family: var(--font-body);
-  font-size: clamp(0.95rem, min(1.18vw, 2.0dvh), 1.06rem);
-  font-weight: 400;
-  line-height: 1.66;
-  color: #e9e3d8;
+  font-size: clamp(0.94rem, min(1.14vw, 1.95dvh), 1.04rem);
+  line-height: 1.65;
+  color: #eae4d9;
 }
 
 .beat-copy p strong {
@@ -606,26 +814,24 @@ html, body {
   font-weight: 600;
 }
 
-/* Staggered glassmorphic feature chips */
 .feature-chips {
-  margin-top: 22px;
+  margin-top: 20px;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 9px;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 7px 13px;
   border-radius: 999px;
-  background: rgba(12, 16, 26, 0.88);
+  background: rgba(12, 16, 26, 0.90);
   border: 1px solid rgba(245, 239, 228, 0.16);
-  font-size: 0.81rem;
+  font-size: 0.80rem;
   font-weight: 600;
   color: var(--ivory);
-  will-change: transform, opacity;
 }
 
 .chip-dot {
@@ -635,230 +841,55 @@ html, body {
   flex-shrink: 0;
 }
 
-.chip-cyan { background: var(--sky); box-shadow: 0 0 10px rgba(92, 211, 255, 0.7); }
-.chip-gold { background: var(--gold); box-shadow: 0 0 10px rgba(224, 173, 72, 0.7); }
-.chip-emerald { background: var(--emerald); box-shadow: 0 0 10px rgba(62, 224, 158, 0.7); }
+.chip-cyan { background: var(--sky); box-shadow: 0 0 10px rgba(92, 211, 255, 0.72); }
+.chip-gold { background: var(--gold); box-shadow: 0 0 10px rgba(224, 173, 72, 0.72); }
+.chip-emerald { background: var(--emerald); box-shadow: 0 0 10px rgba(62, 224, 158, 0.72); }
 
-/* 3D Titanium iPhone Device Showcases */
-.beat-visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  perspective: 1400px;
-  will-change: transform, opacity;
-}
-
-.device-stage {
-  position: relative;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.iphone-frame {
-  position: relative;
-  width: clamp(210px, min(23vw, 31dvh), 286px);
-  padding: 8px;
-  border-radius: 36px;
-  background: linear-gradient(145deg, #3b4252 0%, #1a1f2b 45%, #2b3140 100%);
-  box-shadow:
-    0 34px 72px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(245, 239, 228, 0.16) inset,
-    0 0 42px rgba(224, 173, 72, 0.12);
-  overflow: hidden;
-}
-
-.iphone-frame img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 28px;
-  background: #080b12;
-}
-
-.iphone-landscape {
-  width: clamp(320px, min(42vw, 66dvh), 560px);
-  padding: 8px;
-  border-radius: 32px;
-}
-
-.iphone-landscape img {
-  border-radius: 24px;
-}
-
-.iphone-compact {
-  width: clamp(190px, min(20vw, 27dvh), 248px);
-}
-
-/* Specular moving glass sheen across device */
-.iphone-sheen {
+/* ===========================================================
+   ACT 6: FINALE SPLIT (LIVE MINI PIANO + CONVERGED 3D IPHONE)
+   =========================================================== */
+.finale-split {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(118deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0) 74%, rgba(224, 173, 72, 0.10) 100%);
-  z-index: 2;
-}
-
-/* Floating Telemetry HUD Cards */
-.hud-card {
-  position: absolute;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   align-items: center;
-  gap: 12px;
-  padding: 11px 16px;
-  border-radius: 16px;
-  background: rgba(11, 15, 24, 0.92);
-  border: 1px solid rgba(224, 173, 72, 0.34);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(12px);
-  z-index: 5;
-}
-
-.hud-mic {
-  left: -82px;
-  bottom: 146px;
-}
-
-.hud-wave {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  height: 24px;
-}
-
-.hud-wave i {
-  display: block;
-  width: 3px;
-  height: calc(var(--h) * 22px);
-  border-radius: 3px;
-  background: linear-gradient(180deg, var(--sky), var(--gold));
-  animation: waveBar 1.15s ease-in-out infinite alternate;
-  animation-delay: var(--d);
-}
-
-@keyframes waveBar {
-  0% { transform: scaleY(0.45); opacity: 0.72; }
-  100% { transform: scaleY(1.12); opacity: 1; }
-}
-
-.hud-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.hud-meta strong {
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--ivory);
-  letter-spacing: 0.04em;
-}
-
-.hud-meta span {
-  font-size: 0.72rem;
-  color: var(--gold-soft);
-  font-weight: 600;
-}
-
-.hud-units {
-  right: 12px;
-  bottom: -44px;
-  gap: 16px;
-  padding: 10px 18px;
-}
-
-.hud-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.15;
-}
-
-.hud-stat strong {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--gold-soft);
-}
-
-.hud-stat span {
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: #dad3c6;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.hud-sep {
-  width: 1px;
-  height: 24px;
-  background: rgba(245, 239, 228, 0.16);
-}
-
-/* Chapter 4: Studio phone + angled floating A4 Sheet Music card */
-.device-studio {
-  display: flex;
-  align-items: center;
-  padding-right: 76px;
-}
-
-.sheet-card {
-  position: absolute;
-  right: -14px;
-  bottom: -14px;
-  width: clamp(165px, min(17vw, 25dvh), 226px);
-  border-radius: 12px;
-  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.68);
-  transform: rotate(7deg) translateZ(48px);
-  transform-origin: bottom left;
-  z-index: 4;
-  will-change: transform;
-}
-
-.sheet-card svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 10px;
-}
-
-/* Chapter 5: Grand Finale + Live Interactive WebAudio Concert Mini Piano */
-.beat-finale {
-  position: absolute;
-  top: clamp(72px, 9.5dvh, 114px);
-  left: 50%;
-  transform: translate3d(-50%, 0, 0);
-  max-width: min(680px, 90vw);
-  width: 100%;
-  text-align: center;
+  gap: clamp(28px, 5vw, 64px);
+  padding: clamp(78px, 10dvh, 102px) clamp(28px, 6.5vw, 96px) clamp(28px, 4dvh, 48px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  isolation: isolate;
+  will-change: opacity, transform;
 }
 
-.beat-finale.is-active {
+.finale-split.is-active {
   visibility: visible;
   pointer-events: auto;
 }
 
-.beat-finale::before {
+.finale-left {
+  position: relative;
+  max-width: 560px;
+  isolation: isolate;
+}
+
+.finale-left::before {
   content: "";
   position: absolute;
-  inset: -44px -68px;
+  inset: -44px -54px;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(8, 11, 18, 0.88), rgba(8, 11, 18, 0.64) 64%, rgba(8, 11, 18, 0) 100%);
+  background: radial-gradient(closest-side, rgba(8, 11, 18, 0.92), rgba(8, 11, 18, 0.72) 64%, rgba(8, 11, 18, 0) 100%);
   pointer-events: none;
 }
 
 .mini-piano-wrap {
-  margin: 20px auto 0;
+  margin-top: 18px;
   max-width: 440px;
   padding: 12px 14px 14px;
   border-radius: 18px;
-  background: rgba(11, 15, 24, 0.92);
+  background: rgba(11, 15, 24, 0.94);
   border: 1px solid rgba(224, 173, 72, 0.30);
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.62);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.65);
 }
 
 .mini-piano-bar {
@@ -889,12 +920,6 @@ html, body {
   font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.15s ease;
-}
-
-.btn-arp:hover {
-  background: rgba(224, 173, 72, 0.28);
-  transform: translateY(-1px);
 }
 
 .mini-piano {
@@ -902,7 +927,7 @@ html, body {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 3px;
-  height: 92px;
+  height: 84px;
   padding-top: 4px;
   border-top: 3px solid #a8202c;
   user-select: none;
@@ -920,10 +945,6 @@ html, body {
   border-radius: 0 0 7px 7px;
   background: linear-gradient(180deg, #f9f5ec 0%, #e7dfd0 100%);
   box-shadow: 0 4px 0 #bfb5a3;
-}
-
-.pk-w:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #f1e9da 100%);
 }
 
 .pk-w.is-lit {
@@ -952,10 +973,9 @@ html, body {
 }
 
 .finale-actions {
-  margin-top: 20px;
+  margin-top: 18px;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
 }
@@ -964,16 +984,16 @@ html, body {
   margin-top: 14px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
-  font-size: 0.875rem;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
 }
 
 .finale-links a {
   color: #efe9dd;
   text-decoration: none;
   font-weight: 600;
-  padding: 3px 6px;
+  padding: 2px 4px;
 }
 
 .finale-links a:hover {
@@ -981,9 +1001,47 @@ html, body {
 }
 
 .finale-copy {
-  margin-top: 10px;
-  font-size: 0.8rem;
   color: #c2bbb0;
+  font-size: 0.8rem;
+}
+
+.finale-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  perspective: 1400px;
+}
+
+.finale-iphone {
+  width: clamp(208px, min(22vw, 31dvh), 268px);
+}
+
+.screen-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(11, 15, 24, 0.92);
+  border: 1px solid rgba(245, 239, 228, 0.16);
+}
+
+.screen-tab {
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #cfc8bb;
+  cursor: pointer;
+}
+
+.screen-tab.is-active {
+  background: rgba(224, 173, 72, 0.24);
+  color: var(--gold-soft);
 }
 
 /* Native <dialog> modal */
@@ -994,7 +1052,7 @@ dialog#download-dialog {
   border: 1px solid rgba(245, 239, 228, 0.16);
   background: var(--surface);
   color: var(--ivory);
-  box-shadow: 0 28px 80px rgba(4, 6, 10, 0.75);
+  box-shadow: 0 28px 80px rgba(4, 6, 10, 0.78);
 }
 
 dialog#download-dialog::backdrop {
@@ -1065,11 +1123,7 @@ dialog#download-dialog::backdrop {
   font-weight: 600;
 }
 
-.dialog-links a:hover {
-  color: var(--ivory);
-}
-
-/* Instant state settlement during deterministic QA screenshot capture */
+/* Deterministic QA screenshot state */
 body.is-screenshot #corner-header,
 body.is-screenshot .btn-primary,
 body.is-screenshot .ct-char,
@@ -1095,91 +1149,53 @@ body.en span[data-lang="vi"], body.en a[data-lang="vi"] { display: none; }
 body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
 
 /* Responsive tuning */
-@media (max-width: 900px) {
-  #chapter-rail {
+@media (max-width: 980px) {
+  .story-stepper {
     display: none;
   }
 
-  .chapter-grid,
-  .chapter-reverse {
-    grid-template-columns: 1fr;
-    align-content: center;
-    gap: 20px;
-    padding: 76px 22px 26px;
-  }
-
-  .chapter-reverse .beat-copy {
-    order: 1;
-  }
-
-  .chapter-reverse .beat-visual {
-    order: 2;
-  }
-
-  .beat-copy {
-    max-width: none;
+  .story-beat,
+  .beat-left,
+  .beat-right {
+    left: 22px;
+    right: 22px;
+    top: 84px;
+    width: auto;
   }
 
   .beat-copy h2,
-  .beat-finale h2 {
-    font-size: clamp(1.75rem, 6.8vw, 2.45rem);
+  .finale-left h2 {
+    font-size: clamp(1.75rem, 6.6vw, 2.4rem);
     margin-bottom: 10px;
   }
 
   .beat-copy p,
-  .beat-finale p {
-    font-size: 0.92rem;
+  .finale-left p {
+    font-size: 0.91rem;
     line-height: 1.54;
   }
 
-  .feature-chips {
-    margin-top: 14px;
-    gap: 7px;
+  .finale-split {
+    grid-template-columns: 1fr;
+    align-content: center;
+    padding: 74px 20px 24px;
+    gap: 16px;
   }
 
-  .chip {
-    padding: 6px 11px;
-    font-size: 0.76rem;
+  .finale-right {
+    display: none;
   }
 
-  .iphone-frame {
-    width: min(176px, 44vw);
-    border-radius: 26px;
-    padding: 6px;
-  }
-
-  .iphone-frame img {
-    border-radius: 20px;
+  .mp3-capsule {
+    width: min(320px, 86vw);
   }
 
   .iphone-landscape {
     width: min(330px, 88vw);
-    border-radius: 22px;
   }
 
-  .iphone-landscape img {
-    border-radius: 16px;
-  }
-
-  .hud-mic {
-    left: -18px;
-    bottom: 12px;
-    padding: 8px 12px;
-  }
-
-  .hud-units {
-    right: 0;
-    bottom: -16px;
-    padding: 8px 12px;
-  }
-
-  .device-studio {
-    padding-right: 48px;
-  }
-
-  .sheet-card {
-    width: 132px;
-    right: -6px;
+  .sheet-hero {
+    width: min(210px, 56vw);
   }
 
   .cover-title-wrap {
@@ -1190,20 +1206,6 @@ body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
     font-size: clamp(3.4rem, 19vw, 6.2rem);
     letter-spacing: 0.06em;
   }
-
-  .hero-tagline {
-    font-size: 0.84rem;
-    padding: 8px 14px;
-  }
-
-  .beat-finale {
-    top: 72px;
-    max-width: 92vw;
-  }
-
-  .mini-piano {
-    height: 74px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1211,7 +1213,6 @@ body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
     transition: none;
     animation: none;
   }
-
   .ct-char {
     opacity: 1;
     transform: none;
