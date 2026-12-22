@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Etudia - Learn Piano with Your Real Keyboard</title>
   <meta name="description" content="Etudia listens to your real piano through the microphone or MIDI, pairing falling notes, 3D hand guides, 23 structured units, and printable A4 sheet music.">
+  <meta name="theme-color" content="#0a0d14">
+  <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Etudia - Learn Piano on Your Real Keyboard">
+  <meta property="og:description" content="Real-time mic pitch detection, 3D hand guide, 23 structured piano units, and printable A4 sheet music for iPhone.">
+  <meta property="og:image" content="https://nhatlapross.github.io/etudia/assets/brand/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://nhatlapross.github.io/etudia/assets/brand/og-cover.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,12 +22,18 @@
 </head>
 <body>
   <div id="stage-loader" aria-hidden="true">
-    <div class="loader-mark">Etudia</div>
+    <div class="loader-mark">
+      <img src="assets/brand/etudia-mark.svg" alt="" width="34" height="34">
+      <span>Etudia</span>
+    </div>
   </div>
 
   <!-- Bar-free corner header hidden completely at p = 0 -->
   <header id="corner-header" inert>
-    <a class="brand-mark" href="#top" id="brand-home">Etudia</a>
+    <a class="brand-mark" href="#top" id="brand-home">
+      <img class="brand-logo" src="assets/brand/etudia-mark.svg" alt="" width="24" height="24">
+      <span>Etudia</span>
+    </a>
     <div class="header-actions">
       <button class="btn-lang" id="lang-toggle" type="button" aria-label="Switch language">EN</button>
       <button class="btn-primary" id="open-download-top" type="button">
@@ -162,7 +178,10 @@
 
   <dialog id="download-dialog" aria-labelledby="dialog-title">
     <div class="dialog-head">
-      <h3 id="dialog-title">Etudia</h3>
+      <div class="dialog-brand">
+        <img src="assets/brand/etudia-mark.svg" alt="" width="26" height="26">
+        <h3 id="dialog-title">Etudia</h3>
+      </div>
       <button class="btn-close" id="close-download" type="button" aria-label="Close">&times;</button>
     </div>
     <div data-lang="vi">

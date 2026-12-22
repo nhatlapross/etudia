@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141a27"/>
+      <stop offset="100%" stop-color="#090c13"/>
+    </linearGradient>
+    <linearGradient id="etGold" x1="12" y1="12" x2="52" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3d48b"/>
+      <stop offset="52%" stop-color="#d9a441"/>
+      <stop offset="100%" stop-color="#b98126"/>
+    </linearGradient>
+    <linearGradient id="etIvory" x1="14" y1="42" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f7f2e8"/>
+      <stop offset="100%" stop-color="#dfd7c8"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#bgGrad)" stroke="#d9a441" stroke-opacity="0.32" stroke-width="1.5"/>
+  <path d="M14 16 C14 13.79 15.79 12 18 12 H41.5 C48.2 12 51.5 14.9 50.8 18.8 C50.2 21.8 47.4 23 43.2 22.8 C38.5 22.6 34.8 20.6 29.8 20.6 H22.5 V48 C22.5 49.93 20.93 51.5 19 51.5 H17.5 C15.57 51.5 14 49.93 14 48 V16 Z" fill="url(#etGold)"/>
+  <rect x="22.5" y="29" width="21.5" height="6.2" rx="1.6" fill="url(#etGold)"/>
+  <rect x="22.5" y="35.6" width="20.2" height="2" rx="1" fill="#a82730"/>
+  <rect x="14" y="42.5" width="11.2" height="9" rx="1.8" fill="url(#etIvory)"/>
+  <rect x="26.6" y="42.5" width="11.2" height="9" rx="1.8" fill="url(#etIvory)"/>
+  <rect x="39.2" y="42.5" width="11.2" height="9" rx="1.8" fill="url(#etIvory)"/>
+</svg>

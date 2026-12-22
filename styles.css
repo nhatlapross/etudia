@@ -52,12 +52,15 @@ html, body {
 }
 
 .loader-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 600;
   letter-spacing: 0.14em;
   color: var(--ivory);
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 /* Fixed full-viewport stage */
@@ -212,6 +215,9 @@ html, body {
 }
 
 .brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   background: none;
   border: 0;
   padding: 6px 2px;
@@ -223,6 +229,19 @@ html, body {
   text-transform: uppercase;
   cursor: pointer;
   text-decoration: none;
+}
+
+.brand-logo {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.dialog-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .header-actions {
