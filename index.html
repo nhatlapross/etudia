@@ -3,163 +3,197 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Etudia — Alvin Music</title>
-  <style>
-    :root {
-      --bg: #080b12;
-      --surface: #121722;
-      --surface-2: #1a2130;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f3f6fc;
-      --muted: #98a4ba;
-      --accent: #5cd3ff;
-      --emerald: #34d399;
-      --amber: #f59e0b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 20% -10%, rgba(92,211,255,0.16), transparent 45%),
-                  radial-gradient(circle at 85% 0%, rgba(245,158,11,0.12), transparent 40%),
-                  var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-    }
-    .container { max-width: 880px; margin: 0 auto; padding: 28px 20px 64px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--border);
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
-    .dot { width: 10px; height: 10px; border-radius: 99px; background: linear-gradient(135deg, var(--accent), var(--emerald)); display: inline-block; }
-    .nav { display: flex; align-items: center; gap: 16px; font-size: 14px; flex-wrap: wrap; }
-    .nav a { color: var(--muted); text-decoration: none; }
-    .nav a:hover { color: var(--text); }
-    .lang-btn {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .hero { padding: 48px 0 32px; }
-    h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.02em; }
-    .lead { font-size: 17px; color: var(--muted); max-width: 640px; margin: 0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 20px;
-    }
-    .card h3 { margin: 0 0 6px; font-size: 16px; }
-    .card p { margin: 0; color: var(--muted); font-size: 14px; }
-    .pill {
-      display: inline-block; font-size: 12px; font-weight: 600;
-      color: var(--emerald); background: rgba(52,211,153,0.12);
-      border-radius: 999px; padding: 4px 10px; margin-bottom: 14px;
-    }
-    footer {
-      margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border);
-      color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    }
-    footer a { color: var(--accent); text-decoration: none; }
-    [data-lang="en"] { display: none; }
-    body.en [data-lang="vi"] { display: none; }
-    body.en [data-lang="en"] { display: block; }
-    span[data-lang="en"], a[data-lang="en"] { display: none; }
-    body.en span[data-lang="vi"], body.en a[data-lang="vi"] { display: none; }
-    body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
-  </style>
+  <title>Etudia - Learn Piano with Your Real Keyboard</title>
+  <meta name="description" content="Etudia listens to your real piano through the microphone or MIDI, pairing falling notes, 3D hand guides, 23 structured units, and printable A4 sheet music.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <a class="brand" href="index.html"><span class="dot"></span>Etudia</a>
-      <nav class="nav">
-        <a href="privacy.html"><span data-lang="vi">Quyền riêng tư</span><span data-lang="en">Privacy</span></a>
-        <a href="support.html"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a>
-        <button class="lang-btn" id="langToggle" type="button">EN</button>
-      </nav>
-    </header>
-
-    <section class="hero">
-      <div class="pill">Alvin Music · iOS</div>
-      <div data-lang="vi">
-        <h1>Học đàn piano bằng tiếng đàn thật của bạn</h1>
-        <p class="lead">Etudia lắng nghe tiếng đàn qua micro hoặc MIDI, hiển thị nốt rơi và mô phỏng bàn tay 3D giúp bạn luyện đúng nốt, đúng ngón và đúng nhịp mỗi ngày.</p>
-      </div>
-      <div data-lang="en">
-        <h1>Learn piano with your real keyboard</h1>
-        <p class="lead">Etudia listens to your piano through the microphone or MIDI, combining falling notes with a 3D hand guide to help you master every note, fingering, and rhythm.</p>
-      </div>
-    </section>
-
-    <section class="grid" data-lang="vi">
-      <div class="card">
-        <h3>Nghe nốt thời gian thực</h3>
-        <p>Chế độ Chờ nốt tự động lắng nghe tiếng đàn piano thật kèm bộ lọc tạp âm nền, hoặc kết nối đàn điện qua USB / Bluetooth MIDI.</p>
-      </div>
-      <div class="card">
-        <h3>Mô phỏng bàn tay 3D</h3>
-        <p>Quan sát rõ ngón nào bấm phím nào theo thời gian thực ở cả màn hình dọc và ngang.</p>
-      </div>
-      <div class="card">
-        <h3>Lộ trình 23 chặng bài bản</h3>
-        <p>Từ ba nốt đầu tiên, hợp âm, gam, luyện ngón Hanon, đệm Pop/Ballad, đối vị Bach, đọc khuông nhạc đến trọn vẹn các tác phẩm cổ điển (74 bài học).</p>
-      </div>
-      <div class="card">
-        <h3>Nhập MP3, MIDI &amp; Bản nhạc</h3>
-        <p>Tách nốt trực tiếp trên iPhone từ file âm thanh, quét bản nhạc in PDF/ảnh hoặc mở file MusicXML và MIDI.</p>
-      </div>
-      <div class="card">
-        <h3>Xuất sheet nhạc PDF A4</h3>
-        <p>Biến bất kỳ bản tập nào thành sheet nhạc in chuẩn A4 có gợi ý số ngón và tên nốt.</p>
-      </div>
-      <div class="card">
-        <h3>Luyện đọc nốt, luyện tai &amp; Gam</h3>
-        <p>Tích hợp đầy đủ thẻ đọc khuông khóa Sol/Fa, bài tập nghe quãng/hợp âm, máy đếm nhịp và bảng tra 24 gam.</p>
-      </div>
-    </section>
-
-    <section class="grid" data-lang="en">
-      <div class="card">
-        <h3>Real-Time Note Detection</h3>
-        <p>Wait Mode listens to your acoustic piano with background noise filtering, or connects directly via USB / Bluetooth MIDI.</p>
-      </div>
-      <div class="card">
-        <h3>3D Hand Guide</h3>
-        <p>See exactly which finger plays each key in real time, optimized for both portrait and landscape play.</p>
-      </div>
-      <div class="card">
-        <h3>23-Unit Guided Course</h3>
-        <p>Progress through 74 lessons from your first three notes, chords, scales, Hanon, Pop/Ballad comping, Bach counterpoint, and sight-reading to complete classical pieces.</p>
-      </div>
-      <div class="card">
-        <h3>Import MP3, MIDI &amp; Sheet Music</h3>
-        <p>Transcribe audio files right on your iPhone, scan printed sheets from camera or PDF, or open MIDI and MusicXML files.</p>
-      </div>
-      <div class="card">
-        <h3>Printable A4 Sheet Music PDF</h3>
-        <p>Export any practice song into clean A4 sheet music with optional fingering and note labels for AirPrint or sharing.</p>
-      </div>
-      <div class="card">
-        <h3>Built-in Practice Tools</h3>
-        <p>Includes sight-reading drills, ear training, interactive scales &amp; arpeggios, and a responsive metronome.</p>
-      </div>
-    </section>
-
-    <footer>
-      <span>© 2026 Alvin Music · Etudia</span>
-      <span><a href="privacy.html"><span data-lang="vi">Chính sách quyền riêng tư</span><span data-lang="en">Privacy Policy</span></a> · <a href="support.html"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a></span>
-    </footer>
+  <div id="stage-loader" aria-hidden="true">
+    <div class="loader-mark">Etudia</div>
   </div>
-  <script>
-    const btn = document.getElementById('langToggle');
-    const saved = localStorage.getItem('pg_lang');
-    if (saved === 'en') { document.body.classList.add('en'); btn.textContent = 'VI'; document.documentElement.lang = 'en'; }
-    btn.addEventListener('click', () => {
-      const isEn = document.body.classList.toggle('en');
-      btn.textContent = isEn ? 'VI' : 'EN';
-      document.documentElement.lang = isEn ? 'en' : 'vi';
-      localStorage.setItem('pg_lang', isEn ? 'en' : 'vi');
-    });
-  </script>
+
+  <!-- Bar-free corner header hidden completely at p = 0 -->
+  <header id="corner-header" inert>
+    <a class="brand-mark" href="#top" id="brand-home">Etudia</a>
+    <div class="header-actions">
+      <button class="btn-lang" id="lang-toggle" type="button" aria-label="Switch language">EN</button>
+      <button class="btn-primary" id="open-download-top" type="button">
+        <span data-lang="vi">Tải Etudia</span>
+        <span data-lang="en">Get Etudia</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Fixed 16:9 multi-plane 2.5D stage -->
+    <div id="stage" aria-hidden="true">
+      <!-- Scene 1: Opening Concert Stage Cover (Z-sandwiched title) -->
+      <section class="scene is-active" id="scene-1">
+        <div class="stage-frame">
+          <img class="layer layer-scene" id="s1-scene" src="assets/layers/s1-scene-3840.webp" alt="">
+          <div class="cover-title-wrap layer-title" id="s1-title-wrap">
+            <h1 class="cover-title" data-qa-text="true">ETUDIA</h1>
+          </div>
+          <img class="layer layer-mid" id="s1-mid" src="assets/layers/s1-mid-3840.webp" alt="">
+          <img class="layer layer-near" id="s1-near" src="assets/layers/s1-near-3840.webp" alt="">
+        </div>
+      </section>
+
+      <!-- Scene 2: Real-Time Mic & MIDI -->
+      <section class="scene" id="scene-2">
+        <div class="stage-frame">
+          <img class="layer layer-scene" id="s2-scene" src="assets/layers/s2-scene-3840.webp" alt="">
+          <img class="layer layer-near" id="s2-near" src="assets/layers/s2-near-3840.webp" alt="">
+        </div>
+      </section>
+
+      <!-- Scene 3: 3D Hand Guide & 23 Units -->
+      <section class="scene" id="scene-3">
+        <div class="stage-frame">
+          <img class="layer layer-scene" id="s3-scene" src="assets/layers/s3-scene-3840.webp" alt="">
+          <img class="layer layer-mid" id="s3-mid" src="assets/layers/s3-mid-3840.webp" alt="">
+          <img class="layer layer-near" id="s3-near" src="assets/layers/s3-near-3840.webp" alt="">
+        </div>
+      </section>
+
+      <!-- Scene 4: Import & Printable A4 PDF -->
+      <section class="scene" id="scene-4">
+        <div class="stage-frame">
+          <img class="layer layer-scene" id="s4-scene" src="assets/layers/s4-scene-3840.webp" alt="">
+          <img class="layer layer-near" id="s4-near" src="assets/layers/s4-near-3840.webp" alt="">
+        </div>
+      </section>
+
+      <!-- Scene 5: Concert Hall Finale -->
+      <section class="scene" id="scene-5">
+        <div class="stage-frame">
+          <img class="layer layer-scene" id="s5-scene" src="assets/layers/s5-scene-3840.webp" alt="">
+          <img class="layer layer-mid" id="s5-mid" src="assets/layers/s5-mid-3840.webp" alt="">
+          <img class="layer layer-near" id="s5-near" src="assets/layers/s5-near-3840.webp" alt="">
+        </div>
+      </section>
+
+      <!-- Transition opaque spines & parting concert curtains -->
+      <div class="wipe-layer" id="wipe-pillar-wrap">
+        <img class="wipe-pillar" id="wipe-pillar" src="assets/layers/wipe-pillar-3840.webp" alt="">
+      </div>
+      <div class="wipe-layer" id="wipe-lip-wrap">
+        <img class="wipe-lip" id="wipe-lip" src="assets/layers/wipe-lip-3840.webp" alt="">
+      </div>
+      <div class="wipe-layer" id="curtain-wrap">
+        <img class="curtain-half curtain-left" id="curtain-left" src="assets/layers/curtain-left-3840.webp" alt="">
+        <img class="curtain-half curtain-right" id="curtain-right" src="assets/layers/curtain-right-3840.webp" alt="">
+      </div>
+    </div>
+
+    <!-- Story copy overlay -->
+    <div class="copy-layer">
+      <article class="beat beat-left" id="beat-2">
+        <div data-lang="vi">
+          <h2>Nghe từng nốt đàn thật</h2>
+          <p>Đặt iPhone cạnh cây đàn cơ và tập ngay với chế độ Chờ nốt biết lọc tạp âm phòng. Hoặc cắm USB và Bluetooth MIDI để bắt nhịp gần như tức thì.</p>
+        </div>
+        <div data-lang="en">
+          <h2>Every real note heard</h2>
+          <p>Place your iPhone beside an acoustic piano and play with noise-filtered Wait Mode. Connect over USB or Bluetooth MIDI for instant zero-lag response.</p>
+        </div>
+      </article>
+
+      <article class="beat beat-right" id="beat-3">
+        <div data-lang="vi">
+          <h2>23 chặng học bài bản</h2>
+          <p>Từ ba nốt đầu tiên đến Hanon, đệm Pop và đối vị Bach qua 74 bài học hai tay có mô phỏng ngón 3D trực quan. Nghe mẫu nhanh rồi tập chậm từng đoạn theo đúng tốc độ của bạn.</p>
+        </div>
+        <div data-lang="en">
+          <h2>23 structured piano units</h2>
+          <p>Move through 74 two-hand lessons from first keys to Hanon, pop comping, and Bach counterpoint with a live 3D hand guide. Preview each phrase, then practice step by step at your own tempo.</p>
+        </div>
+      </article>
+
+      <article class="beat beat-left" id="beat-4">
+        <div data-lang="vi">
+          <h2>Nhập nhạc và in PDF A4</h2>
+          <p>Tách nốt MP3, WAV, M4A ngay trên iPhone, quét sheet in bằng camera hoặc mở file MIDI và MusicXML. Xuất bất kỳ bản tập nào thành sheet A4 rõ nét có gợi ý số ngón.</p>
+        </div>
+        <div data-lang="en">
+          <h2>Import songs and print A4</h2>
+          <p>Transcribe MP3, WAV, and M4A right on your iPhone, scan printed pages with the camera, or open MIDI and MusicXML. Export any piece as crisp A4 sheet music with optional fingering.</p>
+        </div>
+      </article>
+
+      <article class="beat beat-finale" id="beat-5">
+        <div data-lang="vi">
+          <h2>Bắt đầu buổi tập đầu tiên</h2>
+          <p>Không cần tài khoản, không quảng cáo, dữ liệu micro chỉ xử lý trực tiếp trên máy của bạn.</p>
+        </div>
+        <div data-lang="en">
+          <h2>Start your next practice</h2>
+          <p>No account required, no ads, and microphone audio stays strictly on your device in real time.</p>
+        </div>
+        <div class="finale-actions">
+          <button class="btn-primary" id="open-download-finale" type="button">
+            <span data-lang="vi">Tải Etudia trên iOS</span>
+            <span data-lang="en">Get Etudia on iOS</span>
+          </button>
+          <a class="btn-secondary" href="support.html">
+            <span data-lang="vi">Xem hướng dẫn</span>
+            <span data-lang="en">Read Support</span>
+          </a>
+        </div>
+        <nav class="finale-links" aria-label="Legal and support">
+          <a href="privacy.html">
+            <span data-lang="vi">Chính sách quyền riêng tư</span>
+            <span data-lang="en">Privacy Policy</span>
+          </a>
+          <a href="support.html">
+            <span data-lang="vi">Hỗ trợ</span>
+            <span data-lang="en">Support</span>
+          </a>
+        </nav>
+        <p class="finale-copy">2026 Alvin Music</p>
+      </article>
+    </div>
+
+    <div id="scroll-track" aria-hidden="true"></div>
+  </main>
+
+  <dialog id="download-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h3 id="dialog-title">Etudia</h3>
+      <button class="btn-close" id="close-download" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div data-lang="vi">
+      <p class="dialog-body">Etudia dành cho iPhone (iOS 17 trở lên), giúp bạn tự học piano trên đàn thật với micro lọc tạp âm, tay 3D và 23 chặng bài bản.</p>
+      <ul class="dialog-list">
+        <li>Miễn phí toàn bộ Chặng 1 đến 4, Đọc nốt và Máy đếm nhịp.</li>
+        <li>Nhập MP3, WAV, M4A, PDF, MusicXML và xuất sheet A4.</li>
+        <li>Đồng bộ thư viện bài tập qua tài khoản iCloud cá nhân.</li>
+      </ul>
+    </div>
+    <div data-lang="en">
+      <p class="dialog-body">Etudia is built for iPhone (iOS 17+), helping you learn on a real piano with noise-filtered mic listening, 3D hands, and 23 guided units.</p>
+      <ul class="dialog-list">
+        <li>Free access to Units 1 to 4, Sight Reading, and Metronome.</li>
+        <li>Import MP3, WAV, M4A, PDF, MusicXML, and export A4 sheets.</li>
+        <li>Sync your personal song library via Apple iCloud.</li>
+      </ul>
+    </div>
+    <div class="dialog-links">
+      <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a>
+      <a href="privacy.html">
+        <span data-lang="vi">Quyền riêng tư</span>
+        <span data-lang="en">Privacy</span>
+      </a>
+      <a href="support.html">
+        <span data-lang="vi">Hỗ trợ</span>
+        <span data-lang="en">Support</span>
+      </a>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
 </body>
 </html>
