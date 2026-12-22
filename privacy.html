@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Etudia</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #121722;
+      --surface-2: #1a2130;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fc;
+      --muted: #98a4ba;
+      --accent: #5cd3ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .container { max-width: 820px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+    .nav { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+    .nav a { color: var(--muted); text-decoration: none; }
+    .nav a:hover { color: var(--text); }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    article {
+      margin-top: 28px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 28px;
+    }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    .updated { color: var(--muted); font-size: 13px; margin: 0 0 24px; }
+    h2 { font-size: 18px; margin: 26px 0 8px; color: var(--accent); }
+    p, li { color: #d6deed; font-size: 15px; }
+    ul { padding-left: 20px; }
+    a { color: var(--accent); }
+    footer {
+      margin-top: 32px; color: var(--muted); font-size: 13px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    [data-lang="en"] { display: none; }
+    body.en [data-lang="vi"] { display: none; }
+    body.en [data-lang="en"] { display: block; }
+    span[data-lang="en"] { display: none; }
+    body.en span[data-lang="vi"] { display: none; }
+    body.en span[data-lang="en"] { display: inline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index.html">Etudia</a>
+      <nav class="nav">
+        <a href="index.html"><span data-lang="vi">Trang chủ</span><span data-lang="en">Home</span></a>
+        <a href="support.html"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a>
+        <button class="lang-btn" id="langToggle" type="button">EN</button>
+      </nav>
+    </header>
+
+    <article data-lang="vi">
+      <h1>Chính sách quyền riêng tư</h1>
+      <p class="updated">Cập nhật lần cuối: 22/12/2026 · Ứng dụng: Etudia (Alvin Music)</p>
+
+      <p>Etudia tôn trọng quyền riêng tư của bạn. Ứng dụng không yêu cầu tạo tài khoản, không hiển thị quảng cáo và không theo dõi bạn trên các ứng dụng hay trang web khác.</p>
+
+      <h2>1. Dữ liệu chúng tôi không thu thập</h2>
+      <ul>
+        <li>Không thu thập tên, email, số điện thoại, vị trí hay mã định danh quảng cáo.</li>
+        <li>Không sử dụng SDK quảng cáo hay phân tích theo dõi của bên thứ ba.</li>
+        <li>Không bán hoặc chia sẻ dữ liệu người dùng cho bất kỳ bên nào.</li>
+      </ul>
+
+      <h2>2. Quyền Micro</h2>
+      <p>Micro chỉ được sử dụng khi bạn chủ động bật chế độ nghe đàn hoặc kiểm tra thu âm. Âm thanh được phân tích cao độ <strong>trực tiếp trên thiết bị (on-device)</strong> theo thời gian thực để nhận diện nốt piano. Chúng tôi <strong>không ghi âm, không lưu trữ và không gửi</strong> dữ liệu micro lên bất kỳ máy chủ nào.</p>
+
+      <h2>3. Camera và Thư viện ảnh</h2>
+      <p>Camera và quyền chọn ảnh chỉ được kích hoạt khi bạn chủ động quét hoặc chọn ảnh bản nhạc in để chuyển thành bài tập. Ảnh hoặc tệp PDF bản nhạc có thể được gửi tạm thời qua kết nối mã hóa HTTPS tới máy chủ nhận diện ký hiệu nhạc (OMR) của chúng tôi để trả về dữ liệu nốt nhạc, sau đó không được liên kết với danh tính cá nhân của bạn.</p>
+
+      <h2>4. Bluetooth và MIDI</h2>
+      <p>Quyền Bluetooth chỉ dùng để tìm và kết nối trực tiếp với đàn piano điện hỗ trợ Bluetooth LE MIDI ở gần bạn.</p>
+
+      <h2>5. Tệp nhạc và dữ liệu lưu trên thiết bị</h2>
+      <p>Lịch sử luyện tập, cài đặt ngôn ngữ, tiến độ bài học và các bài hát đã nhập được lưu cục bộ trên thiết bị của bạn và có thể tự động đồng bộ qua tài khoản <strong>iCloud cá nhân của chính bạn</strong> (chỉ lưu dữ liệu nốt nhạc, không đồng bộ file âm thanh gốc, nhà phát triển không truy cập được). Bạn có thể xóa từng bài hát ngay trong Thư viện hoặc gỡ ứng dụng để xóa toàn bộ dữ liệu cục bộ.</p>
+
+      <h2>6. Bảo mật &amp; Xử lý tệp</h2>
+      <p>Mọi kết nối mạng của ứng dụng đều sử dụng giao thức mã hóa HTTPS. Với các tệp âm thanh MP3, WAV, M4A, việc tách nốt được ưu tiên chạy ngoại tuyến trực tiếp trên iPhone bằng mô hình học máy cục bộ (CoreML).</p>
+
+      <h2>7. Liên hệ</h2>
+      <p>Nếu có bất kỳ câu hỏi nào về quyền riêng tư hoặc muốn yêu cầu xóa tệp xử lý tạm thời, vui lòng liên hệ: <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a>.</p>
+    </article>
+
+    <article data-lang="en">
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last updated: December 22, 2026 · App: Etudia (Alvin Music)</p>
+
+      <p>Etudia respects your privacy. The app does not require an account, displays no ads, and does not track you across other apps or websites.</p>
+
+      <h2>1. Data We Do Not Collect</h2>
+      <ul>
+        <li>We do not collect your name, email, phone number, location, or advertising identifiers.</li>
+        <li>We do not include third-party advertising or cross-app tracking SDKs.</li>
+        <li>We never sell or share user data with third parties.</li>
+      </ul>
+
+      <h2>2. Microphone Access</h2>
+      <p>The microphone is used only when you actively enable listening or microphone testing. Audio is analyzed for musical pitch <strong>entirely on your device in real time</strong>. Etudia <strong>never records, stores, or uploads</strong> microphone audio to any server.</p>
+
+      <h2>3. Camera &amp; Photo Library</h2>
+      <p>Camera and Photo access are triggered only when you choose to scan or pick images of printed sheet music to convert into practice exercises. Sheet images or PDFs may be sent temporarily over encrypted HTTPS to our optical music recognition (OMR) service strictly to return musical note data, and are never linked to your personal identity.</p>
+
+      <h2>4. Bluetooth &amp; MIDI</h2>
+      <p>Bluetooth permission is used solely to discover and connect to nearby Bluetooth LE MIDI digital pianos.</p>
+
+      <h2>5. Files &amp; On-Device Storage</h2>
+      <p>Your practice progress, language preference, settings, and imported songs are stored locally on your device and may automatically sync via <strong>your own private Apple iCloud account</strong> (note data only, never raw audio files; the developer cannot access it). You can delete any song from your Library at any time, or uninstall the app to remove all locally stored data.</p>
+
+      <h2>6. Security &amp; Audio Processing</h2>
+      <p>All network communication uses encrypted HTTPS. Audio transcription for MP3, WAV, and M4A files runs locally on your iPhone using an on-device CoreML model whenever possible.</p>
+
+      <h2>7. Contact</h2>
+      <p>If you have any questions about this Privacy Policy, please contact us at <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a>.</p>
+    </article>
+
+    <footer>
+      <span>© 2026 Alvin Music · Etudia</span>
+      <span><a href="support.html"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a></span>
+    </footer>
+  </div>
+  <script>
+    const btn = document.getElementById('langToggle');
+    const saved = localStorage.getItem('pg_lang');
+    if (saved === 'en') { document.body.classList.add('en'); btn.textContent = 'VI'; document.documentElement.lang = 'en'; }
+    btn.addEventListener('click', () => {
+      const isEn = document.body.classList.toggle('en');
+      btn.textContent = isEn ? 'VI' : 'EN';
+      document.documentElement.lang = isEn ? 'en' : 'vi';
+      localStorage.setItem('pg_lang', isEn ? 'en' : 'vi');
+    });
+  </script>
+</body>
+</html>

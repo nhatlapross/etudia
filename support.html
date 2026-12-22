@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support — Etudia</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #121722;
+      --surface-2: #1a2130;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fc;
+      --muted: #98a4ba;
+      --accent: #5cd3ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container { max-width: 820px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+    .nav { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+    .nav a { color: var(--muted); text-decoration: none; }
+    .nav a:hover { color: var(--text); }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .card {
+      margin-top: 24px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 24px 28px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    h2 { font-size: 17px; margin: 22px 0 6px; color: var(--accent); }
+    p { margin: 0 0 10px; color: #d6deed; font-size: 15px; }
+    a { color: var(--accent); }
+    footer {
+      margin-top: 32px; color: var(--muted); font-size: 13px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    [data-lang="en"] { display: none; }
+    body.en [data-lang="vi"] { display: none; }
+    body.en [data-lang="en"] { display: block; }
+    span[data-lang="en"] { display: none; }
+    body.en span[data-lang="vi"] { display: none; }
+    body.en span[data-lang="en"] { display: inline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index.html">Etudia</a>
+      <nav class="nav">
+        <a href="index.html"><span data-lang="vi">Trang chủ</span><span data-lang="en">Home</span></a>
+        <a href="privacy.html"><span data-lang="vi">Quyền riêng tư</span><span data-lang="en">Privacy</span></a>
+        <button class="lang-btn" id="langToggle" type="button">EN</button>
+      </nav>
+    </header>
+
+    <section class="card" data-lang="vi">
+      <h1>Hỗ trợ Etudia</h1>
+      <p>Cần trợ giúp khi kết nối đàn, nhập bản nhạc hoặc sử dụng ứng dụng? Xem nhanh các câu hỏi thường gặp bên dưới hoặc gửi email cho chúng tôi.</p>
+
+      <h2>Micro nhận nốt chưa chính xác hoặc không nghe thấy đàn?</h2>
+      <p>Đặt iPhone cách đàn khoảng 30–60 cm ở nơi ít tiếng ồn. Mở tab <strong>Cài đặt → Đo nền phòng</strong> để app tự lọc tạp âm môi trường, sau đó đánh thử một nốt để kiểm tra độ nhạy.</p>
+
+      <h2>Làm sao kết nối đàn piano điện qua MIDI?</h2>
+      <p>Với dây USB: cắm qua bộ chuyển đổi Lightning/USB-C chính hãng, app tự nhận đàn. Với Bluetooth LE MIDI: vào tab <strong>Cài đặt → Ghép đôi Bluetooth MIDI</strong> và chọn đàn của bạn.</p>
+
+      <h2>Ứng dụng hỗ trợ nhập những định dạng nào?</h2>
+      <p>Hỗ trợ MP3, WAV, M4A, FLAC, MIDI (<code>.mid</code>), PDF, MusicXML (<code>.musicxml</code>, <code>.mxl</code>) và ảnh chụp bản nhạc in. Bạn cũng có thể dán liên kết trực tiếp tới tệp âm thanh hoặc bản nhạc.</p>
+
+      <h2>Cách xuất sheet nhạc PDF để in?</h2>
+      <p>Trong Thư viện bài hát, nhấn biểu tượng <strong>•••</strong> cạnh bài hát và chọn <strong>Xuất sheet nhạc PDF</strong>. Bạn có thể bật/tắt số ngón, tên nốt, chọn tay và in trực tiếp qua AirPrint hoặc chia sẻ tệp.</p>
+
+      <h2>Liên hệ hỗ trợ</h2>
+      <p>Email: <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a><br>Thời gian phản hồi dự kiến: trong vòng 24–48 giờ làm việc.</p>
+    </section>
+
+    <section class="card" data-lang="en">
+      <h1>Etudia Support</h1>
+      <p>Need help connecting your piano, importing sheet music, or using a feature? Check the quick answers below or reach out by email.</p>
+
+      <h2>Microphone is missing notes or picking up room noise?</h2>
+      <p>Place your iPhone about 1–2 feet (30–60 cm) from the piano in a quiet room. Open the <strong>Settings tab → Calibrate Room Noise</strong> so the app filters background sound, then test a few notes.</p>
+
+      <h2>How do I connect a digital MIDI piano?</h2>
+      <p>For USB MIDI, connect using an Apple USB adapter — Etudia detects the keyboard automatically. For Bluetooth LE MIDI, go to <strong>Settings → Pair Bluetooth MIDI</strong> and select your piano.</p>
+
+      <h2>Which file formats are supported for import?</h2>
+      <p>Etudia supports MP3, WAV, M4A, FLAC, MIDI (<code>.mid</code>), PDF, MusicXML (<code>.musicxml</code>, <code>.mxl</code>), and photos/scans of printed sheet music. You can also paste direct links to supported files.</p>
+
+      <h2>How do I export printable sheet music PDF?</h2>
+      <p>In the Library tab, tap the <strong>•••</strong> menu beside any song and choose <strong>Export Sheet Music PDF</strong>. Toggle fingering, note labels, or hand parts, then share or print directly via AirPrint.</p>
+
+      <h2>Contact Support</h2>
+      <p>Email: <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a><br>Typical response time: within 24–48 business hours.</p>
+    </section>
+
+    <footer>
+      <span>© 2026 Alvin Music · Etudia</span>
+      <span><a href="privacy.html"><span data-lang="vi">Chính sách quyền riêng tư</span><span data-lang="en">Privacy Policy</span></a></span>
+    </footer>
+  </div>
+  <script>
+    const btn = document.getElementById('langToggle');
+    const saved = localStorage.getItem('pg_lang');
+    if (saved === 'en') { document.body.classList.add('en'); btn.textContent = 'VI'; document.documentElement.lang = 'en'; }
+    btn.addEventListener('click', () => {
+      const isEn = document.body.classList.toggle('en');
+      btn.textContent = isEn ? 'VI' : 'EN';
+      document.documentElement.lang = isEn ? 'en' : 'vi';
+      localStorage.setItem('pg_lang', isEn ? 'en' : 'vi');
+    });
+  </script>
+</body>
+</html>

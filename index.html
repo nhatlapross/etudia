@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Etudia — Alvin Music</title>
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #121722;
+      --surface-2: #1a2130;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fc;
+      --muted: #98a4ba;
+      --accent: #5cd3ff;
+      --emerald: #34d399;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% -10%, rgba(92,211,255,0.16), transparent 45%),
+                  radial-gradient(circle at 85% 0%, rgba(245,158,11,0.12), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container { max-width: 880px; margin: 0 auto; padding: 28px 20px 64px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+    .dot { width: 10px; height: 10px; border-radius: 99px; background: linear-gradient(135deg, var(--accent), var(--emerald)); display: inline-block; }
+    .nav { display: flex; align-items: center; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+    .nav a { color: var(--muted); text-decoration: none; }
+    .nav a:hover { color: var(--text); }
+    .lang-btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .hero { padding: 48px 0 32px; }
+    h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.02em; }
+    .lead { font-size: 17px; color: var(--muted); max-width: 640px; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 32px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .pill {
+      display: inline-block; font-size: 12px; font-weight: 600;
+      color: var(--emerald); background: rgba(52,211,153,0.12);
+      border-radius: 999px; padding: 4px 10px; margin-bottom: 14px;
+    }
+    footer {
+      margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    [data-lang="en"] { display: none; }
+    body.en [data-lang="vi"] { display: none; }
+    body.en [data-lang="en"] { display: block; }
+    span[data-lang="en"], a[data-lang="en"] { display: none; }
+    body.en span[data-lang="vi"], body.en a[data-lang="vi"] { display: none; }
+    body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index.html"><span class="dot"></span>Etudia</a>
+      <nav class="nav">
+        <a href="privacy.html"><span data-lang="vi">Quyền riêng tư</span><span data-lang="en">Privacy</span></a>
+        <a href="support.html"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a>
+        <button class="lang-btn" id="langToggle" type="button">EN</button>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="pill">Alvin Music · iOS</div>
+      <div data-lang="vi">
+        <h1>Học đàn piano bằng tiếng đàn thật của bạn</h1>
+        <p class="lead">Etudia lắng nghe tiếng đàn qua micro hoặc MIDI, hiển thị nốt rơi và mô phỏng bàn tay 3D giúp bạn luyện đúng nốt, đúng ngón và đúng nhịp mỗi ngày.</p>
+      </div>
+      <div data-lang="en">
+        <h1>Learn piano with your real keyboard</h1>
+        <p class="lead">Etudia listens to your piano through the microphone or MIDI, combining falling notes with a 3D hand guide to help you master every note, fingering, and rhythm.</p>
+      </div>
+    </section>
+
+    <section class="grid" data-lang="vi">
+      <div class="card">
+        <h3>Nghe nốt thời gian thực</h3>
+        <p>Chế độ Chờ nốt tự động lắng nghe tiếng đàn piano thật kèm bộ lọc tạp âm nền, hoặc kết nối đàn điện qua USB / Bluetooth MIDI.</p>
+      </div>
+      <div class="card">
+        <h3>Mô phỏng bàn tay 3D</h3>
+        <p>Quan sát rõ ngón nào bấm phím nào theo thời gian thực ở cả màn hình dọc và ngang.</p>
+      </div>
+      <div class="card">
+        <h3>Lộ trình 23 chặng bài bản</h3>
+        <p>Từ ba nốt đầu tiên, hợp âm, gam, luyện ngón Hanon, đệm Pop/Ballad, đối vị Bach, đọc khuông nhạc đến trọn vẹn các tác phẩm cổ điển (74 bài học).</p>
+      </div>
+      <div class="card">
+        <h3>Nhập MP3, MIDI &amp; Bản nhạc</h3>
+        <p>Tách nốt trực tiếp trên iPhone từ file âm thanh, quét bản nhạc in PDF/ảnh hoặc mở file MusicXML và MIDI.</p>
+      </div>
+      <div class="card">
+        <h3>Xuất sheet nhạc PDF A4</h3>
+        <p>Biến bất kỳ bản tập nào thành sheet nhạc in chuẩn A4 có gợi ý số ngón và tên nốt.</p>
+      </div>
+      <div class="card">
+        <h3>Luyện đọc nốt, luyện tai &amp; Gam</h3>
+        <p>Tích hợp đầy đủ thẻ đọc khuông khóa Sol/Fa, bài tập nghe quãng/hợp âm, máy đếm nhịp và bảng tra 24 gam.</p>
+      </div>
+    </section>
+
+    <section class="grid" data-lang="en">
+      <div class="card">
+        <h3>Real-Time Note Detection</h3>
+        <p>Wait Mode listens to your acoustic piano with background noise filtering, or connects directly via USB / Bluetooth MIDI.</p>
+      </div>
+      <div class="card">
+        <h3>3D Hand Guide</h3>
+        <p>See exactly which finger plays each key in real time, optimized for both portrait and landscape play.</p>
+      </div>
+      <div class="card">
+        <h3>23-Unit Guided Course</h3>
+        <p>Progress through 74 lessons from your first three notes, chords, scales, Hanon, Pop/Ballad comping, Bach counterpoint, and sight-reading to complete classical pieces.</p>
+      </div>
+      <div class="card">
+        <h3>Import MP3, MIDI &amp; Sheet Music</h3>
+        <p>Transcribe audio files right on your iPhone, scan printed sheets from camera or PDF, or open MIDI and MusicXML files.</p>
+      </div>
+      <div class="card">
+        <h3>Printable A4 Sheet Music PDF</h3>
+        <p>Export any practice song into clean A4 sheet music with optional fingering and note labels for AirPrint or sharing.</p>
+      </div>
+      <div class="card">
+        <h3>Built-in Practice Tools</h3>
+        <p>Includes sight-reading drills, ear training, interactive scales &amp; arpeggios, and a responsive metronome.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Alvin Music · Etudia</span>
+      <span><a href="privacy.html"><span data-lang="vi">Chính sách quyền riêng tư</span><span data-lang="en">Privacy Policy</span></a> · <a href="support.html"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a></span>
+    </footer>
+  </div>
+  <script>
+    const btn = document.getElementById('langToggle');
+    const saved = localStorage.getItem('pg_lang');
+    if (saved === 'en') { document.body.classList.add('en'); btn.textContent = 'VI'; document.documentElement.lang = 'en'; }
+    btn.addEventListener('click', () => {
+      const isEn = document.body.classList.toggle('en');
+      btn.textContent = isEn ? 'VI' : 'EN';
+      document.documentElement.lang = isEn ? 'en' : 'vi';
+      localStorage.setItem('pg_lang', isEn ? 'en' : 'vi');
+    });
+  </script>
+</body>
+</html>
