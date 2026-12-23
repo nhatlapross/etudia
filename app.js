@@ -114,7 +114,7 @@
   }
 
   // 7-stage interactive story stepper
-  const ACT_STOPS = [0.0, 0.19, 0.34, 0.49, 0.63, 0.77, 0.96];
+  const ACT_STOPS = [0.0, 0.21, 0.34, 0.49, 0.63, 0.77, 0.96];
   el.stepPills.forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = parseInt(btn.dataset.act, 10) || 0;
@@ -743,11 +743,13 @@
     // 2. ACTS 2 -> 6 CONTINUOUS METAMORPHOSIS (p = 0.10 -> 0.78)
     // Coiled Vinyl Record + Glowing Stylus -> Frameless 16-Bar Soundwave Sculpture -> Key-Locked Falling Notes -> Live 3D Hands -> Ink A4 Sheet -> Teacher's Left Page!
     if (p >= 0.10 && p <= 0.78) {
-      const discIn = easeOutCubic(smoothstep(0.105, 0.168, p));
+      const discIn = easeOutCubic(smoothstep(0.105, 0.165, p));
       const discOut = smoothstep(0.24, 0.30, p);
       const discAlpha = discIn * (1 - discOut);
-      const mp3In = smoothstep(0.125, 0.185, p);
-      const waveBloom = easeOutCubic(smoothstep(0.13, 0.20, p));
+      const mp3In = smoothstep(0.12, 0.15, p);
+      const waveBloom = easeOutCubic(smoothstep(0.12, 0.17, p));
+      const lineGrow = easeOutCubic(smoothstep(0.145, 0.208, p));
+      const captionFade = smoothstep(0.165, 0.208, p);
       const toNotes = smoothstep(0.24, 0.32, p);       // Act 2 -> Act 3
       const toPractice = smoothstep(0.39, 0.47, p);    // Act 3 -> Act 4
       const toSheet = smoothstep(0.54, 0.62, p);       // Act 4 -> Act 5
@@ -760,20 +762,20 @@
       const mp3W = narrow ? Math.min(310, cW * 0.80) : Math.min(388, cW * 0.295);
       const mp3H = narrow ? 62 : 84;
 
-      // Exact diamond stylus contact point on the spinning vinyl groove
+      // Exact diamond stylus contact point on the spinning vinyl groove (shared with sequential bar emission!)
       const curDiscR = discR * lerp(0.84, 1.0, discIn) * lerp(1.0, 0.86, discOut);
+      const discLiftY = lerp(18, 0, discIn) - discOut * 22;
       const stylusPt = {
         x: discCx + curDiscR * 0.66,
-        y: discCy + curDiscR * 0.28,
+        y: discCy + curDiscR * 0.28 + discLiftY,
       };
 
       // Draw Luxury Spinning Vinyl Record + Glowing Studio Tonearm + Stylus-to-Soundwave Filament (Act 2)
       if (discAlpha > 0.01) {
         const isEn = document.body.classList.contains('en');
-        const liftY = lerp(18, 0, discIn) - discOut * 22;
         const vCx = discCx;
-        const vCy = discCy + liftY;
-        const vStylus = { x: stylusPt.x, y: stylusPt.y + liftY };
+        const vCy = discCy + discLiftY;
+        const vStylus = stylusPt;
 
         morphCtx.save();
 
@@ -993,29 +995,35 @@
               morphCtx.fill();
             }
 
-            // Razor-thin glossy piano-lid horizon line under the frameless 16-bar soundwave + minimal editorial caption (ZERO card box!)
+            // Razor-thin glossy piano-lid horizon line expands smoothly left-to-right as the 16 bars line up!
             const baseLineY = mp3Cy + mp3H * 0.52;
-            const lineGrad = morphCtx.createLinearGradient(mp3Cx - mp3W * 0.56, baseLineY, mp3Cx + mp3W * 0.56, baseLineY);
-            lineGrad.addColorStop(0, 'rgba(224, 173, 72, 0)');
-            lineGrad.addColorStop(0.25, `rgba(246, 206, 120, ${(beamAlpha * 0.55).toFixed(3)})`);
-            lineGrad.addColorStop(0.75, `rgba(110, 218, 255, ${(beamAlpha * 0.55).toFixed(3)})`);
-            lineGrad.addColorStop(1, 'rgba(110, 218, 255, 0)');
-            morphCtx.strokeStyle = lineGrad;
-            morphCtx.lineWidth = 1.1;
-            morphCtx.beginPath();
-            morphCtx.moveTo(mp3Cx - mp3W * 0.56, baseLineY);
-            morphCtx.lineTo(mp3Cx + mp3W * 0.56, baseLineY);
-            morphCtx.stroke();
+            const lineLeft = mp3Cx - mp3W * 0.56;
+            const lineRight = lerp(lineLeft, mp3Cx + mp3W * 0.56, lineGrow);
+            if (lineGrow > 0.02) {
+              const lineGrad = morphCtx.createLinearGradient(lineLeft, baseLineY, mp3Cx + mp3W * 0.56, baseLineY);
+              lineGrad.addColorStop(0, 'rgba(224, 173, 72, 0)');
+              lineGrad.addColorStop(0.25, `rgba(246, 206, 120, ${(beamAlpha * 0.55).toFixed(3)})`);
+              lineGrad.addColorStop(0.75, `rgba(110, 218, 255, ${(beamAlpha * 0.55).toFixed(3)})`);
+              lineGrad.addColorStop(1, 'rgba(110, 218, 255, 0)');
+              morphCtx.strokeStyle = lineGrad;
+              morphCtx.lineWidth = 1.1;
+              morphCtx.beginPath();
+              morphCtx.moveTo(lineLeft, baseLineY);
+              morphCtx.lineTo(lineRight, baseLineY);
+              morphCtx.stroke();
+            }
 
-            morphCtx.fillStyle = `rgba(238, 232, 220, ${(beamAlpha * 0.84).toFixed(3)})`;
-            morphCtx.font = '600 11px "Plus Jakarta Sans", sans-serif';
-            morphCtx.textAlign = 'center';
-            morphCtx.textBaseline = 'middle';
-            morphCtx.fillText(
-              isEn ? 'Nocturne in C  ·  MP3 / WAV / MIDI  ·  AI Two-Hand Split' : 'Nocturne in C  ·  MP3 / WAV / MIDI  ·  Tách hai tay AI',
-              mp3Cx,
-              baseLineY + 22
-            );
+            if (captionFade > 0.02) {
+              morphCtx.fillStyle = `rgba(238, 232, 220, ${(beamAlpha * captionFade * 0.84).toFixed(3)})`;
+              morphCtx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+              morphCtx.textAlign = 'center';
+              morphCtx.textBaseline = 'middle';
+              morphCtx.fillText(
+                isEn ? 'Nocturne in C  ·  MP3 / WAV / MIDI  ·  AI Two-Hand Split' : 'Nocturne in C  ·  MP3 / WAV / MIDI  ·  Tách hai tay AI',
+                mp3Cx,
+                baseLineY + 22
+              );
+            }
           }
         }
 
@@ -1341,26 +1349,55 @@
         const beamEndpoints = new Map();
 
         SIGNAL_NOTES.forEach((n, idx) => {
+          // Sequential single-file emission: each bar emerges one-by-one from the glowing vinyl stylus,
+          // rides along the curved golden sound-filament, and lines up cleanly from left to right!
+          const emitStart = 0.124 + (idx / (SIGNAL_NOTES.length - 1)) * 0.058;
+          const emitEnd = emitStart + 0.026;
+          const barProg = toNotes > 0.01 ? 1.0 : smoothstep(emitStart, emitEnd, p);
+          if (barProg <= 0.004) return;
+          const barEase = easeOutCubic(barProg);
+          const barAlpha = masterAlpha * smoothstep(0.0, 0.16, barProg);
+
           const barPitch = mp3W / SIGNAL_NOTES.length;
           const pulse = 0.72 + 0.28 * Math.sin(t * 3.4 + idx * 0.65);
-          const sW = Math.max(6, barPitch * 0.52);
-          const sH = mp3H * n.barH * pulse * lerp(0.18, 1.0, waveBloom);
-          const targetSX = mp3Cx - mp3W * 0.5 + idx * barPitch + (barPitch - sW) * 0.5;
-          const targetSY = mp3Cy - sH * 0.5;
-          // Bars physically emerge outward from the vinyl stylus contact point into their floating soundwave row!
-          const sX = lerp(stylusPt.x - sW * 0.5, targetSX, waveBloom);
-          const sY = lerp(stylusPt.y - sH * 0.5, targetSY, waveBloom);
+          const fullW = Math.max(6, barPitch * 0.52);
+          const fullH = mp3H * n.barH * pulse;
+          const targetCx = mp3Cx - mp3W * 0.5 + idx * barPitch + barPitch * 0.5;
+          const targetCy = mp3Cy;
+
+          // Cubic Bezier trajectory from diamond stylus -> graceful filament arc -> exact lined-up slot
+          const u = barEase;
+          const inv = 1 - u;
+          const cp1x = stylusPt.x + 28;
+          const cp1y = (stylusPt.y + targetCy) * 0.5;
+          const cp2x = lerp(mp3Cx + mp3W * 0.24, targetCx, 0.65);
+          const cp2y = targetCy - mp3H * 0.60;
+          const flowCx = inv * inv * inv * stylusPt.x
+            + 3 * inv * inv * u * cp1x
+            + 3 * inv * u * u * cp2x
+            + u * u * u * targetCx;
+          const flowCy = inv * inv * inv * stylusPt.y
+            + 3 * inv * inv * u * cp1y
+            + 3 * inv * u * u * cp2y
+            + u * u * u * targetCy;
+
+          // Inflates gracefully from a tiny glowing droplet at the needle into a crisp vertical soundwave bar
+          const sW = lerp(3.8, fullW, smoothstep(0.15, 0.95, barProg));
+          const sH = lerp(4.2, fullH, smoothstep(0.35, 1.0, barProg));
+          const sX = flowCx - sW * 0.5;
+          const sY = flowCy - sH * 0.5;
 
           const np = notePositions[idx];
           let curX = lerp(sX, np.tX, toNotes);
           let curY = lerp(sY, np.tY, toNotes);
           let curW = lerp(sW, np.tW, toNotes);
           let curH = lerp(sH, Math.max(12, np.visH), toNotes);
-          let curR = lerp(4, 7.5, toNotes);
-          let curRot = 0;
+          let curR = lerp(lerp(2.2, 4, barEase), 7.5, toNotes);
+          let curRot = lerp(0.34 * (1 - barEase), 0, toNotes);
 
-          // Subtle lacquer mirror reflection under each floating soundwave bar in Act 2
-          const reflA = waveBloom * (1 - toNotes) * masterAlpha * 0.22;
+          // Subtle lacquer mirror reflection fades in right as each individual bar seats into the line!
+          const barSettle = smoothstep(0.72, 1.0, barProg);
+          const reflA = barSettle * (1 - toNotes) * barAlpha * 0.22;
           if (reflA > 0.015) {
             const baseLineY = mp3Cy + mp3H * 0.52;
             const refH = curH * 0.32;
@@ -1400,12 +1437,12 @@
           morphCtx.rotate(curRot);
           roundRectPath(morphCtx, -curW * 0.5, -curH * 0.5, curW, curH, curR);
           const grad = morphCtx.createLinearGradient(0, -curH * 0.5, 0, curH * 0.5);
-          grad.addColorStop(0, lerpRgb(colorTop, inkRgb, inkMix, masterAlpha * 0.96));
-          grad.addColorStop(1, lerpRgb(colorBot, inkRgb, inkMix, masterAlpha * 0.95));
+          grad.addColorStop(0, lerpRgb(colorTop, inkRgb, inkMix, barAlpha * 0.96));
+          grad.addColorStop(1, lerpRgb(colorBot, inkRgb, inkMix, barAlpha * 0.95));
           morphCtx.fillStyle = grad;
           morphCtx.fill();
           if (inkMix < 0.8) {
-            morphCtx.strokeStyle = `rgba(255, 255, 255, ${(masterAlpha * (1 - inkMix) * 0.28).toFixed(3)})`;
+            morphCtx.strokeStyle = `rgba(255, 255, 255, ${(barAlpha * (1 - inkMix) * 0.28).toFixed(3)})`;
             morphCtx.lineWidth = 0.9;
             morphCtx.stroke();
           }
