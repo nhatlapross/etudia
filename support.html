@@ -3,155 +3,247 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Support — Etudia</title>
-  <meta name="theme-color" content="#0a0d14">
+  <title>Hỗ trợ — Etudia</title>
+  <meta name="description" content="Hướng dẫn kết nối đàn piano, lọc tạp âm micro, nhập nhạc phổ, xuất PDF A4 và đồng bộ iCloud cho ứng dụng Etudia.">
+  <meta name="theme-color" content="#080b12">
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Be+Vietnam+Pro:wght@300;400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #080b12;
-      --surface: #0e131e;
-      --surface-2: #151c2b;
-      --border: rgba(245, 239, 228, 0.12);
-      --text: #f5efe4;
-      --muted: #b8b0a2;
-      --gold: #e0ad48;
-      --gold-soft: #f5d896;
-      --accent: #f5d896;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-weight: 300;
-      background: radial-gradient(80% 50% at 50% 0%, rgba(224, 173, 72, 0.08), transparent 70%), var(--bg);
-      color: var(--text);
-      line-height: 1.72;
-      -webkit-font-smoothing: antialiased;
-    }
-    .container { max-width: 780px; margin: 0 auto; padding: 32px 22px 72px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
-    }
-    .brand {
-      display: inline-flex; align-items: center; gap: 0;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-weight: 700; font-size: 22px; letter-spacing: 0.08em;
-      color: var(--text); text-decoration: none;
-    }
-    .nav { display: flex; align-items: center; gap: 18px; font-size: 13.5px; font-weight: 500; }
-    .nav a { color: var(--muted); text-decoration: none; transition: color 0.2s ease; }
-    .nav a:hover { color: var(--text); }
-    .lang-btn {
-      background: rgba(10, 14, 24, 0.86); color: #e4ddd0; border: 1px solid rgba(245, 239, 228, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 248, 234, 0.08);
-      border-radius: 999px; padding: 7px 13px; font-family: "JetBrains Mono", monospace;
-      font-size: 11.5px; font-weight: 500; letter-spacing: 0.1em; cursor: pointer;
-      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
-    }
-    .lang-btn:hover { border-color: rgba(245, 216, 150, 0.48); color: var(--gold-soft); background: rgba(18, 24, 38, 0.94); }
-    .card {
-      margin-top: 32px; background: var(--surface); border: 1px solid var(--border);
-      border-top: 1px solid rgba(224, 173, 72, 0.38);
-      border-radius: 16px; padding: 34px 36px;
-    }
-    h1 {
-      margin: 0 0 10px;
-      font-family: "Newsreader", Georgia, serif;
-      font-weight: 400; font-size: clamp(2rem, 4vw, 2.5rem);
-      letter-spacing: -0.02em; line-height: 1.15;
-    }
-    h2 {
-      font-family: "Newsreader", Georgia, serif;
-      font-weight: 500; font-size: 1.2rem; letter-spacing: -0.01em;
-      margin: 28px 0 8px; padding-top: 18px; border-top: 1px solid rgba(245, 239, 228, 0.08);
-      color: var(--gold-soft);
-    }
-    p { margin: 0 0 12px; color: #dcd5c8; font-size: 15px; }
-    a { color: var(--gold-soft); text-underline-offset: 3px; }
-    footer {
-      margin-top: 36px; color: var(--muted); font-size: 12.5px;
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    }
-    [data-lang="en"] { display: none; }
-    body.en [data-lang="vi"] { display: none; }
-    body.en [data-lang="en"] { display: block; }
-    span[data-lang="en"] { display: none; }
-    body.en span[data-lang="vi"] { display: none; }
-    body.en span[data-lang="en"] { display: inline; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Be+Vietnam+Pro:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="legal.css?v=20261223g">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <a class="brand" href="index.html" aria-label="Etudia" style="gap:0"><img src="assets/brand/etudia-mark.svg" alt="E" width="24" height="24"><span style="margin-left:-3px;letter-spacing:0.06em;">TUDIA</span></a>
-      <nav class="nav">
-        <a href="index.html"><span data-lang="vi">Trang chủ</span><span data-lang="en">Home</span></a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Etudia">
+        <img src="assets/brand/etudia-mark.svg" alt="E" width="26" height="26">
+        <span class="brand-tail">TUDIA</span>
+      </a>
+      <nav class="nav" aria-label="Site navigation">
+        <a class="nav-home" href="index.html"><span data-lang="vi">Trang chủ</span><span data-lang="en">Home</span></a>
+        <a class="is-current" href="support.html" aria-current="page"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a>
         <a href="privacy.html"><span data-lang="vi">Quyền riêng tư</span><span data-lang="en">Privacy</span></a>
-        <button class="lang-btn" id="langToggle" type="button">EN</button>
+        <button class="lang-btn" id="langToggle" type="button" aria-label="Switch language">EN</button>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <section class="card" data-lang="vi">
-      <h1>Hỗ trợ Etudia</h1>
-      <p>Cần trợ giúp khi kết nối đàn, nhập bản nhạc hoặc sử dụng ứng dụng? Xem nhanh các câu hỏi thường gặp bên dưới hoặc gửi email cho chúng tôi.</p>
-
-      <h2>Micro nhận nốt chưa chính xác hoặc không nghe thấy đàn?</h2>
-      <p>Đặt iPhone cách đàn khoảng 30–60 cm ở nơi ít tiếng ồn. Mở tab <strong>Cài đặt → Đo nền phòng</strong> để app tự lọc tạp âm môi trường, sau đó đánh thử một nốt để kiểm tra độ nhạy.</p>
-
-      <h2>Làm sao kết nối đàn piano điện qua MIDI?</h2>
-      <p>Với dây USB: cắm qua bộ chuyển đổi Lightning/USB-C chính hãng, app tự nhận đàn. Với Bluetooth LE MIDI: vào tab <strong>Cài đặt → Ghép đôi Bluetooth MIDI</strong> và chọn đàn của bạn.</p>
-
-      <h2>Ứng dụng hỗ trợ nhập những định dạng nào?</h2>
-      <p>Hỗ trợ MP3, WAV, M4A, FLAC, MIDI (<code>.mid</code>), PDF, MusicXML (<code>.musicxml</code>, <code>.mxl</code>) và ảnh chụp bản nhạc in. Bạn cũng có thể dán liên kết trực tiếp tới tệp âm thanh hoặc bản nhạc.</p>
-
-      <h2>Cách xuất sheet nhạc PDF để in?</h2>
-      <p>Trong Thư viện bài hát, nhấn biểu tượng <strong>•••</strong> cạnh bài hát và chọn <strong>Xuất sheet nhạc PDF</strong>. Bạn có thể bật/tắt số ngón, tên nốt, chọn tay và in trực tiếp qua AirPrint hoặc chia sẻ tệp.</p>
-
-      <h2>Liên hệ hỗ trợ</h2>
-      <p>Email: <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a><br>Thời gian phản hồi dự kiến: trong vòng 24–48 giờ làm việc.</p>
+  <main class="page-shell">
+    <section class="page-hero">
+      <div class="eyebrow">
+        <span class="eyebrow-rule" aria-hidden="true"></span>
+        <span data-lang="vi">TRUNG TÂM HỖ TRỢ</span>
+        <span data-lang="en">SUPPORT CENTER</span>
+      </div>
+      <div data-lang="vi">
+        <h1 class="page-title">Hỗ trợ sử dụng <em>Etudia</em></h1>
+        <p class="page-lead">Hướng dẫn nhanh khi kết nối đàn thật, hiệu chỉnh micro, nhập bản nhạc hoặc đồng bộ thư viện qua iCloud. Nếu vẫn cần trợ giúp, hãy gửi email trực tiếp cho đội ngũ.</p>
+      </div>
+      <div data-lang="en">
+        <h1 class="page-title">Etudia <em>Support</em></h1>
+        <p class="page-lead">Quick guidance for connecting your piano, calibrating microphone pitch detection, importing scores, and syncing via iCloud. Still stuck? Write to us directly.</p>
+      </div>
     </section>
 
-    <section class="card" data-lang="en">
-      <h1>Etudia Support</h1>
-      <p>Need help connecting your piano, importing sheet music, or using a feature? Check the quick answers below or reach out by email.</p>
+    <div class="spec-strip">
+      <div class="spec-item">
+        <span class="spec-value">USB · BLE</span>
+        <span class="spec-kicker"><span data-lang="vi">MIDI &amp; Micro lọc tạp âm</span><span data-lang="en">MIDI &amp; Filtered Mic</span></span>
+      </div>
+      <div class="spec-item">
+        <span class="spec-value">iOS 17+</span>
+        <span class="spec-kicker"><span data-lang="vi">iPhone &amp; Đồng bộ iCloud</span><span data-lang="en">iPhone &amp; iCloud Sync</span></span>
+      </div>
+      <div class="spec-item">
+        <span class="spec-value">24 – 48h</span>
+        <span class="spec-kicker"><span data-lang="vi">Phản hồi qua email</span><span data-lang="en">Email response time</span></span>
+      </div>
+    </div>
 
-      <h2>Microphone is missing notes or picking up room noise?</h2>
-      <p>Place your iPhone about 1–2 feet (30–60 cm) from the piano in a quiet room. Open the <strong>Settings tab → Calibrate Room Noise</strong> so the app filters background sound, then test a few notes.</p>
+    <section class="faq-section" aria-label="Frequently asked questions">
+      <p class="section-kicker">
+        <span data-lang="vi">CÂU HỎI THƯỜNG GẶP</span>
+        <span data-lang="en">FREQUENTLY ASKED QUESTIONS</span>
+      </p>
 
-      <h2>How do I connect a digital MIDI piano?</h2>
-      <p>For USB MIDI, connect using an Apple USB adapter — Etudia detects the keyboard automatically. For Bluetooth LE MIDI, go to <strong>Settings → Pair Bluetooth MIDI</strong> and select your piano.</p>
+      <div class="faq-list" data-lang="vi">
+        <details class="faq-item" open>
+          <summary class="faq-summary">
+            <span class="faq-q-wrap">
+              <span class="faq-num">01</span>
+              <span class="faq-q">Micro nhận nốt chưa chính xác hoặc không nghe thấy đàn?</span>
+            </span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-body">
+            <p>Đặt iPhone cách đàn khoảng <strong>30–60 cm</strong> ở nơi hạn chế tiếng ồn nền. Mở tab <strong>Cài đặt → Đo nền phòng</strong> để Etudia tự học mức tạp âm môi trường, sau đó bấm thử một vài nốt để kiểm tra độ nhạy nhận phím.</p>
+          </div>
+        </details>
 
-      <h2>Which file formats are supported for import?</h2>
-      <p>Etudia supports MP3, WAV, M4A, FLAC, MIDI (<code>.mid</code>), PDF, MusicXML (<code>.musicxml</code>, <code>.mxl</code>), and photos/scans of printed sheet music. You can also paste direct links to supported files.</p>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span class="faq-q-wrap">
+              <span class="faq-num">02</span>
+              <span class="faq-q">Làm sao kết nối đàn piano điện qua MIDI?</span>
+            </span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-body">
+            <p>Với <strong>dây USB</strong>: cắm qua bộ chuyển đổi USB-C hoặc Lightning chính hãng, Etudia sẽ tự động nhận bàn phím. Với <strong>Bluetooth LE MIDI</strong>: mở <strong>Cài đặt → Ghép đôi Bluetooth MIDI</strong> và chọn tên đàn của bạn trong danh sách.</p>
+          </div>
+        </details>
 
-      <h2>How do I export printable sheet music PDF?</h2>
-      <p>In the Library tab, tap the <strong>•••</strong> menu beside any song and choose <strong>Export Sheet Music PDF</strong>. Toggle fingering, note labels, or hand parts, then share or print directly via AirPrint.</p>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span class="faq-q-wrap">
+              <span class="faq-num">03</span>
+              <span class="faq-q">Ứng dụng hỗ trợ nhập những định dạng tệp nào?</span>
+            </span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-body">
+            <p>Etudia hỗ trợ tệp âm thanh <code>MP3</code>, <code>WAV</code>, <code>M4A</code>, <code>FLAC</code>; tệp nhạc phổ <code>.mid</code>, <code>PDF</code>, <code>.musicxml</code>, <code>.mxl</code> và ảnh chụp bản nhạc in qua camera. Bạn cũng có thể chia sẻ trực tiếp tệp từ ứng dụng Tệp (Files) vào Etudia.</p>
+          </div>
+        </details>
 
-      <h2>Contact Support</h2>
-      <p>Email: <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a><br>Typical response time: within 24–48 business hours.</p>
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span class="faq-q-wrap">
+              <span class="faq-num">04</span>
+              <span class="faq-q">Cách xuất sheet nhạc PDF khổ A4 để in?</span>
+            </span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-body">
+            <p>Trong tab <strong>Thư viện</strong>, chạm biểu tượng <strong>•••</strong> cạnh bài hát và chọn <strong>Xuất sheet nhạc PDF</strong>. Bạn có thể tùy chọn hiển thị số ngón, tên nốt, tách riêng tay trái/phải rồi chia sẻ tệp hoặc in trực tiếp qua AirPrint.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span class="faq-q-wrap">
+              <span class="faq-num">05</span>
+              <span class="faq-q">Đồng bộ thư viện qua iCloud &amp; khôi phục gói Pro như thế nào?</span>
+            </span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-body">
+            <p>Tiến độ bài học và dữ liệu nốt của bài đã nhập tự động đồng bộ qua tài khoản <strong>Apple iCloud</strong> cá nhân khi bật iCloud Drive. Khi đổi iPhone mới, đăng nhập cùng Apple ID và vào <strong>Cài đặt → Khôi phục giao dịch</strong> để kích hoạt lại Etudia Pro ngay lập tức.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="faq-list" data-lang="en">
+        <details class="faq-item" open>
+          <summary class="faq-summary">
+            <span class="faq-q-wrap">
+              <span class="faq-num">01</span>
+              <span class="faq-q">Microphone is missing notes or picking up room noise?</span>
+            </span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-body">
+            <p>Place your iPhone about <strong>1–2 feet (30–60 cm)</strong> from the piano in a quiet room. Open <strong>Settings → Calibrate Room Noise</strong> so Etudia filters ambient sound, then play a few test notes to confirm sensitivity.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span class="faq-q-wrap">
+              <span class="faq-num">02</span>
+              <span class="faq-q">How do I connect a digital piano via MIDI?</span>
+            </span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-body">
+            <p>For <strong>USB MIDI</strong>, connect with an Apple USB-C or Lightning adapter — Etudia detects the keyboard automatically. For <strong>Bluetooth LE MIDI</strong>, open <strong>Settings → Pair Bluetooth MIDI</strong> and select your piano.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span class="faq-q-wrap">
+              <span class="faq-num">03</span>
+              <span class="faq-q">Which file formats are supported for import?</span>
+            </span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-body">
+            <p>Etudia supports audio files (<code>MP3</code>, <code>WAV</code>, <code>M4A</code>, <code>FLAC</code>), score formats (<code>.mid</code>, <code>PDF</code>, <code>.musicxml</code>, <code>.mxl</code>), and camera scans of printed sheet music. You can also send files directly from the iOS Files app.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span class="faq-q-wrap">
+              <span class="faq-num">04</span>
+              <span class="faq-q">How do I export printable A4 sheet music PDF?</span>
+            </span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-body">
+            <p>In the <strong>Library</strong> tab, tap the <strong>•••</strong> menu beside any song and choose <strong>Export Sheet Music PDF</strong>. Toggle fingering, note labels, or hand parts, then share the PDF or print directly via AirPrint.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary">
+            <span class="faq-q-wrap">
+              <span class="faq-num">05</span>
+              <span class="faq-q">How do iCloud sync and Restore Purchases work?</span>
+            </span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-body">
+            <p>Practice progress and imported song notation sync automatically via your private <strong>Apple iCloud</strong> account. On a new iPhone signed into the same Apple ID, tap <strong>Settings → Restore Purchases</strong> to re-activate Etudia Pro immediately.</p>
+          </div>
+        </details>
+      </div>
     </section>
 
-    <footer>
+    <section class="contact-ledger" aria-label="Contact support">
+      <div class="contact-copy" data-lang="vi">
+        <h2>Cần hỗ trợ trực tiếp?</h2>
+        <p>Gửi mô tả ngắn kèm dòng iPhone hoặc model đàn piano bạn đang sử dụng để chúng tôi hỗ trợ chính xác nhất.</p>
+      </div>
+      <div class="contact-copy" data-lang="en">
+        <h2>Need direct assistance?</h2>
+        <p>Send a short note with your iPhone model or piano setup and we will help you get playing smoothly.</p>
+      </div>
+      <div class="contact-actions">
+        <a class="contact-btn" href="mailto:nhatlapross@gmail.com">
+          <span>nhatlapross@gmail.com</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <span class="contact-sla">
+          <span data-lang="vi">Phản hồi trong 24–48 giờ làm việc</span>
+          <span data-lang="en">Replies within 24–48 business hours</span>
+        </span>
+      </div>
+    </section>
+
+    <footer class="site-footer">
       <span>© 2026 Alvin Music · Etudia</span>
-      <span><a href="privacy.html"><span data-lang="vi">Chính sách quyền riêng tư</span><span data-lang="en">Privacy Policy</span></a></span>
+      <nav class="footer-links" aria-label="Footer">
+        <a class="nav-home" href="index.html"><span data-lang="vi">Trang chủ</span><span data-lang="en">Home</span></a>
+        <a href="privacy.html"><span data-lang="vi">Quyền riêng tư</span><span data-lang="en">Privacy</span></a>
+      </nav>
     </footer>
-  </div>
+  </main>
+
   <script>
     const btn = document.getElementById('langToggle');
-    const saved = localStorage.getItem('pg_lang');
-    if (saved === 'en') { document.body.classList.add('en'); btn.textContent = 'VI'; document.documentElement.lang = 'en'; }
-    btn.addEventListener('click', () => {
-      const isEn = document.body.classList.toggle('en');
+    function setLang(isEn) {
+      document.body.classList.toggle('en', isEn);
       btn.textContent = isEn ? 'VI' : 'EN';
       document.documentElement.lang = isEn ? 'en' : 'vi';
+      document.title = isEn ? 'Support — Etudia' : 'Hỗ trợ — Etudia';
       localStorage.setItem('pg_lang', isEn ? 'en' : 'vi');
-    });
+    }
+    setLang(localStorage.getItem('pg_lang') === 'en');
+    btn.addEventListener('click', () => setLang(!document.body.classList.contains('en')));
   </script>
 </body>
 </html>

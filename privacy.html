@@ -3,185 +3,212 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Privacy Policy — Etudia</title>
-  <meta name="theme-color" content="#0a0d14">
+  <title>Quyền riêng tư — Etudia</title>
+  <meta name="description" content="Chính sách quyền riêng tư của Etudia: không tài khoản, không quảng cáo, xử lý micro hoàn toàn trên iPhone và đồng bộ qua iCloud cá nhân.">
+  <meta name="theme-color" content="#080b12">
   <link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Be+Vietnam+Pro:wght@300;400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #080b12;
-      --surface: #0e131e;
-      --surface-2: #151c2b;
-      --border: rgba(245, 239, 228, 0.12);
-      --text: #f5efe4;
-      --muted: #b8b0a2;
-      --gold: #e0ad48;
-      --gold-soft: #f5d896;
-      --accent: #f5d896;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-weight: 300;
-      background: radial-gradient(80% 50% at 50% 0%, rgba(224, 173, 72, 0.08), transparent 70%), var(--bg);
-      color: var(--text);
-      line-height: 1.74;
-      -webkit-font-smoothing: antialiased;
-    }
-    .container { max-width: 780px; margin: 0 auto; padding: 32px 22px 72px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
-    }
-    .brand {
-      display: inline-flex; align-items: center; gap: 0;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-weight: 700; font-size: 22px; letter-spacing: 0.08em;
-      color: var(--text); text-decoration: none;
-    }
-    .nav { display: flex; align-items: center; gap: 18px; font-size: 13.5px; font-weight: 500; }
-    .nav a { color: var(--muted); text-decoration: none; transition: color 0.2s ease; }
-    .nav a:hover { color: var(--text); }
-    .lang-btn {
-      background: rgba(10, 14, 24, 0.86); color: #e4ddd0; border: 1px solid rgba(245, 239, 228, 0.16);
-      box-shadow: inset 0 1px 0 rgba(255, 248, 234, 0.08);
-      border-radius: 999px; padding: 7px 13px; font-family: "JetBrains Mono", monospace;
-      font-size: 11.5px; font-weight: 500; letter-spacing: 0.1em; cursor: pointer;
-      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
-    }
-    .lang-btn:hover { border-color: rgba(245, 216, 150, 0.48); color: var(--gold-soft); background: rgba(18, 24, 38, 0.94); }
-    article {
-      margin-top: 32px; background: var(--surface); border: 1px solid var(--border);
-      border-top: 1px solid rgba(224, 173, 72, 0.38);
-      border-radius: 16px; padding: 34px 36px;
-    }
-    h1 {
-      margin: 0 0 6px;
-      font-family: "Newsreader", Georgia, serif;
-      font-weight: 400; font-size: clamp(2rem, 4vw, 2.5rem);
-      letter-spacing: -0.02em; line-height: 1.15;
-    }
-    .updated {
-      font-family: "JetBrains Mono", monospace;
-      color: var(--muted); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase;
-      margin: 0 0 26px;
-    }
-    h2 {
-      font-family: "Newsreader", Georgia, serif;
-      font-weight: 500; font-size: 1.22rem; letter-spacing: -0.01em;
-      margin: 28px 0 8px; padding-top: 18px; border-top: 1px solid rgba(245, 239, 228, 0.08);
-      color: var(--gold-soft);
-    }
-    p, li { color: #dcd5c8; font-size: 15px; }
-    ul { padding-left: 20px; }
-    a { color: var(--gold-soft); text-underline-offset: 3px; }
-    footer {
-      margin-top: 36px; color: var(--muted); font-size: 12.5px;
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    }
-    [data-lang="en"] { display: none; }
-    body.en [data-lang="vi"] { display: none; }
-    body.en [data-lang="en"] { display: block; }
-    span[data-lang="en"] { display: none; }
-    body.en span[data-lang="vi"] { display: none; }
-    body.en span[data-lang="en"] { display: inline; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Be+Vietnam+Pro:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="legal.css?v=20261223g">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <a class="brand" href="index.html" aria-label="Etudia" style="gap:0"><img src="assets/brand/etudia-mark.svg" alt="E" width="24" height="24"><span style="margin-left:-3px;letter-spacing:0.06em;">TUDIA</span></a>
-      <nav class="nav">
-        <a href="index.html"><span data-lang="vi">Trang chủ</span><span data-lang="en">Home</span></a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Etudia">
+        <img src="assets/brand/etudia-mark.svg" alt="E" width="26" height="26">
+        <span class="brand-tail">TUDIA</span>
+      </a>
+      <nav class="nav" aria-label="Site navigation">
+        <a class="nav-home" href="index.html"><span data-lang="vi">Trang chủ</span><span data-lang="en">Home</span></a>
         <a href="support.html"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a>
-        <button class="lang-btn" id="langToggle" type="button">EN</button>
+        <a class="is-current" href="privacy.html" aria-current="page"><span data-lang="vi">Quyền riêng tư</span><span data-lang="en">Privacy</span></a>
+        <button class="lang-btn" id="langToggle" type="button" aria-label="Switch language">EN</button>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <article data-lang="vi">
-      <h1>Chính sách quyền riêng tư</h1>
-      <p class="updated">Cập nhật lần cuối: 22/12/2026 · Ứng dụng: Etudia (Alvin Music)</p>
+  <main class="page-shell">
+    <section class="page-hero">
+      <div class="eyebrow">
+        <span class="eyebrow-rule" aria-hidden="true"></span>
+        <span data-lang="vi">QUYỀN RIÊNG TƯ</span>
+        <span data-lang="en">PRIVACY POLICY</span>
+      </div>
+      <div data-lang="vi">
+        <h1 class="page-title">Chính sách <em>quyền riêng tư</em></h1>
+        <p class="page-lead">Etudia tôn trọng không gian tập đàn của bạn. Ứng dụng không yêu cầu tạo tài khoản, không hiển thị quảng cáo và không theo dõi bạn trên bất kỳ ứng dụng hay trang web nào khác.</p>
+        <p class="page-meta">Cập nhật lần cuối: 22/12/2026 · Ứng dụng: Etudia (Alvin Music)</p>
+      </div>
+      <div data-lang="en">
+        <h1 class="page-title">Privacy <em>Policy</em></h1>
+        <p class="page-lead">Etudia respects your practice space. The app requires no account, displays no ads, and never tracks you across other apps or websites.</p>
+        <p class="page-meta">Last updated: December 22, 2026 · App: Etudia (Alvin Music)</p>
+      </div>
+    </section>
 
-      <p>Etudia tôn trọng quyền riêng tư của bạn. Ứng dụng không yêu cầu tạo tài khoản, không hiển thị quảng cáo và không theo dõi bạn trên các ứng dụng hay trang web khác.</p>
+    <div class="spec-strip">
+      <div class="spec-item">
+        <span class="spec-value"><span data-lang="vi">Không theo dõi</span><span data-lang="en">Zero Tracking</span></span>
+        <span class="spec-kicker"><span data-lang="vi">Không tài khoản · Không quảng cáo</span><span data-lang="en">No account · No ad SDKs</span></span>
+      </div>
+      <div class="spec-item">
+        <span class="spec-value"><span data-lang="vi">Micro tại máy</span><span data-lang="en">On-Device Mic</span></span>
+        <span class="spec-kicker"><span data-lang="vi">Không ghi âm · Không tải lên</span><span data-lang="en">Never recorded or uploaded</span></span>
+      </div>
+      <div class="spec-item">
+        <span class="spec-value">Apple iCloud</span>
+        <span class="spec-kicker"><span data-lang="vi">Lưu trữ trong tài khoản riêng</span><span data-lang="en">Private user-owned sync</span></span>
+      </div>
+    </div>
 
-      <h2>1. Dữ liệu chúng tôi không thu thập</h2>
-      <ul>
-        <li>Không thu thập tên, email, số điện thoại, vị trí hay mã định danh quảng cáo.</li>
-        <li>Không sử dụng SDK quảng cáo hay phân tích theo dõi của bên thứ ba.</li>
-        <li>Không bán hoặc chia sẻ dữ liệu người dùng cho bất kỳ bên nào.</li>
-      </ul>
+    <div class="legal-layout">
+      <aside class="legal-toc" aria-label="Table of contents">
+        <p class="toc-title"><span data-lang="vi">Mục lục</span><span data-lang="en">Contents</span></p>
+        <ol class="toc-list" data-lang="vi">
+          <li><a href="#s1"><span>01</span> Dữ liệu không thu thập</a></li>
+          <li><a href="#s2"><span>02</span> Quyền Micro</a></li>
+          <li><a href="#s3"><span>03</span> Camera &amp; Thư viện ảnh</a></li>
+          <li><a href="#s4"><span>04</span> Bluetooth &amp; MIDI</a></li>
+          <li><a href="#s5"><span>05</span> Tệp nhạc &amp; iCloud</a></li>
+          <li><a href="#s6"><span>06</span> Bảo mật &amp; Xử lý tệp</a></li>
+          <li><a href="#s7"><span>07</span> Liên hệ</a></li>
+        </ol>
+        <ol class="toc-list" data-lang="en">
+          <li><a href="#s1"><span>01</span> Data Not Collected</a></li>
+          <li><a href="#s2"><span>02</span> Microphone Access</a></li>
+          <li><a href="#s3"><span>03</span> Camera &amp; Photos</a></li>
+          <li><a href="#s4"><span>04</span> Bluetooth &amp; MIDI</a></li>
+          <li><a href="#s5"><span>05</span> Files &amp; iCloud Sync</a></li>
+          <li><a href="#s6"><span>06</span> Security &amp; Processing</a></li>
+          <li><a href="#s7"><span>07</span> Contact</a></li>
+        </ol>
+      </aside>
 
-      <h2>2. Quyền Micro</h2>
-      <p>Micro chỉ được sử dụng khi bạn chủ động bật chế độ nghe đàn hoặc kiểm tra thu âm. Âm thanh được phân tích cao độ <strong>trực tiếp trên thiết bị (on-device)</strong> theo thời gian thực để nhận diện nốt piano. Chúng tôi <strong>không ghi âm, không lưu trữ và không gửi</strong> dữ liệu micro lên bất kỳ máy chủ nào.</p>
+      <article class="legal-article">
+        <section class="legal-block" id="s1">
+          <div class="legal-block-head">
+            <span class="legal-num">01</span>
+            <h2><span data-lang="vi">Dữ liệu chúng tôi không thu thập</span><span data-lang="en">Data We Do Not Collect</span></h2>
+          </div>
+          <div data-lang="vi">
+            <ul class="legal-list">
+              <li>Không thu thập tên, email, số điện thoại, vị trí hay mã định danh quảng cáo.</li>
+              <li>Không sử dụng SDK quảng cáo hay công cụ phân tích theo dõi của bên thứ ba.</li>
+              <li>Không bán hoặc chia sẻ dữ liệu người dùng cho bất kỳ bên nào.</li>
+            </ul>
+          </div>
+          <div data-lang="en">
+            <ul class="legal-list">
+              <li>We do not collect your name, email, phone number, location, or advertising identifiers.</li>
+              <li>We do not include third-party advertising or cross-app tracking SDKs.</li>
+              <li>We never sell or share user data with third parties.</li>
+            </ul>
+          </div>
+        </section>
 
-      <h2>3. Camera và Thư viện ảnh</h2>
-      <p>Camera và quyền chọn ảnh chỉ được kích hoạt khi bạn chủ động quét hoặc chọn ảnh bản nhạc in để chuyển thành bài tập. Ảnh hoặc tệp PDF bản nhạc có thể được gửi tạm thời qua kết nối mã hóa HTTPS tới máy chủ nhận diện ký hiệu nhạc (OMR) của chúng tôi để trả về dữ liệu nốt nhạc, sau đó không được liên kết với danh tính cá nhân của bạn.</p>
+        <section class="legal-block" id="s2">
+          <div class="legal-block-head">
+            <span class="legal-num">02</span>
+            <h2><span data-lang="vi">Quyền Micro</span><span data-lang="en">Microphone Access</span></h2>
+          </div>
+          <div data-lang="vi">
+            <p>Micro chỉ được kích hoạt khi bạn chủ động bật chế độ nghe đàn hoặc kiểm tra thu âm. Âm thanh được phân tích cao độ <strong>trực tiếp trên thiết bị (on-device)</strong> theo thời gian thực để nhận diện nốt piano. Chúng tôi <strong>không ghi âm, không lưu trữ và không gửi</strong> dữ liệu micro lên bất kỳ máy chủ nào.</p>
+          </div>
+          <div data-lang="en">
+            <p>The microphone is used only when you actively enable listening or microphone testing. Audio is analyzed for musical pitch <strong>entirely on your device in real time</strong>. Etudia <strong>never records, stores, or uploads</strong> microphone audio to any server.</p>
+          </div>
+        </section>
 
-      <h2>4. Bluetooth và MIDI</h2>
-      <p>Quyền Bluetooth chỉ dùng để tìm và kết nối trực tiếp với đàn piano điện hỗ trợ Bluetooth LE MIDI ở gần bạn.</p>
+        <section class="legal-block" id="s3">
+          <div class="legal-block-head">
+            <span class="legal-num">03</span>
+            <h2><span data-lang="vi">Camera và Thư viện ảnh</span><span data-lang="en">Camera &amp; Photo Library</span></h2>
+          </div>
+          <div data-lang="vi">
+            <p>Camera và quyền chọn ảnh chỉ được dùng khi bạn chủ động quét hoặc chọn ảnh bản nhạc in để chuyển thành bài tập. Ảnh hoặc tệp PDF bản nhạc có thể được gửi tạm thời qua kết nối mã hóa HTTPS tới dịch vụ nhận diện ký hiệu nhạc (OMR) của chúng tôi chỉ nhằm trả về dữ liệu nốt nhạc, và không gắn với danh tính cá nhân của bạn.</p>
+          </div>
+          <div data-lang="en">
+            <p>Camera and Photo access are triggered only when you choose to scan or pick images of printed sheet music to convert into practice exercises. Sheet images or PDFs may be sent temporarily over encrypted HTTPS to our optical music recognition (OMR) service strictly to return musical note data, and are never linked to your personal identity.</p>
+          </div>
+        </section>
 
-      <h2>5. Tệp nhạc và dữ liệu lưu trên thiết bị</h2>
-      <p>Lịch sử luyện tập, cài đặt ngôn ngữ, tiến độ bài học và các bài hát đã nhập được lưu cục bộ trên thiết bị của bạn và có thể tự động đồng bộ qua tài khoản <strong>iCloud cá nhân của chính bạn</strong> (chỉ lưu dữ liệu nốt nhạc, không đồng bộ file âm thanh gốc, nhà phát triển không truy cập được). Bạn có thể xóa từng bài hát ngay trong Thư viện hoặc gỡ ứng dụng để xóa toàn bộ dữ liệu cục bộ.</p>
+        <section class="legal-block" id="s4">
+          <div class="legal-block-head">
+            <span class="legal-num">04</span>
+            <h2><span data-lang="vi">Bluetooth và MIDI</span><span data-lang="en">Bluetooth &amp; MIDI</span></h2>
+          </div>
+          <div data-lang="vi">
+            <p>Quyền Bluetooth chỉ dùng để tìm và kết nối trực tiếp với đàn piano điện hỗ trợ Bluetooth LE MIDI ở gần bạn.</p>
+          </div>
+          <div data-lang="en">
+            <p>Bluetooth permission is used solely to discover and connect directly to nearby Bluetooth LE MIDI digital pianos.</p>
+          </div>
+        </section>
 
-      <h2>6. Bảo mật &amp; Xử lý tệp</h2>
-      <p>Mọi kết nối mạng của ứng dụng đều sử dụng giao thức mã hóa HTTPS. Với các tệp âm thanh MP3, WAV, M4A, việc tách nốt được ưu tiên chạy ngoại tuyến trực tiếp trên iPhone bằng mô hình học máy cục bộ (CoreML).</p>
+        <section class="legal-block" id="s5">
+          <div class="legal-block-head">
+            <span class="legal-num">05</span>
+            <h2><span data-lang="vi">Tệp nhạc và dữ liệu lưu trên thiết bị</span><span data-lang="en">Files &amp; On-Device Storage</span></h2>
+          </div>
+          <div data-lang="vi">
+            <p>Lịch sử luyện tập, cài đặt ngôn ngữ, tiến độ bài học và các bài hát đã nhập được lưu cục bộ trên thiết bị của bạn và có thể tự động đồng bộ qua tài khoản <strong>iCloud cá nhân của chính bạn</strong> (chỉ lưu dữ liệu nốt nhạc, không đồng bộ file âm thanh gốc, nhà phát triển không truy cập được). Bạn có thể xóa từng bài ngay trong Thư viện hoặc gỡ ứng dụng để xóa toàn bộ dữ liệu cục bộ.</p>
+          </div>
+          <div data-lang="en">
+            <p>Your practice progress, language preference, settings, and imported songs are stored locally on your device and may automatically sync via <strong>your own private Apple iCloud account</strong> (note data only, never raw audio files; the developer cannot access it). You can delete any song from your Library at any time, or uninstall the app to remove all locally stored data.</p>
+          </div>
+        </section>
 
-      <h2>7. Liên hệ</h2>
-      <p>Nếu có bất kỳ câu hỏi nào về quyền riêng tư hoặc muốn yêu cầu xóa tệp xử lý tạm thời, vui lòng liên hệ: <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a>.</p>
-    </article>
+        <section class="legal-block" id="s6">
+          <div class="legal-block-head">
+            <span class="legal-num">06</span>
+            <h2><span data-lang="vi">Bảo mật &amp; Xử lý tệp</span><span data-lang="en">Security &amp; Audio Processing</span></h2>
+          </div>
+          <div data-lang="vi">
+            <p>Mọi kết nối mạng của ứng dụng đều sử dụng giao thức mã hóa HTTPS. Với các tệp âm thanh MP3, WAV, M4A, việc tách nốt được ưu tiên chạy ngoại tuyến trực tiếp trên iPhone bằng mô hình học máy cục bộ (CoreML).</p>
+          </div>
+          <div data-lang="en">
+            <p>All network communication uses encrypted HTTPS. Audio transcription for MP3, WAV, and M4A files runs locally on your iPhone using an on-device CoreML model whenever possible.</p>
+          </div>
+        </section>
 
-    <article data-lang="en">
-      <h1>Privacy Policy</h1>
-      <p class="updated">Last updated: December 22, 2026 · App: Etudia (Alvin Music)</p>
+        <section class="legal-block" id="s7">
+          <div class="legal-block-head">
+            <span class="legal-num">07</span>
+            <h2><span data-lang="vi">Liên hệ</span><span data-lang="en">Contact</span></h2>
+          </div>
+          <div data-lang="vi">
+            <p>Nếu có bất kỳ câu hỏi nào về quyền riêng tư hoặc muốn yêu cầu xóa tệp xử lý tạm thời, vui lòng liên hệ qua email: <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a>.</p>
+          </div>
+          <div data-lang="en">
+            <p>If you have any questions about this Privacy Policy or wish to request removal of a temporarily processed file, please reach out at: <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a>.</p>
+          </div>
+        </section>
+      </article>
+    </div>
 
-      <p>Etudia respects your privacy. The app does not require an account, displays no ads, and does not track you across other apps or websites.</p>
-
-      <h2>1. Data We Do Not Collect</h2>
-      <ul>
-        <li>We do not collect your name, email, phone number, location, or advertising identifiers.</li>
-        <li>We do not include third-party advertising or cross-app tracking SDKs.</li>
-        <li>We never sell or share user data with third parties.</li>
-      </ul>
-
-      <h2>2. Microphone Access</h2>
-      <p>The microphone is used only when you actively enable listening or microphone testing. Audio is analyzed for musical pitch <strong>entirely on your device in real time</strong>. Etudia <strong>never records, stores, or uploads</strong> microphone audio to any server.</p>
-
-      <h2>3. Camera &amp; Photo Library</h2>
-      <p>Camera and Photo access are triggered only when you choose to scan or pick images of printed sheet music to convert into practice exercises. Sheet images or PDFs may be sent temporarily over encrypted HTTPS to our optical music recognition (OMR) service strictly to return musical note data, and are never linked to your personal identity.</p>
-
-      <h2>4. Bluetooth &amp; MIDI</h2>
-      <p>Bluetooth permission is used solely to discover and connect to nearby Bluetooth LE MIDI digital pianos.</p>
-
-      <h2>5. Files &amp; On-Device Storage</h2>
-      <p>Your practice progress, language preference, settings, and imported songs are stored locally on your device and may automatically sync via <strong>your own private Apple iCloud account</strong> (note data only, never raw audio files; the developer cannot access it). You can delete any song from your Library at any time, or uninstall the app to remove all locally stored data.</p>
-
-      <h2>6. Security &amp; Audio Processing</h2>
-      <p>All network communication uses encrypted HTTPS. Audio transcription for MP3, WAV, and M4A files runs locally on your iPhone using an on-device CoreML model whenever possible.</p>
-
-      <h2>7. Contact</h2>
-      <p>If you have any questions about this Privacy Policy, please contact us at <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a>.</p>
-    </article>
-
-    <footer>
+    <footer class="site-footer">
       <span>© 2026 Alvin Music · Etudia</span>
-      <span><a href="support.html"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a></span>
+      <nav class="footer-links" aria-label="Footer">
+        <a class="nav-home" href="index.html"><span data-lang="vi">Trang chủ</span><span data-lang="en">Home</span></a>
+        <a href="support.html"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a>
+      </nav>
     </footer>
-  </div>
+  </main>
+
   <script>
     const btn = document.getElementById('langToggle');
-    const saved = localStorage.getItem('pg_lang');
-    if (saved === 'en') { document.body.classList.add('en'); btn.textContent = 'VI'; document.documentElement.lang = 'en'; }
-    btn.addEventListener('click', () => {
-      const isEn = document.body.classList.toggle('en');
+    function setLang(isEn) {
+      document.body.classList.toggle('en', isEn);
       btn.textContent = isEn ? 'VI' : 'EN';
       document.documentElement.lang = isEn ? 'en' : 'vi';
+      document.title = isEn ? 'Privacy Policy — Etudia' : 'Quyền riêng tư — Etudia';
       localStorage.setItem('pg_lang', isEn ? 'en' : 'vi');
-    });
+    }
+    setLang(localStorage.getItem('pg_lang') === 'en');
+    btn.addEventListener('click', () => setLang(!document.body.classList.contains('en')));
   </script>
 </body>
 </html>
