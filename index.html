@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261223f">
+  <link rel="stylesheet" href="styles.css?v=20261223h">
 </head>
 <body>
   <div id="stage-loader" aria-hidden="true">
@@ -70,67 +70,109 @@
   </header>
 
   <main id="top">
-    <!-- Fixed 4K concert-hall parallax backdrop stage -->
+    <!-- Fixed multi-plane parallax backdrop stage (1280px mobile WebP / 4K desktop WebP) -->
     <div id="stage" aria-hidden="true">
       <!-- Scene 1: Concert Grand Piano Opening -->
       <section class="scene is-active" id="scene-1">
         <div class="stage-frame">
-          <img class="layer layer-scene" id="s1-scene" src="assets/layers/s1-scene-3840.webp" alt="">
+          <picture class="layer-pic layer-scene">
+            <source media="(max-width: 980px)" srcset="assets/layers/s1-scene-1280.webp">
+            <img class="layer" id="s1-scene" src="assets/layers/s1-scene-3840.webp" alt="" decoding="async">
+          </picture>
           <div class="cover-title-wrap layer-title" id="s1-title-wrap">
             <h1 class="cover-title" id="cover-title" data-qa-text="true">
               <span class="ct-char" style="--ci:0">E</span><span class="ct-char" style="--ci:1">T</span><span class="ct-char" style="--ci:2">U</span><span class="ct-char" style="--ci:3">D</span><span class="ct-char" style="--ci:4">I</span><span class="ct-char" style="--ci:5">A</span>
             </h1>
           </div>
-          <img class="layer layer-mid" id="s1-mid" src="assets/layers/s1-mid-3840.webp" alt="">
-          <img class="layer layer-near" id="s1-near" src="assets/layers/s1-near-3840.webp?v=20261222j" alt="">
+          <picture class="layer-pic layer-mid">
+            <source media="(max-width: 980px)" srcset="assets/layers/s1-mid-1280.webp">
+            <img class="layer" id="s1-mid" src="assets/layers/s1-mid-3840.webp" alt="" decoding="async">
+          </picture>
+          <picture class="layer-pic layer-near">
+            <source media="(max-width: 980px)" srcset="assets/layers/s1-near-1280.webp">
+            <img class="layer" id="s1-near" src="assets/layers/s1-near-3840.webp?v=20261222j" alt="" decoding="async">
+          </picture>
         </div>
       </section>
 
       <!-- Scene 2: Golden Piano Harp Strings (Acts 2 & 3) -->
       <section class="scene" id="scene-2">
         <div class="stage-frame">
-          <img class="layer layer-scene" id="s2-scene" src="assets/layers/s2-scene-3840.webp" alt="">
-          <img class="layer layer-near" id="s2-near" src="assets/layers/s2-near-3840.webp" alt="">
+          <picture class="layer-pic layer-scene">
+            <source media="(max-width: 980px)" srcset="assets/layers/s2-scene-1280.webp">
+            <img class="layer" id="s2-scene" src="assets/layers/s2-scene-3840.webp" alt="" decoding="async">
+          </picture>
+          <picture class="layer-pic layer-near">
+            <source media="(max-width: 980px)" srcset="assets/layers/s2-near-1280.webp">
+            <img class="layer" id="s2-near" src="assets/layers/s2-near-3840.webp" alt="" decoding="async">
+          </picture>
         </div>
       </section>
 
       <!-- Scene 3: Concert Keyboard (Act 4 Practice) -->
       <section class="scene" id="scene-3">
         <div class="stage-frame">
-          <img class="layer layer-scene" id="s3-scene" src="assets/layers/s3-scene-3840.webp" alt="">
-          <img class="layer layer-mid" id="s3-mid" src="assets/layers/s3-mid-3840.webp" alt="">
-          <img class="layer layer-near" id="s3-near" src="assets/layers/s3-near-3840.webp" alt="">
+          <picture class="layer-pic layer-scene">
+            <source media="(max-width: 980px)" srcset="assets/layers/s3-scene-1280.webp">
+            <img class="layer" id="s3-scene" src="assets/layers/s3-scene-3840.webp" alt="" decoding="async">
+          </picture>
+          <picture class="layer-pic layer-mid">
+            <source media="(max-width: 980px)" srcset="assets/layers/s3-mid-1280.webp">
+            <img class="layer" id="s3-mid" src="assets/layers/s3-mid-3840.webp" alt="" decoding="async">
+          </picture>
+          <picture class="layer-pic layer-near">
+            <source media="(max-width: 980px)" srcset="assets/layers/s3-near-1280.webp">
+            <img class="layer" id="s3-near" src="assets/layers/s3-near-3840.webp" alt="" decoding="async">
+          </picture>
         </div>
       </section>
 
       <!-- Scene 4: Mahogany Desk (Act 5 A4 Sheet) -->
       <section class="scene" id="scene-4">
         <div class="stage-frame">
-          <img class="layer layer-scene" id="s4-scene" src="assets/layers/s4-scene-3840.webp" alt="">
-          <img class="layer layer-near" id="s4-near" src="assets/layers/s4-near-3840.webp" alt="">
+          <picture class="layer-pic layer-scene">
+            <source media="(max-width: 980px)" srcset="assets/layers/s4-scene-1280.webp">
+            <img class="layer" id="s4-scene" src="assets/layers/s4-scene-3840.webp" alt="" decoding="async">
+          </picture>
+          <picture class="layer-pic layer-near">
+            <source media="(max-width: 980px)" srcset="assets/layers/s4-near-1280.webp">
+            <img class="layer" id="s4-near" src="assets/layers/s4-near-3840.webp" alt="" decoding="async">
+          </picture>
         </div>
       </section>
 
       <!-- Scene 6: 4-Layer Responsive Conservatory Studio (Room + Separated Photographed Open Sheet + Teacher w/o Sheet + Student!) -->
       <section class="scene" id="scene-6">
         <div class="stage-frame stage-frame-studio" id="s6-frame">
-          <img class="layer layer-scene" id="s6-scene" src="assets/layers/s6-room-bg.webp" alt="">
+          <picture class="layer-pic layer-scene">
+            <source media="(max-width: 980px)" srcset="assets/layers/s6-room-bg-1280.webp">
+            <img class="layer" id="s6-scene" src="assets/layers/s6-room-bg.webp" alt="" decoding="async">
+          </picture>
         </div>
         <div class="s6-cast" id="s6-cast" aria-hidden="true">
           <div class="s6-actor s6-teacher s6-teacher-group" id="s6-teacher-group">
-            <img class="s6-actor-part s6-sheet-real" id="s6-sheet" src="assets/layers/s6-teacher-sheet.webp" alt="">
-            <img class="s6-actor-part s6-teacher-body" id="s6-teacher" src="assets/layers/s6-teacher-no-sheet.webp" alt="">
+            <img class="s6-actor-part s6-sheet-real" id="s6-sheet" src="assets/layers/s6-teacher-sheet.webp" alt="" decoding="async">
+            <img class="s6-actor-part s6-teacher-body" id="s6-teacher" src="assets/layers/s6-teacher-no-sheet.webp" alt="" decoding="async">
           </div>
-          <img class="s6-actor s6-student" id="s6-student" src="assets/layers/s6-student-cutout.webp" alt="">
+          <img class="s6-actor s6-student" id="s6-student" src="assets/layers/s6-student-cutout.webp" alt="" decoding="async">
         </div>
       </section>
 
       <!-- Scene 5: Grand Concert Hall Finale (Act 7 Logo Launch & Download) -->
       <section class="scene" id="scene-5">
         <div class="stage-frame">
-          <img class="layer layer-scene" id="s5-scene" src="assets/layers/s5-scene-3840.webp" alt="">
-          <img class="layer layer-mid" id="s5-mid" src="assets/layers/s5-mid-3840.webp" alt="">
-          <img class="layer layer-near" id="s5-near" src="assets/layers/s5-near-3840.webp" alt="">
+          <picture class="layer-pic layer-scene">
+            <source media="(max-width: 980px)" srcset="assets/layers/s5-scene-1280.webp">
+            <img class="layer" id="s5-scene" src="assets/layers/s5-scene-3840.webp" alt="" decoding="async">
+          </picture>
+          <picture class="layer-pic layer-mid">
+            <source media="(max-width: 980px)" srcset="assets/layers/s5-mid-1280.webp">
+            <img class="layer" id="s5-mid" src="assets/layers/s5-mid-3840.webp" alt="" decoding="async">
+          </picture>
+          <picture class="layer-pic layer-near">
+            <source media="(max-width: 980px)" srcset="assets/layers/s5-near-1280.webp">
+            <img class="layer" id="s5-near" src="assets/layers/s5-near-3840.webp" alt="" decoding="async">
+          </picture>
         </div>
       </section>
 
@@ -565,12 +607,12 @@
     </div>
 
     <div class="dialog-links">
-      <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a>
+      <a href="mailto:etudiapiano@gmail.com">etudiapiano@gmail.com</a>
       <a href="support.html"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a>
       <a href="privacy.html"><span data-lang="vi">Quyền riêng tư</span><span data-lang="en">Privacy</span></a>
     </div>
   </dialog>
 
-  <script src="app.js?v=20261223f"></script>
+  <script src="app.js?v=20261223h"></script>
 </body>
 </html>

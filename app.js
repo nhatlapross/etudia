@@ -7,6 +7,7 @@
   const mediaReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mediaCoarse = window.matchMedia('(pointer: coarse)');
   const reducedMotion = () => forceReduced || mediaReduced.matches;
+  const isMobileGPU = () => mediaCoarse.matches || window.innerWidth <= 980;
 
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -344,15 +345,30 @@
 
   function resizeMorphCanvas() {
     if (!el.morphCanvas || !morphCtx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cW = window.innerWidth;
-    cH = window.innerHeight;
-    el.morphCanvas.width = Math.floor(cW * dpr);
-    el.morphCanvas.height = Math.floor(cH * dpr);
+    const nextW = window.innerWidth;
+    const nextH = window.innerHeight;
+    const dpr = isMobileGPU()
+      ? Math.min(window.devicePixelRatio || 1, 1.5)
+      : Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.floor(nextW * dpr);
+    const targetH = Math.floor(nextH * dpr);
+    if (el.morphCanvas.width === targetW && el.morphCanvas.height === targetH) {
+      cW = nextW;
+      cH = nextH;
+      return;
+    }
+    cW = nextW;
+    cH = nextH;
+    el.morphCanvas.width = targetW;
+    el.morphCanvas.height = targetH;
     morphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resizeMorphCanvas();
-  window.addEventListener('resize', resizeMorphCanvas, { passive: true });
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resizeMorphCanvas, isMobileGPU() ? 140 : 0);
+  }, { passive: true });
 
   const WHITE_COUNT = 14;
   const KEY_NAMES = ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4'];
@@ -2228,9 +2244,11 @@
     if (!sceneEl) return;
     const active = opacity > 0.004;
     sceneEl.classList.toggle('is-active', active);
+    if (!active) return;
     sceneEl.style.opacity = opacity.toFixed(3);
     sceneEl.style.transform = `scale(${scale.toFixed(4)})`;
-    sceneEl.style.filter = blurPx > 0.15 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+    // Dynamic full-scene CSS blur forces huge Retina GPU render targets that trigger iOS WebKit OOM crashes
+    sceneEl.style.filter = (!isMobileGPU() && blurPx > 0.15) ? `blur(${blurPx.toFixed(1)}px)` : 'none';
   }
 
   function animateBeat(key, inT, outT, rm) {
@@ -2271,7 +2289,7 @@
       const delay = Math.min(0.42, wi * 0.06);
       const wt = easeOutCubic(clamp01((inT - delay) / Math.max(0.25, 1 - delay)));
       const ty = lerp(112, 0, wt);
-      const bl = lerp(5, 0, wt);
+      const bl = isMobileGPU() ? 0 : lerp(5, 0, wt);
       wordEl.style.transform = `translate3d(0, ${ty.toFixed(1)}%, 0)`;
       wordEl.style.opacity = clamp01(wt * 1.25).toFixed(3);
       wordEl.style.filter = bl > 0.2 ? `blur(${bl.toFixed(1)}px)` : 'none';
@@ -2388,9 +2406,9 @@
     if (el.scenes.s6) {
       const active = s6Op > 0.004;
       el.scenes.s6.classList.toggle('is-active', active);
-      el.scenes.s6.style.opacity = s6Op.toFixed(3);
-      el.scenes.s6.style.filter = (!rm && phoneZoom > 0.05) ? `blur(${(phoneZoom * 7.5).toFixed(1)}px)` : 'none';
       if (active) {
+        el.scenes.s6.style.opacity = s6Op.toFixed(3);
+        el.scenes.s6.style.filter = (!rm && !isMobileGPU() && phoneZoom > 0.05) ? `blur(${(phoneZoom * 7.5).toFixed(1)}px)` : 'none';
         if (el.layers.s6Scene) {
           el.layers.s6Scene.style.transformOrigin = '70% 60%';
           const bgSc = rm ? 1.02 : lerp(1.06, 1.01, t46) + phoneZoom * 1.25;
@@ -2501,7 +2519,7 @@
           const ct = easeOutCubic(clamp01((tailP - delay) / Math.max(0.28, 1 - delay)));
           ch.style.opacity = ct.toFixed(3);
           ch.style.transform = `translate3d(${lerp(-18, 0, ct).toFixed(1)}px, ${lerp(10, 0, ct).toFixed(1)}px, 0)`;
-          ch.style.filter = ct < 0.95 ? `blur(${lerp(6, 0, ct).toFixed(1)}px)` : 'none';
+          ch.style.filter = (!isMobileGPU() && ct < 0.95) ? `blur(${lerp(6, 0, ct).toFixed(1)}px)` : 'none';
         });
 
         if (el.objs.finaleRule) {
@@ -2531,6 +2549,8 @@
   }
 
   function warmDecodeOffscreen() {
+    // Never force-decode all 6 scene backdrops simultaneously on mobile/iOS (causes WebKit Jetsam OOM crashes)
+    if (isMobileGPU()) return;
     Array.from(document.querySelectorAll('#stage img')).forEach((img) => {
       if (typeof img.decode === 'function') img.decode().catch(() => {});
     });

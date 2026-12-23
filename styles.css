@@ -121,14 +121,21 @@ html, body {
 .scene {
   position: absolute;
   inset: 0;
-  visibility: hidden;
+  display: none;
   opacity: 0;
   overflow: hidden;
-  will-change: opacity, transform;
 }
 
 .scene.is-active {
-  visibility: visible;
+  display: block;
+}
+
+.layer-pic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .layer {
@@ -141,6 +148,9 @@ html, body {
   user-select: none;
   pointer-events: none;
   transform-origin: center center;
+}
+
+.scene.is-active .layer {
   will-change: transform;
 }
 
@@ -1969,6 +1979,34 @@ body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
 
 /* Responsive tuning */
 @media (max-width: 980px) {
+  /* Critical iOS WebKit GPU memory fix: never allocate 196vh-wide Retina IOSurfaces or offscreen blur passes on mobile! */
+  .stage-frame {
+    width: 112vw;
+    height: 112vh;
+    height: 112lvh;
+  }
+
+  .scene.is-active .layer,
+  .s6-actor,
+  .story-beat,
+  .k-word,
+  .ft-char,
+  .finale-logo-e,
+  .finale-copy-block,
+  .studio-companion {
+    will-change: auto;
+  }
+
+  #s2-near,
+  #s4-near {
+    filter: none;
+    opacity: 0.42;
+  }
+
+  #cinema-flare {
+    display: none;
+  }
+
   .story-stepper {
     display: none;
   }
