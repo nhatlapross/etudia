@@ -17,8 +17,8 @@
   <meta name="twitter:image" content="https://nhatlapross.github.io/etudia/assets/brand/og-cover.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261222k">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261223f">
 </head>
 <body>
   <div id="stage-loader" aria-hidden="true">
@@ -38,38 +38,33 @@
       <span class="lockup-tail">TUDIA</span>
     </a>
 
-    <!-- Live 7-stage story breadcrumb -->
-    <nav class="story-stepper" id="story-stepper" aria-label="Melody journey stages">
+    <!-- Minimal product navigation (no numbered pipeline arrows) -->
+    <nav class="story-stepper" id="story-stepper" aria-label="Etudia features">
       <button class="step-pill is-active" data-act="0" type="button">
-        <span data-lang="vi">Âm thanh</span><span data-lang="en">Sound</span>
+        <span data-lang="vi">Nhập nhạc</span><span data-lang="en">Import</span>
       </button>
-      <span class="step-arrow" aria-hidden="true">→</span>
-      <button class="step-pill" data-act="1" type="button"><span>MP3</span></button>
-      <span class="step-arrow" aria-hidden="true">→</span>
-      <button class="step-pill" data-act="2" type="button">
-        <span data-lang="vi">Phím rơi</span><span data-lang="en">Notes</span>
-      </button>
-      <span class="step-arrow" aria-hidden="true">→</span>
-      <button class="step-pill" data-act="3" type="button">
+      <button class="step-pill" data-act="1" type="button">
         <span data-lang="vi">Tập đàn</span><span data-lang="en">Practice</span>
       </button>
-      <span class="step-arrow" aria-hidden="true">→</span>
+      <button class="step-pill" data-act="2" type="button">
+        <span data-lang="vi">Bản nhạc</span><span data-lang="en">Sheets</span>
+      </button>
+      <button class="step-pill" data-act="3" type="button">
+        <span data-lang="vi">Lộ trình</span><span data-lang="en">Curriculum</span>
+      </button>
       <button class="step-pill" data-act="4" type="button">
-        <span data-lang="vi">Sheet A4</span><span data-lang="en">A4 PDF</span>
+        <span data-lang="vi">Chơi thử</span><span data-lang="en">Try Piano</span>
       </button>
-      <span class="step-arrow" aria-hidden="true">→</span>
-      <button class="step-pill" data-act="5" type="button">
-        <span data-lang="vi">Thầy &amp; Trò</span><span data-lang="en">Studio</span>
-      </button>
-      <span class="step-arrow" aria-hidden="true">→</span>
-      <button class="step-pill" data-act="6" type="button"><span>Etudia</span></button>
     </nav>
 
     <div class="header-actions">
       <button class="btn-lang" id="lang-toggle" type="button" aria-label="Switch language">EN</button>
-      <button class="btn-primary" id="open-download-top" type="button">
-        <span data-lang="vi">Tải Etudia</span>
-        <span data-lang="en">Get Etudia</span>
+      <button class="btn-appstore-sm" id="open-download-top" type="button">
+        <svg class="apple-mark" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <path fill="currentColor" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-1.15 1.85-.99 2.97 1.07.08 2.15-.54 2.81-1.34"/>
+        </svg>
+        <span data-lang="vi">App Store</span>
+        <span data-lang="en">App Store</span>
       </button>
     </div>
   </header>
@@ -116,10 +111,17 @@
         </div>
       </section>
 
-      <!-- Scene 6: Teacher Holding A4 Sheet & Student Opening iPhone (Act 6 -> Camera Dollies Into Student's iPhone!) -->
+      <!-- Scene 6: 4-Layer Responsive Conservatory Studio (Room + Separated Photographed Open Sheet + Teacher w/o Sheet + Student!) -->
       <section class="scene" id="scene-6">
         <div class="stage-frame stage-frame-studio" id="s6-frame">
-          <img class="layer layer-scene" id="s6-scene" src="assets/layers/s6-teacher-student-3840.webp" alt="">
+          <img class="layer layer-scene" id="s6-scene" src="assets/layers/s6-room-bg.webp" alt="">
+        </div>
+        <div class="s6-cast" id="s6-cast" aria-hidden="true">
+          <div class="s6-actor s6-teacher s6-teacher-group" id="s6-teacher-group">
+            <img class="s6-actor-part s6-sheet-real" id="s6-sheet" src="assets/layers/s6-teacher-sheet.webp" alt="">
+            <img class="s6-actor-part s6-teacher-body" id="s6-teacher" src="assets/layers/s6-teacher-no-sheet.webp" alt="">
+          </div>
+          <img class="s6-actor s6-student" id="s6-student" src="assets/layers/s6-student-cutout.webp" alt="">
         </div>
       </section>
 
@@ -156,155 +158,212 @@
         </div>
       </div>
 
-      <!-- ACT 2: Sound -> MP3 -->
+      <!-- Smart Import -->
       <section class="story-beat beat-left" id="beat-2">
         <div class="beat-copy">
           <div class="chapter-eyebrow">
-            <span class="eyebrow-num">02</span>
             <span class="eyebrow-rule" aria-hidden="true"></span>
-            <span data-lang="vi">NHẬP NHẠC</span>
-            <span data-lang="en">IMPORT</span>
+            <span data-lang="vi">NHẬP NHẠC THÔNG MINH</span>
+            <span data-lang="en">SMART IMPORT</span>
           </div>
           <div data-lang="vi">
-            <h2 class="kinetic-heading">Mọi bản thu yêu thích đều sẵn sàng</h2>
-            <p class="kinetic-body">Đưa file <strong>MP3, WAV, M4A</strong> hoặc MIDI vào iPhone — Etudia tự tách giai điệu, hợp âm và nhịp điệu chỉ trong vài giây.</p>
+            <h2 class="kinetic-heading">Bất kỳ <em>giai điệu</em> nào bạn yêu thích</h2>
+            <p class="kinetic-body">Đưa file âm thanh hoặc nhạc phổ vào Etudia — tự động tách hợp âm và phân hai tay sẵn sàng để tập ngay.</p>
           </div>
           <div data-lang="en">
-            <h2 class="kinetic-heading">Every track you love, ready to play</h2>
-            <p class="kinetic-body">Drop in <strong>MP3, WAV, M4A</strong>, or MIDI on iPhone — Etudia isolates melody, harmony, and timing in seconds.</p>
+            <h2 class="kinetic-heading">Any <em>melody</em> you want to play</h2>
+            <p class="kinetic-body">Drop audio or scores into Etudia — melody, chords, and both hands separate automatically in seconds.</p>
           </div>
-          <div class="feature-chips">
-            <span class="chip"><span class="chip-dot chip-gold" aria-hidden="true"></span><span>MP3 · WAV · M4A</span></span>
-            <span class="chip"><span class="chip-dot chip-cyan" aria-hidden="true"></span><span>MIDI · MusicXML</span></span>
+          <div class="spec-strip">
+            <div class="spec-item">
+              <span class="spec-value-serif">MP3 · WAV</span>
+              <span class="spec-kicker"><span data-lang="vi">M4A · Âm thanh gốc</span><span data-lang="en">M4A · Audio import</span></span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-value-serif">MIDI · XML</span>
+              <span class="spec-kicker"><span data-lang="vi">Tách hai tay tự động</span><span data-lang="en">Auto two-hand split</span></span>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- ACT 3: MP3 -> Falling Piano Notes -->
+      <!-- Visual Guidance -->
       <section class="story-beat beat-right" id="beat-3">
         <div class="beat-copy">
           <div class="chapter-eyebrow">
-            <span class="eyebrow-num">03</span>
             <span class="eyebrow-rule" aria-hidden="true"></span>
-            <span data-lang="vi">PHÍM RƠI</span>
-            <span data-lang="en">FALLING NOTES</span>
+            <span data-lang="vi">HƯỚNG DẪN TRỰC QUAN</span>
+            <span data-lang="en">VISUAL GUIDANCE</span>
           </div>
           <div data-lang="vi">
-            <h2 class="kinetic-heading">Sóng âm hóa thành dòng phím rơi</h2>
-            <p class="kinetic-body">Từng dải tần biến thành <strong>dòng nốt hai tay</strong> trực quan kèm gợi ý số ngón <strong>1–5</strong> rơi chuẩn xác xuống từng phím đàn.</p>
+            <h2 class="kinetic-heading">Nhìn rõ từng nốt, đặt đúng <em>từng ngón</em></h2>
+            <p class="kinetic-body">Dòng phím rơi phân tách rõ hai tay kèm gợi ý thế ngón tự động giúp bạn vào bài nhanh mà không phải dò phím.</p>
           </div>
           <div data-lang="en">
-            <h2 class="kinetic-heading">Frequencies become falling notes</h2>
-            <p class="kinetic-body">Audio bars unfold into <strong>two-hand falling notes</strong> with automatic <strong>1–5 fingering</strong> locked to every key.</p>
+            <h2 class="kinetic-heading">See every note. Place every <em>finger.</em></h2>
+            <p class="kinetic-body">Two-hand falling notes separate melody from accompaniment with automatic fingering so you start playing immediately.</p>
           </div>
-          <div class="feature-chips">
-            <span class="chip"><span class="chip-dot chip-cyan" aria-hidden="true"></span><span data-lang="vi">Tay phải</span><span data-lang="en">Right Hand</span></span>
-            <span class="chip"><span class="chip-dot chip-gold" aria-hidden="true"></span><span data-lang="vi">Tay trái</span><span data-lang="en">Left Hand</span></span>
-            <span class="chip"><span class="chip-dot chip-emerald" aria-hidden="true"></span><span data-lang="vi">Gợi ý ngón 1–5</span><span data-lang="en">Fingering 1–5</span></span>
+          <div class="spec-strip spec-strip-3">
+            <div class="spec-item">
+              <span class="spec-bar spec-bar-sky" aria-hidden="true"></span>
+              <span class="spec-value-serif"><span data-lang="vi">Tay phải</span><span data-lang="en">Right</span></span>
+              <span class="spec-kicker"><span data-lang="vi">Giai điệu chính</span><span data-lang="en">Lead melody</span></span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-bar spec-bar-gold" aria-hidden="true"></span>
+              <span class="spec-value-serif"><span data-lang="vi">Tay trái</span><span data-lang="en">Left</span></span>
+              <span class="spec-kicker"><span data-lang="vi">Hòa âm &amp; đệm</span><span data-lang="en">Bass &amp; chords</span></span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-bar spec-bar-ivory" aria-hidden="true"></span>
+              <span class="spec-value-serif">1 – 5</span>
+              <span class="spec-kicker"><span data-lang="vi">Thế ngón tự động</span><span data-lang="en">Auto fingering</span></span>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- ACT 4: Falling Notes -> Live Hands Practice, 3D Fingering & Progress Control -->
+      <!-- Real-Piano Practice & 3D Hands -->
       <section class="story-beat beat-left" id="beat-4">
         <div class="beat-copy">
           <div class="chapter-eyebrow">
-            <span class="eyebrow-num">04</span>
             <span class="eyebrow-rule" aria-hidden="true"></span>
-            <span data-lang="vi">TẬP TRÊN ĐÀN THẬT · MÔ PHỎNG TAY 3D</span>
-            <span data-lang="en">REAL PIANO · 3D HAND GUIDE</span>
+            <span data-lang="vi">TẬP TRÊN ĐÀN THẬT</span>
+            <span data-lang="en">REAL-PIANO PRACTICE</span>
           </div>
           <div data-lang="vi">
-            <h2 class="kinetic-heading">Đặt tay lên đàn thật và tập ngay</h2>
-            <p class="kinetic-body">Chế độ <strong>Chờ nốt</strong> lắng nghe qua micro lọc tạp âm hoặc MIDI, đồng bộ <strong>mô phỏng hai tay 3D</strong> và chấm điểm chính xác từng đoạn để bạn tiến bộ rõ rệt mỗi ngày.</p>
+            <h2 class="kinetic-heading">Đặt tay lên <em>đàn thật</em> và tập ngay</h2>
+            <p class="kinetic-body">Chế độ <strong>Chờ nốt</strong> lắng nghe qua micro lọc tạp âm hoặc MIDI, đồng bộ mô phỏng hai tay 3D theo từng phím bạn bấm.</p>
           </div>
           <div data-lang="en">
-            <h2 class="kinetic-heading">Play your real piano at your pace</h2>
-            <p class="kinetic-body"><strong>Wait Mode</strong> listens via noise-filtered mic or MIDI alongside <strong>live 3D two-hand guidance</strong> and phrase-by-phrase accuracy tracking.</p>
+            <h2 class="kinetic-heading">Play your <em>real piano</em> at your pace</h2>
+            <p class="kinetic-body"><strong>Wait Mode</strong> listens via noise-filtered mic or MIDI, pairing your keys with lifelike 3D two-hand guidance.</p>
           </div>
           <div class="pillar-spotlight" id="practice-pillars">
+            <div class="pillar-tabs" role="tablist" aria-label="Practice highlights">
+              <button type="button" class="pillar-dot is-active" data-demo="0" role="tab" aria-selected="true">
+                <span data-lang="vi">Tay 3D</span><span data-lang="en">3D Hands</span>
+              </button>
+              <button type="button" class="pillar-dot" data-demo="1" role="tab" aria-selected="false">
+                <span data-lang="vi">Luyện đoạn A–B</span><span data-lang="en">A–B Loop</span>
+              </button>
+              <button type="button" class="pillar-dot" data-demo="2" role="tab" aria-selected="false">
+                <span data-lang="vi">Chấm điểm</span><span data-lang="en">Live Score</span>
+              </button>
+            </div>
             <div class="pillar-deck" aria-live="polite">
               <div class="pillar-slide is-active" data-demo="0">
-                <span class="chip-dot chip-cyan" aria-hidden="true"></span>
-                <div data-lang="vi"><strong>Mô phỏng tay 3D</strong><span>Đặt ngón 1–5 &amp; đường chuyển ngón trực quan</span></div>
-                <div data-lang="en"><strong>3D Hand Simulation</strong><span>Live 1–5 posture &amp; finger transition arcs</span></div>
+                <div class="slide-copy">
+                  <div data-lang="vi">
+                    <strong>Mô phỏng hai tay 3D sống động</strong>
+                    <span>Hiển thị thế tay &amp; quỹ đạo chuyển ngón trực quan như tập cùng gia sư.</span>
+                  </div>
+                  <div data-lang="en">
+                    <strong>Lifelike 3D two-hand guidance</strong>
+                    <span>Natural hand posture and finger transitions synced over every key.</span>
+                  </div>
+                </div>
+                <div class="slide-metric">
+                  <span class="spec-value-serif">1 – 5</span>
+                  <span class="spec-kicker"><span data-lang="vi">Thế ngón chuẩn</span><span data-lang="en">Fingering</span></span>
+                </div>
               </div>
               <div class="pillar-slide" data-demo="1">
-                <span class="chip-dot chip-gold" aria-hidden="true"></span>
-                <div data-lang="vi"><strong>Luyện từng đoạn &amp; chỉnh tốc độ</strong><span>Khoanh vùng A–B, lặp chậm từ 50%–100%</span></div>
-                <div data-lang="en"><strong>A–B Loop &amp; Slow Tempo</strong><span>Loop tricky phrases from 50% to 100% speed</span></div>
+                <div class="slide-copy">
+                  <div data-lang="vi">
+                    <strong>Khoanh đoạn khó &amp; giảm tốc độ</strong>
+                    <span>Lặp mượt từng ô nhịp khó, tăng dần nhịp độ đến khi đánh trôi chảy.</span>
+                  </div>
+                  <div data-lang="en">
+                    <strong>Isolate tricky bars &amp; slow down</strong>
+                    <span>Loop difficult measures smoothly and build speed at your own pace.</span>
+                  </div>
+                </div>
+                <div class="slide-metric">
+                  <span class="spec-value-serif">50–100%</span>
+                  <span class="spec-kicker"><span data-lang="vi">Nhịp tùy chỉnh</span><span data-lang="en">Tempo</span></span>
+                </div>
               </div>
               <div class="pillar-slide" data-demo="2">
-                <span class="chip-dot chip-emerald" aria-hidden="true"></span>
-                <div data-lang="vi"><strong>Chấm điểm &amp; kiểm soát tiến độ</strong><span>Bắt nhịp chuẩn xác, phút tập &amp; chuỗi ngày</span></div>
-                <div data-lang="en"><strong>Live Scoring &amp; Progress</strong><span>Real-time accuracy, daily minutes &amp; streaks</span></div>
+                <div class="slide-copy">
+                  <div data-lang="vi">
+                    <strong>Chấm điểm &amp; kiểm soát tiến độ</strong>
+                    <span>Bắt nhịp chuẩn xác từng phím, tự động lưu phút tập và chuỗi ngày.</span>
+                  </div>
+                  <div data-lang="en">
+                    <strong>Real-time accuracy &amp; daily goals</strong>
+                    <span>Instant note feedback with daily practice minutes and streak tracking.</span>
+                  </div>
+                </div>
+                <div class="slide-metric">
+                  <span class="spec-value-serif">96%</span>
+                  <span class="spec-kicker"><span data-lang="vi">Độ chính xác</span><span data-lang="en">Accuracy</span></span>
+                </div>
               </div>
-            </div>
-            <div class="pillar-dots" role="tablist" aria-label="Practice modes">
-              <span class="pillar-counter" id="pillar-counter">01 / 03</span>
-              <button type="button" class="pillar-dot is-active" data-demo="0" aria-label="Mô phỏng tay 3D"></button>
-              <button type="button" class="pillar-dot" data-demo="1" aria-label="Luyện từng đoạn và chỉnh tốc độ"></button>
-              <button type="button" class="pillar-dot" data-demo="2" aria-label="Chấm điểm và kiểm soát tiến độ"></button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ACT 5: Practice Notes -> Printable A4 Sheet Music -->
+      <!-- Printable A4 Sheet Music & Camera Scan (Engraved A4 PDF floats left, crisp editorial copy on right) -->
       <section class="story-beat beat-right" id="beat-5">
         <div class="beat-copy">
           <div class="chapter-eyebrow">
-            <span class="eyebrow-num">05</span>
             <span class="eyebrow-rule" aria-hidden="true"></span>
-            <span data-lang="vi">SHEET NHẠC A4</span>
-            <span data-lang="en">A4 SHEET MUSIC</span>
+            <span data-lang="vi">BẢN NHẠC A4 &amp; QUÉT GIẤY</span>
+            <span data-lang="en">A4 SHEETS &amp; CAMERA SCAN</span>
           </div>
           <div data-lang="vi">
-            <h2 class="kinetic-heading">In ra bản nhạc A4 sắc nét</h2>
-            <p class="kinetic-body">Mọi bản tập tự động xuất thành <strong>PDF A4</strong> hai tay kèm số ngón gợi ý để đặt lên giá đàn — hoặc quét thêm sheet giấy bằng camera.</p>
+            <h2 class="kinetic-heading">In bản nhạc A4 <em>sắc nét</em></h2>
+            <p class="kinetic-body">Xuất mọi bài tập thành PDF hai tay kèm số ngón để đặt lên giá đàn — hoặc quét thẳng bản nhạc giấy bằng camera.</p>
           </div>
           <div data-lang="en">
-            <h2 class="kinetic-heading">Print crisp A4 sheet music</h2>
-            <p class="kinetic-body">Export any piece as clean two-hand <strong>A4 PDF</strong> with fingering hints for your music stand — or scan paper scores with your camera.</p>
+            <h2 class="kinetic-heading">Print crisp <em>A4 sheet music</em></h2>
+            <p class="kinetic-body">Export any song as clean two-hand A4 PDF with fingering hints — or scan paper scores straight into your library.</p>
           </div>
-          <div class="feature-chips">
-            <span class="chip"><span class="chip-dot chip-gold" aria-hidden="true"></span><span data-lang="vi">Xuất PDF A4</span><span data-lang="en">A4 PDF Export</span></span>
-            <span class="chip"><span class="chip-dot chip-emerald" aria-hidden="true"></span><span data-lang="vi">Quét Camera</span><span data-lang="en">Camera Scan</span></span>
+          <div class="spec-strip">
+            <div class="spec-item">
+              <span class="spec-value-serif">PDF A4</span>
+              <span class="spec-kicker"><span data-lang="vi">Hai tay · kèm số ngón</span><span data-lang="en">Two-hand · fingering</span></span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-value-serif">Camera</span>
+              <span class="spec-kicker"><span data-lang="vi">Quét bản nhạc giấy</span><span data-lang="en">Scan paper scores</span></span>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- ACT 6: Teacher Holds Printed PDF A4 -> Student Opens iPhone (with Floating Roadmap & Progress Companion Card!) -->
+      <!-- Structured Curriculum & iCloud Sync -->
       <section class="story-beat beat-studio-top" id="beat-6">
         <div class="studio-top-row">
           <div class="beat-copy">
             <div class="chapter-eyebrow">
-              <span class="eyebrow-num">06</span>
               <span class="eyebrow-rule" aria-hidden="true"></span>
-              <span data-lang="vi">THẦY &amp; TRÒ · LỘ TRÌNH &amp; TIẾN ĐỘ</span>
-              <span data-lang="en">TEACHER &amp; STUDENT · ROADMAP &amp; PROGRESS</span>
+              <span data-lang="vi">LỘ TRÌNH &amp; ĐỒNG BỘ</span>
+              <span data-lang="en">CURRICULUM &amp; ICLOUD</span>
             </div>
             <div data-lang="vi">
-              <h2 class="kinetic-heading">Thầy cầm bản in. Trò mở Etudia.</h2>
-              <p class="kinetic-body">Nối liền bản sheet trên giá đàn với lộ trình <strong>23 chặng (74 bài)</strong>, 4 công cụ luyện tập và nhật ký tiến độ đồng bộ iCloud.</p>
+              <h2 class="kinetic-heading">Học bài bản từ vỡ lòng đến <em>biểu diễn</em></h2>
+              <p class="kinetic-body"><strong>23 chặng (74 bài học)</strong> có cấu trúc cùng bộ công cụ đọc nốt, luyện tai, giữ nhịp và tiến độ đồng bộ tự động qua iCloud.</p>
             </div>
             <div data-lang="en">
-              <h2 class="kinetic-heading">Printed score in hand. Etudia on screen.</h2>
-              <p class="kinetic-body">Connecting printed scores with <strong>23 structured units (74 lessons)</strong>, 4 practice tools, and iCloud-synced daily progress.</p>
+              <h2 class="kinetic-heading">From first notes to <em>full repertoire</em></h2>
+              <p class="kinetic-body"><strong>23 structured units (74 lessons)</strong> with sight-reading, ear training, scales, and metronome tools — synced via iCloud.</p>
             </div>
           </div>
 
-          <!-- Sleek Studio Companion Card nestled in the dark upper-right wall space -->
+          <!-- Editorial Conservatory Progress Ledger (matches hairline + Newsreader + JetBrains Mono design system!) -->
           <aside class="studio-companion" id="studio-companion" aria-label="Curriculum and progress overview">
             <div class="comp-progress-row">
               <div class="goal-ring-wrap" aria-hidden="true">
-                <svg viewBox="0 0 48 48" width="46" height="46">
-                  <circle cx="24" cy="24" r="19" fill="none" stroke="rgba(245,239,228,0.12)" stroke-width="4.2"/>
-                  <circle class="goal-ring-arc" id="goal-ring-arc" cx="24" cy="24" r="19" fill="none" stroke="url(#ringGrad)" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="18" transform="rotate(-90 24 24)"/>
+                <svg viewBox="0 0 44 44" width="40" height="40">
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(245,239,228,0.12)" stroke-width="2.2"/>
+                  <circle class="goal-ring-arc" id="goal-ring-arc" cx="22" cy="22" r="18" fill="none" stroke="url(#ringGrad)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="16" transform="rotate(-90 22 22)"/>
                   <defs>
-                    <linearGradient id="ringGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#3ee09e"/>
-                      <stop offset="100%" stop-color="#e0ad48"/>
+                    <linearGradient id="ringGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#f5d896"/>
+                      <stop offset="100%" stop-color="#3ee09e"/>
                     </linearGradient>
                   </defs>
                 </svg>
@@ -312,20 +371,19 @@
               </div>
               <div class="comp-goal-text">
                 <div data-lang="vi">
-                  <strong>12 / 10 phút hôm nay</strong>
-                  <span>Chuỗi 7 ngày · Chính xác 96% · iCloud</span>
+                  <span class="comp-metric-serif">12 / 10 <em>phút hôm nay</em></span>
+                  <span class="spec-kicker">Chuỗi 7 ngày · 96% · iCloud</span>
                 </div>
                 <div data-lang="en">
-                  <strong>12 / 10 min today</strong>
-                  <span>7-day streak · 96% accuracy · iCloud</span>
+                  <span class="comp-metric-serif">12 / 10 <em>min today</em></span>
+                  <span class="spec-kicker">7-day streak · 96% · iCloud</span>
                 </div>
               </div>
             </div>
 
             <div class="comp-roadmap">
               <div class="comp-rm-head">
-                <span data-lang="vi">Lộ trình 23 chặng · 74 bài</span>
-                <span data-lang="en">23 Units · 74 Lessons</span>
+                <span class="spec-kicker"><span data-lang="vi">Lộ trình 23 chặng</span><span data-lang="en">23-Unit Roadmap</span></span>
                 <span class="comp-rm-pct">18 / 74</span>
               </div>
               <div class="comp-rm-steps">
@@ -337,10 +395,10 @@
             </div>
 
             <div class="comp-tools">
-              <span class="tool-tag" data-lang="vi">Đọc nốt</span><span class="tool-tag" data-lang="en">Sight</span>
-              <span class="tool-tag" data-lang="vi">Luyện tai</span><span class="tool-tag" data-lang="en">Ear</span>
-              <span class="tool-tag" data-lang="vi">24 Gam</span><span class="tool-tag" data-lang="en">24 Scales</span>
-              <span class="tool-tag" data-lang="vi">Đếm nhịp</span><span class="tool-tag" data-lang="en">Metronome</span>
+              <span class="tool-tag"><span data-lang="vi">Đọc nốt</span><span data-lang="en">Sight</span></span>
+              <span class="tool-tag"><span data-lang="vi">Luyện tai</span><span data-lang="en">Ear</span></span>
+              <span class="tool-tag"><span data-lang="vi">24 Gam</span><span data-lang="en">Scales</span></span>
+              <span class="tool-tag"><span data-lang="vi">Đếm nhịp</span><span data-lang="en">Tempo</span></span>
             </div>
           </aside>
         </div>
@@ -373,6 +431,9 @@
             <div class="mini-piano-bar">
               <span class="piano-readout" id="piano-readout">C4 · E4 · G4</span>
               <button class="btn-arp" id="play-cmaj9" type="button">
+                <svg class="btn-arp-icon" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+                  <path fill="currentColor" d="M4 2.8v10.4a.7.7 0 0 0 1.08.59l8.2-5.2a.7.7 0 0 0 0-1.18l-8.2-5.2A.7.7 0 0 0 4 2.8Z"/>
+                </svg>
                 <span data-lang="vi">Nghe hợp âm Cmaj9</span>
                 <span data-lang="en">Play Cmaj9</span>
               </button>
@@ -395,9 +456,18 @@
           </div>
 
           <div class="finale-actions">
-            <button class="btn-primary btn-gold" id="open-download-finale" type="button">
-              <span data-lang="vi">Tải Etudia trên iOS</span>
-              <span data-lang="en">Get Etudia on iOS</span>
+            <button class="btn-appstore" id="open-download-finale" type="button" aria-label="Download Etudia on the App Store">
+              <span class="appstore-sheen" aria-hidden="true"></span>
+              <svg class="appstore-apple" viewBox="0 0 24 24" width="25" height="25" aria-hidden="true">
+                <path fill="currentColor" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.7-1.15 1.85-.99 2.97 1.07.08 2.15-.54 2.81-1.34"/>
+              </svg>
+              <span class="appstore-text">
+                <span class="appstore-kicker">
+                  <span data-lang="vi">Tải về trên</span>
+                  <span data-lang="en">Download on the</span>
+                </span>
+                <span class="appstore-title">App Store</span>
+              </span>
             </button>
           </div>
 
@@ -406,6 +476,7 @@
               <span data-lang="vi">Hỗ trợ</span>
               <span data-lang="en">Support</span>
             </a>
+            <span class="link-sep" aria-hidden="true">·</span>
             <a href="privacy.html">
               <span data-lang="vi">Quyền riêng tư</span>
               <span data-lang="en">Privacy</span>
@@ -421,27 +492,78 @@
   <dialog id="download-dialog" aria-labelledby="dialog-title">
     <div class="dialog-head">
       <div class="dialog-brand" aria-label="Etudia">
-        <img class="brand-logo" src="assets/brand/etudia-mark.svg" alt="E" width="30" height="30">
+        <img class="brand-logo" src="assets/brand/etudia-mark.svg" alt="E" width="28" height="28">
         <h3 id="dialog-title" class="lockup-tail">TUDIA</h3>
       </div>
-      <button class="btn-close" id="close-download" type="button" aria-label="Close">&times;</button>
+      <button class="btn-close" id="close-download" type="button" aria-label="Close">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M3.5 3.5 12.5 12.5M12.5 3.5 3.5 12.5"/>
+        </svg>
+      </button>
     </div>
-    <div data-lang="vi">
-      <p class="dialog-body">Chạm phím thật. Khơi hồn nhạc. Dành cho iPhone (iOS 17 trở lên).</p>
-      <ul class="dialog-list">
-        <li>Miễn phí toàn bộ Chặng 1 đến 4, Đọc nốt và Máy đếm nhịp.</li>
-        <li>Nhập MP3, WAV, M4A, PDF, MusicXML và xuất sheet A4.</li>
-        <li>Đồng bộ thư viện bài tập qua iCloud cá nhân.</li>
-      </ul>
+
+    <div class="waitlist-intro" id="waitlist-intro">
+      <div class="waitlist-kicker">
+        <span data-lang="vi">APP STORE · iOS 17+</span>
+        <span data-lang="en">APP STORE · iOS 17+</span>
+      </div>
+      <h4 class="waitlist-heading">
+        <span data-lang="vi">Sắp phát hành trên <em>App Store</em></span>
+        <span data-lang="en">Coming soon to the <em>App Store</em></span>
+      </h4>
+      <p class="waitlist-sub">
+        <span data-lang="vi">Etudia đang hoàn thiện bước kiểm duyệt cuối cùng. Để lại email để nhận thông báo ngay khi ứng dụng lên kệ.</span>
+        <span data-lang="en">Etudia is completing final App Store review. Leave your email and we will notify you the moment it launches.</span>
+      </p>
     </div>
-    <div data-lang="en">
-      <p class="dialog-body">Real keys. Pure artistry. Built for iPhone (iOS 17+).</p>
-      <ul class="dialog-list">
-        <li>Free access to Units 1 to 4, Sight Reading, and Metronome.</li>
-        <li>Import MP3, WAV, M4A, PDF, MusicXML, and export A4 sheets.</li>
-        <li>Sync your personal song library via Apple iCloud.</li>
-      </ul>
+
+    <form class="waitlist-form" id="waitlist-form" novalidate>
+      <div class="waitlist-input-row">
+        <input class="waitlist-input" id="waitlist-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Email">
+        <button class="btn-waitlist-submit" id="waitlist-submit" type="submit">
+          <span data-lang="vi">Đăng ký</span>
+          <span data-lang="en">Join</span>
+        </button>
+      </div>
+      <p class="waitlist-error" id="waitlist-error" aria-live="polite"></p>
+    </form>
+
+    <div class="waitlist-confirmed" id="waitlist-confirmed" role="status" aria-live="polite" hidden>
+      <div class="waitlist-confirmed-head">
+        <span class="waitlist-check" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="13" height="13">
+            <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3.2 8.4 6.5 11.6 13 4.8"/>
+          </svg>
+        </span>
+        <strong class="waitlist-heading">
+          <span data-lang="vi">Đã thêm vào danh sách chờ</span>
+          <span data-lang="en">Added to the waitlist</span>
+        </strong>
+      </div>
+      <p class="waitlist-sub" id="waitlist-confirmed-msg"></p>
+      <button class="btn-text-subtle" id="waitlist-change-email" type="button">
+        <span data-lang="vi">Đổi email khác</span>
+        <span data-lang="en">Use another email</span>
+      </button>
     </div>
+
+    <div class="dialog-perks">
+      <div data-lang="vi">
+        <ul class="dialog-list">
+          <li>Miễn phí Chặng 1 đến 4, Đọc nốt và Máy đếm nhịp.</li>
+          <li>Nhập MP3, WAV, M4A, PDF, MusicXML và xuất sheet A4.</li>
+          <li>Đồng bộ tiến độ &amp; thư viện bài tập qua iCloud cá nhân.</li>
+        </ul>
+      </div>
+      <div data-lang="en">
+        <ul class="dialog-list">
+          <li>Free access to Units 1 to 4, Sight Reading, and Metronome.</li>
+          <li>Import MP3, WAV, M4A, PDF, MusicXML, and export A4 sheets.</li>
+          <li>Sync progress &amp; personal library via Apple iCloud.</li>
+        </ul>
+      </div>
+    </div>
+
     <div class="dialog-links">
       <a href="mailto:nhatlapross@gmail.com">nhatlapross@gmail.com</a>
       <a href="support.html"><span data-lang="vi">Hỗ trợ</span><span data-lang="en">Support</span></a>
@@ -449,6 +571,6 @@
     </div>
   </dialog>
 
-  <script src="app.js?v=20261222k"></script>
+  <script src="app.js?v=20261223f"></script>
 </body>
 </html>

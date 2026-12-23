@@ -32,6 +32,13 @@
     openTop: document.getElementById('open-download-top'),
     openFinale: document.getElementById('open-download-finale'),
     closeDialog: document.getElementById('close-download'),
+    waitlistIntro: document.getElementById('waitlist-intro'),
+    waitlistForm: document.getElementById('waitlist-form'),
+    waitlistEmail: document.getElementById('waitlist-email'),
+    waitlistError: document.getElementById('waitlist-error'),
+    waitlistConfirmed: document.getElementById('waitlist-confirmed'),
+    waitlistConfirmedMsg: document.getElementById('waitlist-confirmed-msg'),
+    waitlistChangeEmail: document.getElementById('waitlist-change-email'),
     heroOverlay: document.getElementById('hero-overlay'),
     flare: document.getElementById('cinema-flare'),
     morphCanvas: document.getElementById('morph-canvas'),
@@ -57,6 +64,10 @@
       s4Near: document.getElementById('s4-near'),
       s6Frame: document.getElementById('s6-frame'),
       s6Scene: document.getElementById('s6-scene'),
+      s6TeacherGroup: document.getElementById('s6-teacher-group'),
+      s6Teacher: document.getElementById('s6-teacher'),
+      s6Sheet: document.getElementById('s6-sheet'),
+      s6Student: document.getElementById('s6-student'),
       s5Scene: document.getElementById('s5-scene'),
       s5Mid: document.getElementById('s5-mid'),
       s5Near: document.getElementById('s5-near'),
@@ -79,12 +90,19 @@
     },
   };
 
-  // Split kinetic headings into masked word spans
+  // Split kinetic headings into masked word spans while preserving <em> gold italic accents!
   document.querySelectorAll('.kinetic-heading').forEach((h) => {
-    const words = h.textContent.trim().split(/\s+/);
-    h.innerHTML = words
-      .map((w, i) => `<span class="k-mask"><span class="k-word" data-wi="${i}">${w}</span></span>`)
-      .join(' ');
+    let wi = 0;
+    const pieces = [];
+    h.childNodes.forEach((node) => {
+      const isEm = node.nodeType === 1 && node.tagName === 'EM';
+      const txt = (node.textContent || '').trim();
+      if (!txt) return;
+      txt.split(/\s+/).forEach((w) => {
+        pieces.push(`<span class="k-mask"><span class="k-word${isEm ? ' is-em' : ''}" data-wi="${wi++}">${w}</span></span>`);
+      });
+    });
+    h.innerHTML = pieces.join(' ');
   });
 
   const beatMeta = {};
@@ -93,7 +111,7 @@
     beatMeta[key] = {
       words: Array.from(node.querySelectorAll('.k-word')),
       bodies: Array.from(node.querySelectorAll('.kinetic-body')),
-      chips: Array.from(node.querySelectorAll('.chip')),
+      chips: Array.from(node.querySelectorAll('.spec-item, .chip')),
       eyebrow: node.querySelector('.chapter-eyebrow'),
     };
   });
@@ -105,6 +123,7 @@
     document.documentElement.lang = isEn ? 'en' : 'vi';
     if (el.langToggle) el.langToggle.textContent = isEn ? 'VI' : 'EN';
     localStorage.setItem('pg_lang', isEn ? 'en' : 'vi');
+    if (typeof syncWaitlistUI === 'function') syncWaitlistUI();
   }
   applyLang(localStorage.getItem('pg_lang') === 'en' ? 'en' : 'vi');
   if (el.langToggle) {
@@ -113,8 +132,8 @@
     });
   }
 
-  // 7-stage interactive story stepper
-  const ACT_STOPS = [0.0, 0.21, 0.34, 0.49, 0.63, 0.77, 0.96];
+  // Minimal 5-section product navigation stops (Import, Practice, Sheets, Curriculum, Try Piano)
+  const ACT_STOPS = [0.21, 0.48, 0.63, 0.78, 0.96];
   el.stepPills.forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = parseInt(btn.dataset.act, 10) || 0;
@@ -142,8 +161,32 @@
     });
   });
 
-  // Dialog wiring
+  // Waitlist & App Store Dialog wiring (only shows "Added to waitlist" AFTER submitting a valid email)
+  function syncWaitlistUI(forceEdit = false) {
+    const savedEmail = forceEdit ? '' : (localStorage.getItem('etudia_waitlist_email') || '');
+    const isEn = document.body.classList.contains('en');
+    const hasEmail = Boolean(savedEmail);
+
+    if (el.waitlistIntro) el.waitlistIntro.hidden = hasEmail;
+    if (el.waitlistForm) el.waitlistForm.hidden = hasEmail;
+    if (el.waitlistConfirmed) el.waitlistConfirmed.hidden = !hasEmail;
+
+    if (el.waitlistConfirmedMsg && hasEmail) {
+      el.waitlistConfirmedMsg.textContent = '';
+      const strong = document.createElement('strong');
+      strong.textContent = savedEmail;
+      if (isEn) {
+        el.waitlistConfirmedMsg.append('We have recorded ', strong, ' and will notify you as soon as Etudia launches on the App Store.');
+      } else {
+        el.waitlistConfirmedMsg.append('Chúng tôi đã ghi nhận ', strong, ' và sẽ gửi thông báo ngay khi Etudia chính thức lên App Store.');
+      }
+    }
+    if (el.waitlistError) el.waitlistError.textContent = '';
+  }
+  syncWaitlistUI();
+
   const openDialog = () => {
+    syncWaitlistUI();
     if (el.dialog && typeof el.dialog.showModal === 'function') el.dialog.showModal();
   };
   if (el.openTop) el.openTop.addEventListener('click', openDialog);
@@ -155,6 +198,35 @@
       if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
         el.dialog.close();
       }
+    });
+  }
+  if (el.waitlistChangeEmail) {
+    el.waitlistChangeEmail.addEventListener('click', () => {
+      const prev = localStorage.getItem('etudia_waitlist_email') || '';
+      syncWaitlistUI(true);
+      if (el.waitlistEmail) {
+        el.waitlistEmail.value = prev;
+        el.waitlistEmail.focus();
+        el.waitlistEmail.select();
+      }
+    });
+  }
+  if (el.waitlistForm) {
+    el.waitlistForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = (el.waitlistEmail ? el.waitlistEmail.value : '').trim();
+      const isEn = document.body.classList.contains('en');
+      if (!raw || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
+        if (el.waitlistError) {
+          el.waitlistError.textContent = isEn
+            ? 'Please enter a valid email address.'
+            : 'Vui lòng nhập địa chỉ email hợp lệ.';
+        }
+        if (el.waitlistEmail) el.waitlistEmail.focus();
+        return;
+      }
+      localStorage.setItem('etudia_waitlist_email', raw);
+      syncWaitlistUI();
     });
   }
   if (el.brandHome) {
@@ -237,11 +309,14 @@
 
   if (arpBtn) {
     arpBtn.addEventListener('click', () => {
+      arpBtn.classList.add('is-playing');
+      clearTimeout(arpBtn._playTimer);
       ['C4', 'E4', 'G4', 'B4', 'C5'].forEach((n, idx) => {
         setTimeout(() => {
           triggerPianoKey(pianoKeys.find((b) => b.dataset.note === n));
         }, idx * 145);
       });
+      arpBtn._playTimer = setTimeout(() => arpBtn.classList.remove('is-playing'), 900);
     });
   }
 
@@ -630,7 +705,85 @@
     ctx.restore();
   }
 
-  // Compute exact viewport screen coords of (u, v) on the 16:9 s6-teacher-student plate
+  // Helper: Draw a calligraphic Grand Staff curly brace (authentic Henle/Urtext engraving)
+  function drawGrandStaffBrace(ctx, x, yTop, yBot, scale, alpha) {
+    const h = yBot - yTop;
+    const midY = (yTop + yBot) * 0.5;
+    const w = 9.5 * scale;
+    ctx.save();
+    ctx.fillStyle = `rgba(26, 30, 38, ${alpha.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.25, yTop);
+    ctx.bezierCurveTo(x - w * 0.85, yTop + h * 0.14, x + w * 0.55, midY - h * 0.14, x - w * 0.85, midY);
+    ctx.bezierCurveTo(x + w * 0.55, midY + h * 0.14, x - w * 0.85, yBot - h * 0.14, x + w * 0.25, yBot);
+    ctx.bezierCurveTo(x - w * 0.45, yBot - h * 0.16, x + w * 0.82, midY + h * 0.12, x - w * 0.52, midY);
+    ctx.bezierCurveTo(x + w * 0.82, midY - h * 0.12, x - w * 0.45, yTop + h * 0.16, x + w * 0.25, yTop);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Helper: Draw clean engraved Treble (G) Clef & Bass (F) Clef using crisp vector paths (no font fallback bugs!)
+  function drawTrebleClef(ctx, x, yStaffTop, sp, alpha) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(24, 28, 36, ${alpha.toFixed(3)})`;
+    ctx.fillStyle = `rgba(24, 28, 36, ${alpha.toFixed(3)})`;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const gLine = yStaffTop + sp * 3;
+    ctx.lineWidth = Math.max(1.0, sp * 0.22);
+    ctx.beginPath();
+    // Spiral around G-line -> sweep down to bottom hook -> tall S-loop up above staff -> descending stem
+    ctx.moveTo(x + sp * 0.28, gLine + sp * 0.42);
+    ctx.bezierCurveTo(x - sp * 0.72, gLine + sp * 0.20, x - sp * 0.55, gLine - sp * 1.15, x + sp * 0.45, gLine - sp * 0.78);
+    ctx.bezierCurveTo(x + sp * 1.20, gLine - sp * 0.42, x + sp * 1.05, gLine + sp * 1.10, x - sp * 0.10, gLine + sp * 1.12);
+    ctx.bezierCurveTo(x - sp * 1.15, gLine + sp * 1.10, x - sp * 1.10, yStaffTop + sp * 0.65, x + sp * 0.28, yStaffTop - sp * 0.38);
+    ctx.bezierCurveTo(x + sp * 0.86, yStaffTop - sp * 0.92, x + sp * 0.68, yStaffTop - sp * 1.82, x + sp * 0.12, yStaffTop - sp * 1.88);
+    ctx.bezierCurveTo(x - sp * 0.42, yStaffTop - sp * 1.82, x - sp * 0.22, yStaffTop - sp * 0.55, x + sp * 0.18, yStaffTop + sp * 4.95);
+    ctx.bezierCurveTo(x + sp * 0.28, yStaffTop + sp * 5.65, x - sp * 0.42, yStaffTop + sp * 5.85, x - sp * 0.62, yStaffTop + sp * 5.30);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x - sp * 0.58, yStaffTop + sp * 5.26, sp * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBassClef(ctx, x, yStaffTop, sp, alpha) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(24, 28, 36, ${alpha.toFixed(3)})`;
+    ctx.fillStyle = `rgba(24, 28, 36, ${alpha.toFixed(3)})`;
+    ctx.lineCap = 'round';
+    const fLine = yStaffTop + sp;
+    ctx.beginPath();
+    ctx.arc(x - sp * 0.36, fLine + sp * 0.12, sp * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.1, sp * 0.26);
+    ctx.beginPath();
+    ctx.moveTo(x - sp * 0.42, fLine);
+    ctx.bezierCurveTo(x - sp * 0.45, yStaffTop - sp * 0.12, x + sp * 0.82, yStaffTop - sp * 0.18, x + sp * 0.86, yStaffTop + sp * 1.05);
+    ctx.bezierCurveTo(x + sp * 0.90, yStaffTop + sp * 2.25, x + sp * 0.12, yStaffTop + sp * 3.10, x - sp * 0.68, yStaffTop + sp * 3.45);
+    ctx.stroke();
+    // Two F-line dots
+    ctx.beginPath();
+    ctx.arc(x + sp * 1.38, yStaffTop + sp * 0.55, sp * 0.18, 0, Math.PI * 2);
+    ctx.arc(x + sp * 1.38, yStaffTop + sp * 1.55, sp * 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Preload teacher's foreground gripping hands (11 KB) so they wrap OVER the unfolding A4 booklet on #morph-canvas!
+  const teacherHandsImg = new Image();
+  teacherHandsImg.decoding = 'async';
+  teacherHandsImg.src = 'assets/layers/s6-teacher-hands-fg.webp';
+  handSpritePromises.push(
+    new Promise((res) => {
+      if (teacherHandsImg.complete && teacherHandsImg.naturalWidth > 0) return res();
+      teacherHandsImg.addEventListener('load', res, { once: true });
+      teacherHandsImg.addEventListener('error', res, { once: true });
+    })
+  );
+
+  // Compute exact viewport screen coords of (u, v) on the 16:9 room plate OR live transparent actor cutouts!
   function getStudioPoint(u, v) {
     const ar = 16 / 9;
     const frameW = Math.max(cW * 1.10, cH * 1.10 * ar);
@@ -639,6 +792,43 @@
       x: (cW - frameW) * 0.5 + frameW * u,
       y: (cH - frameH) * 0.5 + frameH * v,
     };
+  }
+
+  function getActorPoint(imgEl, u, v, fallbackU, fallbackV) {
+    if (imgEl) {
+      const r = imgEl.getBoundingClientRect();
+      if (r.width > 24 && r.height > 24) {
+        return { x: r.left + r.width * u, y: r.top + r.height * v };
+      }
+    }
+    return getStudioPoint(fallbackU, fallbackV);
+  }
+
+  function getTeacherBookletTarget() {
+    const grp = el.layers.s6TeacherGroup || el.layers.s6Teacher;
+    const r = grp ? grp.getBoundingClientRect() : null;
+    if (r && r.width > 40 && r.height > 40) {
+      return {
+        rect: r,
+        cx: r.left + r.width * 0.7891,
+        cy: r.top + r.height * 0.3646,
+        bookW: r.width * 0.3619,
+        bookH: r.height * 0.2293,
+        rot: 0.0226,
+        skewX: -0.1406,
+      };
+    }
+    const fallback = getStudioPoint(0.38, 0.52);
+    const fw = cW * 0.16;
+    return { rect: null, cx: fallback.x, cy: fallback.y, bookW: fw, bookH: fw * 0.70, rot: 0.0226, skewX: -0.1406 };
+  }
+
+  function getTeacherEmitPt() {
+    return getActorPoint(el.layers.s6TeacherGroup || el.layers.s6Teacher, 0.875, 0.362, 0.410, 0.515);
+  }
+
+  function getStudentPhonePt() {
+    return getActorPoint(el.layers.s6Student, 0.2086, 0.4214, 0.705, 0.595);
   }
 
   function drawMorphCanvas(p, timeSec, px, py) {
@@ -1063,8 +1253,11 @@
         if (glideP > 0.20 && activeMode !== lastRenderedMode) {
           lastRenderedMode = activeMode;
           practiceSlides.forEach((slide, idx) => slide.classList.toggle('is-active', idx === activeMode));
-          practiceDots.forEach((dot, idx) => dot.classList.toggle('is-active', idx === activeMode));
-          if (pillarCounterEl) pillarCounterEl.textContent = `0${activeMode + 1} / 03`;
+          practiceDots.forEach((dot, idx) => {
+            const on = idx === activeMode;
+            dot.classList.toggle('is-active', on);
+            dot.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
         }
 
         // Exact key-locked falling notes (visibly slows down when A-B Loop 75% Tempo mode is active!)
@@ -1243,81 +1436,199 @@
           }
         }
 
-        // Live Self-Drawing A4 Sheet (Act 5 -> Glides Pixel-Exact Into Teacher's Left Printed Page at (35.5%, 52%) in Act 6!)
+        // Authentic Concert-Engraved A4 PDF Sheet (Act 5 -> Physically Unfolds Along Center Spine Into a 2-Page Booklet & Locks Pixel-Exact Between Teacher's Gripping Hands in Act 6!)
         const sheetEnter = smoothstep(0.54, 0.61, p);
-        const sheetAlpha = sheetEnter * (1 - smoothstep(0.708, 0.755, p));
-        const teacherSheetPt = getStudioPoint(0.344, 0.520);
+        const sheetCrossfadeOut = smoothstep(0.728, 0.756, p);
+        const sheetAlpha = sheetEnter * (1 - sheetCrossfadeOut);
+        const targetBook = getTeacherBookletTarget();
 
-        const baseSheetW = narrow ? Math.min(250, cW * 0.70) : Math.min(340, cW * 0.27);
-        const baseSheetH = baseSheetW * 1.30;
-        const baseSheetCx = narrow ? cW * 0.50 : cW * 0.26;
-        const baseSheetCy = narrow ? cH * 0.68 : cH * 0.51;
+        const baseSheetW = narrow ? Math.min(265, cW * 0.72) : Math.min(358, cW * 0.285);
+        const baseSheetH = baseSheetW * 1.36;
+        const baseSheetCx = narrow ? cW * 0.50 : cW * 0.27;
+        const baseSheetCy = narrow ? Math.max(cH * 0.66, 480) : cH * 0.51;
 
         const teachT = easeInOutCubic(toTeacher);
-        const curSheetCx = lerp(baseSheetCx, teacherSheetPt.x, teachT) - px * (8 * (1 - teachT));
-        const curSheetCy = lerp(baseSheetCy, teacherSheetPt.y, teachT) - Math.sin(teachT * Math.PI) * 18 - py * (6 * (1 - teachT));
-        const curSheetScale = lerp(0.82, 1.0, easeOutCubic(sheetEnter)) * lerp(1.0, 0.38, teachT);
-        const curSheetRot = lerp(-0.055, 0.055, teachT);
+        const openT = easeInOutCubic(smoothstep(0.668, 0.742, p)); // Right page smoothly swings open 0 -> 1 from spine!
+        const enterScale = lerp(0.84, 1.0, easeOutCubic(sheetEnter));
 
-        function getSheetNoteCoords(n) {
-          const sw = baseSheetW * curSheetScale;
-          const sh = baseSheetH * curSheetScale;
-          const localLeft = -sw * 0.5;
-          const localTop = -sh * 0.5;
-          const sysTop = localTop + sh * (n.sys === 0 ? 0.26 : 0.63);
-          const staffSpacing = sh * 0.019;
-          const bassOffset = sh * 0.145;
-          const colFrac = (n.col + 0.65) / 5.4;
-          const lx = localLeft + sw * 0.12 + colFrac * (sw * 0.76);
-          const ly = sysTop + (n.hand === 'L' ? bassOffset : 0) + n.step * staffSpacing;
+        const targetPageW = targetBook.bookW * 0.505;
+        const targetPageH = targetBook.bookH * 1.02;
+        const pageW = lerp(baseSheetW * enterScale, targetPageW, teachT);
+        const pageH = lerp(baseSheetH * enterScale, targetPageH, teachT);
+        const curSheetScale = pageW / baseSheetW;
+        const curSheetRot = lerp(-0.045, targetBook.rot, teachT);
+        const curSheetSkew = lerp(0, targetBook.skewX, teachT);
+
+        // Spine glides smoothly from the right edge of the single Act 5 page straight to the EXACT center fold of the teacher's open booklet!
+        const startSpineX = baseSheetCx + (baseSheetW * enterScale) * 0.5;
+        const startSpineY = baseSheetCy;
+        const spineX = lerp(startSpineX, targetBook.cx, teachT) - px * (8 * (1 - teachT));
+        const spineY = lerp(startSpineY, targetBook.cy, teachT) - Math.sin(teachT * Math.PI) * 18 - py * (6 * (1 - teachT));
+
+        // Transform helper matching canvas.translate(spineX, spineY) -> rotate(curSheetRot) -> transform(1, 0, curSheetSkew, 1, 0, 0)
+        function bookletLocalToWorld(lx, ly) {
+          const sx = lx + ly * curSheetSkew;
+          const sy = ly;
           const cosR = Math.cos(curSheetRot);
           const sinR = Math.sin(curSheetRot);
           return {
-            x: curSheetCx + lx * cosR - ly * sinR,
-            y: curSheetCy + lx * sinR + ly * cosR,
+            x: spineX + sx * cosR - sy * sinR,
+            y: spineY + sx * sinR + sy * cosR,
           };
         }
 
+        function getSheetNoteCoords(n) {
+          // Left page spans local x = [-pageW .. 0], y = [-pageH*0.5 .. +pageH*0.5]
+          const localLeft = -pageW;
+          const localTop = -pageH * 0.5;
+          const sysTop = localTop + pageH * (n.sys === 0 ? 0.285 : 0.635);
+          const staffSpacing = pageH * 0.0175;
+          const bassOffset = pageH * 0.132;
+          const noteStartX = localLeft + pageW * 0.235;
+          const noteSpanW = pageW * 0.655;
+          const colFrac = (n.col + 0.42) / 5.1;
+          return bookletLocalToWorld(noteStartX + colFrac * noteSpanW, sysTop + (n.hand === 'L' ? bassOffset : 0) + n.step * staffSpacing);
+        }
+
         if (sheetAlpha > 0.01) {
-          const sw = baseSheetW * curSheetScale;
-          const sh = baseSheetH * curSheetScale;
-          const lineDraw = smoothstep(0.56, 0.62, p);
+          const sw = pageW;
+          const sh = pageH;
+          const lineDraw = easeOutCubic(smoothstep(0.555, 0.62, p));
+          const inkA = sheetAlpha * lineDraw;
 
           morphCtx.save();
-          morphCtx.translate(curSheetCx, curSheetCy);
+          morphCtx.translate(spineX, spineY);
           morphCtx.rotate(curSheetRot);
+          morphCtx.transform(1, 0, curSheetSkew, 1, 0, 0);
 
-          morphCtx.shadowColor = `rgba(0, 0, 0, ${(sheetAlpha * 0.52).toFixed(3)})`;
-          morphCtx.shadowBlur = 32 * curSheetScale;
-          morphCtx.shadowOffsetY = 16 * curSheetScale;
+          // 1. RIGHT PAGE HINGING OPEN FROM CENTER SPINE (x = 0 .. sw * openT)
+          if (openT > 0.01) {
+            const rw = sw * openT;
+            morphCtx.save();
+            morphCtx.shadowColor = `rgba(0, 0, 0, ${(sheetAlpha * (1 - teachT * 0.6) * 0.46).toFixed(3)})`;
+            morphCtx.shadowBlur = 28 * curSheetScale;
+            morphCtx.shadowOffsetY = 14 * curSheetScale;
 
-          roundRectPath(morphCtx, -sw * 0.5, -sh * 0.5, sw, sh, 12 * curSheetScale);
-          morphCtx.fillStyle = `rgba(252, 248, 240, ${sheetAlpha.toFixed(3)})`;
+            roundRectPath(morphCtx, 0, -sh * 0.5, rw, sh, 4 * curSheetScale);
+            // Realistic 3D page-turn lighting: darker near spine crease, brighter toward open edge!
+            const shade = lerp(0.84, 1.0, openT);
+            const rPaper = morphCtx.createLinearGradient(0, 0, rw, 0);
+            rPaper.addColorStop(0, `rgba(${Math.round(218 * shade)}, ${Math.round(208 * shade)}, ${Math.round(190 * shade)}, ${sheetAlpha.toFixed(3)})`);
+            rPaper.addColorStop(0.14, `rgba(${Math.round(245 * shade)}, ${Math.round(239 * shade)}, ${Math.round(226 * shade)}, ${sheetAlpha.toFixed(3)})`);
+            rPaper.addColorStop(1, `rgba(${Math.round(250 * shade)}, ${Math.round(244 * shade)}, ${Math.round(232 * shade)}, ${sheetAlpha.toFixed(3)})`);
+            morphCtx.fillStyle = rPaper;
+            morphCtx.fill();
+            morphCtx.shadowColor = 'transparent';
+            morphCtx.strokeStyle = `rgba(186, 174, 152, ${(sheetAlpha * 0.65).toFixed(3)})`;
+            morphCtx.lineWidth = Math.max(0.6, 1.0 * curSheetScale);
+            morphCtx.stroke();
+
+            // Engraved continuation staves scaling cleanly onto the opening right page!
+            if (rw > 20) {
+              const rMargin = rw * 0.11;
+              const rStaffW = Math.max(8, rw - rMargin * 2);
+              const rSp = sh * 0.0175;
+              const rBass = sh * 0.132;
+              morphCtx.strokeStyle = `rgba(34, 38, 48, ${(sheetAlpha * openT * 0.58).toFixed(3)})`;
+              morphCtx.lineWidth = Math.max(0.45, 0.72 * curSheetScale);
+              [0.21, 0.48, 0.75].forEach((frac) => {
+                const ry0 = -sh * 0.5 + sh * frac;
+                for (let ln = 0; ln < 5; ln++) {
+                  morphCtx.beginPath();
+                  morphCtx.moveTo(rMargin, ry0 + ln * rSp);
+                  morphCtx.lineTo(rMargin + rStaffW, ry0 + ln * rSp);
+                  morphCtx.stroke();
+                  if (frac < 0.7) {
+                    morphCtx.beginPath();
+                    morphCtx.moveTo(rMargin, ry0 + rBass * 0.75 + ln * rSp);
+                    morphCtx.lineTo(rMargin + rStaffW, ry0 + rBass * 0.75 + ln * rSp);
+                    morphCtx.stroke();
+                  }
+                }
+                // Tiny subtle printed ink note-dots across the right page staves so it cross-fades seamlessly into the photo!
+                morphCtx.fillStyle = `rgba(36, 40, 48, ${(sheetAlpha * openT * 0.62).toFixed(3)})`;
+                for (let d = 0; d < 7; d++) {
+                  const dx = rMargin + rStaffW * (0.10 + d * 0.13);
+                  const dy = ry0 + (((d * 3 + Math.round(frac * 10)) % 5) * rSp);
+                  morphCtx.beginPath();
+                  morphCtx.ellipse(dx, dy, Math.max(1.2, 2.3 * curSheetScale), Math.max(0.9, 1.6 * curSheetScale), -0.35, 0, Math.PI * 2);
+                  morphCtx.fill();
+                }
+              });
+            }
+            morphCtx.restore();
+          }
+
+          // 2. LEFT PAGE (x = -sw .. 0) — carries the live engraved Nocturne in C score!
+          morphCtx.save();
+          morphCtx.translate(-sw * 0.5, 0);
+
+          morphCtx.shadowColor = `rgba(0, 0, 0, ${(sheetAlpha * (1 - teachT * 0.55) * 0.58).toFixed(3)})`;
+          morphCtx.shadowBlur = 38 * curSheetScale;
+          morphCtx.shadowOffsetY = 20 * curSheetScale;
+
+          if (openT < 0.35) {
+            roundRectPath(morphCtx, -sw * 0.5 + 3.5 * curSheetScale, -sh * 0.5 + 4 * curSheetScale, sw, sh, 6 * curSheetScale);
+            morphCtx.fillStyle = `rgba(222, 213, 196, ${(sheetAlpha * (1 - openT / 0.35) * 0.68).toFixed(3)})`;
+            morphCtx.fill();
+            morphCtx.shadowColor = 'transparent';
+          }
+
+          roundRectPath(morphCtx, -sw * 0.5, -sh * 0.5, sw, sh, 5 * curSheetScale);
+          const paperGrad = morphCtx.createLinearGradient(-sw * 0.5, -sh * 0.5, sw * 0.5, sh * 0.5);
+          paperGrad.addColorStop(0, `rgba(252, 248, 239, ${sheetAlpha.toFixed(3)})`);
+          paperGrad.addColorStop(0.75, `rgba(246, 240, 227, ${sheetAlpha.toFixed(3)})`);
+          paperGrad.addColorStop(1, openT > 0.05
+            ? `rgba(224, 215, 198, ${sheetAlpha.toFixed(3)})`
+            : `rgba(238, 229, 212, ${sheetAlpha.toFixed(3)})`);
+          morphCtx.fillStyle = paperGrad;
           morphCtx.fill();
           morphCtx.shadowColor = 'transparent';
-          morphCtx.strokeStyle = `rgba(214, 202, 180, ${sheetAlpha.toFixed(3)})`;
-          morphCtx.lineWidth = 1.5 * curSheetScale;
+
+          morphCtx.strokeStyle = `rgba(186, 174, 152, ${(sheetAlpha * 0.72).toFixed(3)})`;
+          morphCtx.lineWidth = Math.max(0.6, 1.1 * curSheetScale);
           morphCtx.stroke();
 
-          morphCtx.fillStyle = `rgba(21, 25, 34, ${(sheetAlpha * lineDraw).toFixed(3)})`;
-          morphCtx.font = `700 ${Math.max(8, Math.round(17 * curSheetScale))}px "Cormorant Garamond", Georgia, serif`;
+          // Editorial Title Block (Henle / Conservatory Score Engraving)
+          morphCtx.fillStyle = `rgba(22, 26, 34, ${inkA.toFixed(3)})`;
+          morphCtx.font = `600 ${Math.max(7, Math.round(19.5 * curSheetScale))}px "Cormorant Garamond", Georgia, serif`;
           morphCtx.textAlign = 'center';
           morphCtx.textBaseline = 'middle';
           morphCtx.fillText('Nocturne in C', 0, -sh * 0.5 + sh * 0.088);
 
-          morphCtx.fillStyle = `rgba(108, 100, 88, ${(sheetAlpha * lineDraw).toFixed(3)})`;
-          morphCtx.font = `600 ${Math.max(6, Math.round(8.5 * curSheetScale))}px "Plus Jakarta Sans", sans-serif`;
-          morphCtx.fillText('ETUDIA · A4', 0, -sh * 0.5 + sh * 0.132);
+          morphCtx.strokeStyle = `rgba(176, 146, 88, ${(inkA * 0.55).toFixed(3)})`;
+          morphCtx.lineWidth = Math.max(0.5, 0.8 * curSheetScale);
+          morphCtx.beginPath();
+          morphCtx.moveTo(-sw * 0.14, -sh * 0.5 + sh * 0.125);
+          morphCtx.lineTo(sw * 0.14, -sh * 0.5 + sh * 0.125);
+          morphCtx.stroke();
 
-          const marginX = sw * 0.095;
-          const staffW = (sw - marginX * 2) * lineDraw;
-          const staffSpacing = sh * 0.019;
-          const bassOffset = sh * 0.145;
+          const marginX = sw * 0.105;
+          if (curSheetScale > 0.52) {
+            morphCtx.fillStyle = `rgba(48, 52, 62, ${(inkA * 0.90).toFixed(3)})`;
+            morphCtx.font = `italic 600 ${Math.max(6, Math.round(9.8 * curSheetScale))}px "Cormorant Garamond", Georgia, serif`;
+            morphCtx.textAlign = 'left';
+            morphCtx.fillText('Andante espressivo', -sw * 0.5 + marginX, -sh * 0.5 + sh * 0.195);
 
-          [0.26, 0.63].forEach((frac) => {
+            morphCtx.fillStyle = `rgba(114, 104, 88, ${(inkA * 0.85).toFixed(3)})`;
+            morphCtx.font = `600 ${Math.max(5.5, Math.round(7.6 * curSheetScale))}px "Plus Jakarta Sans", sans-serif`;
+            morphCtx.textAlign = 'right';
+            morphCtx.fillText('ETUDIA · A4', sw * 0.5 - marginX, -sh * 0.5 + sh * 0.195);
+          }
+
+          const fullStaffW = sw - marginX * 2;
+          const staffW = fullStaffW * lineDraw;
+          const staffSpacing = sh * 0.0175;
+          const bassOffset = sh * 0.132;
+          const clefX = -sw * 0.5 + marginX + sw * 0.048;
+          const meterX = -sw * 0.5 + marginX + sw * 0.105;
+
+          [0.285, 0.635].forEach((frac, sysIdx) => {
             const y0 = -sh * 0.5 + sh * frac;
-            morphCtx.strokeStyle = `rgba(34, 40, 52, ${(sheetAlpha * 0.72).toFixed(3)})`;
-            morphCtx.lineWidth = Math.max(0.6, 0.95 * curSheetScale);
+            const totalH = bassOffset + 4 * staffSpacing;
+
+            morphCtx.strokeStyle = `rgba(34, 38, 48, ${(sheetAlpha * 0.68).toFixed(3)})`;
+            morphCtx.lineWidth = Math.max(0.45, 0.78 * curSheetScale);
             for (let ln = 0; ln < 5; ln++) {
               morphCtx.beginPath();
               morphCtx.moveTo(-sw * 0.5 + marginX, y0 + ln * staffSpacing);
@@ -1328,19 +1639,80 @@
               morphCtx.lineTo(-sw * 0.5 + marginX + staffW, y0 + bassOffset + ln * staffSpacing);
               morphCtx.stroke();
             }
-            if (lineDraw > 0.2) {
-              const totalH = bassOffset + 4 * staffSpacing;
-              [0, 0.52, 1.0].forEach((bx, bi) => {
+
+            if (lineDraw > 0.15) {
+              drawGrandStaffBrace(morphCtx, -sw * 0.5 + marginX - 3.5 * curSheetScale, y0, y0 + totalH, curSheetScale, inkA * 0.92);
+              drawTrebleClef(morphCtx, clefX, y0, staffSpacing, inkA * 0.92);
+              drawBassClef(morphCtx, clefX, y0 + bassOffset, staffSpacing, inkA * 0.92);
+
+              if (sysIdx === 0 && curSheetScale > 0.52) {
+                morphCtx.fillStyle = `rgba(24, 28, 36, ${(inkA * 0.92).toFixed(3)})`;
+                morphCtx.font = `700 ${Math.max(7, Math.round(staffSpacing * 2.35))}px "Cormorant Garamond", Georgia, serif`;
+                morphCtx.textAlign = 'center';
+                morphCtx.textBaseline = 'middle';
+                morphCtx.fillText('4', meterX, y0 + staffSpacing * 1.05);
+                morphCtx.fillText('4', meterX, y0 + staffSpacing * 3.05);
+                morphCtx.fillText('4', meterX, y0 + bassOffset + staffSpacing * 1.05);
+                morphCtx.fillText('4', meterX, y0 + bassOffset + staffSpacing * 3.05);
+
+                morphCtx.font = `italic 700 ${Math.max(7, Math.round(12 * curSheetScale))}px "Cormorant Garamond", Georgia, serif`;
+                morphCtx.fillStyle = `rgba(38, 42, 52, ${(inkA * 0.82).toFixed(3)})`;
+                morphCtx.fillText('p', meterX + sw * 0.055, y0 + bassOffset * 0.64);
+              }
+
+              [0, 0.56, 1.0].forEach((bx, bi) => {
                 if (lineDraw < bx) return;
-                const pxLine = -sw * 0.5 + marginX + (sw - marginX * 2) * bx;
-                morphCtx.lineWidth = (bi === 0 ? 1.7 : bi === 2 ? 2.0 : 0.9) * curSheetScale;
+                const pxLine = -sw * 0.5 + marginX + fullStaffW * bx;
+                morphCtx.strokeStyle = `rgba(26, 30, 38, ${(inkA * 0.86).toFixed(3)})`;
+                morphCtx.lineWidth = (bi === 0 ? 1.25 : bi === 2 && sysIdx === 1 ? 2.4 : 0.85) * curSheetScale;
                 morphCtx.beginPath();
                 morphCtx.moveTo(pxLine, y0);
                 morphCtx.lineTo(pxLine, y0 + totalH);
                 morphCtx.stroke();
+                if (bi === 2 && sysIdx === 1) {
+                  morphCtx.lineWidth = 0.85 * curSheetScale;
+                  morphCtx.beginPath();
+                  morphCtx.moveTo(pxLine - 3.8 * curSheetScale, y0);
+                  morphCtx.lineTo(pxLine - 3.8 * curSheetScale, y0 + totalH);
+                  morphCtx.stroke();
+                }
               });
+
+              if (lineDraw > 0.72) {
+                const slurA = smoothstep(0.72, 1.0, lineDraw) * sheetAlpha * 0.68;
+                const sx1 = -sw * 0.5 + sw * 0.27;
+                const sx2 = -sw * 0.5 + sw * 0.83;
+                const sy = y0 - staffSpacing * 2.55;
+                morphCtx.strokeStyle = `rgba(28, 32, 42, ${slurA.toFixed(3)})`;
+                morphCtx.lineWidth = Math.max(0.55, 1.05 * curSheetScale);
+                morphCtx.beginPath();
+                morphCtx.moveTo(sx1, sy + staffSpacing * 0.9);
+                morphCtx.quadraticCurveTo((sx1 + sx2) * 0.5, sy - staffSpacing * 1.15, sx2, sy + staffSpacing * 0.8);
+                morphCtx.stroke();
+              }
             }
           });
+
+          if (curSheetScale > 0.58) {
+            morphCtx.fillStyle = `rgba(132, 122, 106, ${(inkA * 0.78).toFixed(3)})`;
+            morphCtx.font = `500 ${Math.max(5.5, Math.round(7.4 * curSheetScale))}px "Plus Jakarta Sans", sans-serif`;
+            morphCtx.textAlign = 'center';
+            morphCtx.fillText('— 1 —', 0, sh * 0.5 - sh * 0.055);
+          }
+
+          morphCtx.restore();
+
+          // Soft vertical spine crease shadow along x = 0 while unfolding into 2 pages!
+          if (openT > 0.04) {
+            const creaseW = Math.max(4, sw * 0.08 * openT);
+            const creaseGrad = morphCtx.createLinearGradient(-creaseW, 0, creaseW, 0);
+            creaseGrad.addColorStop(0, 'rgba(38, 30, 20, 0)');
+            creaseGrad.addColorStop(0.5, `rgba(38, 30, 20, ${(sheetAlpha * openT * 0.22).toFixed(3)})`);
+            creaseGrad.addColorStop(1, 'rgba(38, 30, 20, 0)');
+            morphCtx.fillStyle = creaseGrad;
+            morphCtx.fillRect(-creaseW, -sh * 0.5, creaseW * 2, sh);
+          }
+
           morphCtx.restore();
         }
 
@@ -1414,22 +1786,23 @@
           const sheetPos = getSheetNoteCoords(n);
           if (toSheet > 0.001) {
             const shT = easeInOutCubic(toSheet);
-            const noteHeadW = 11.8 * curSheetScale;
-            const noteHeadH = 8.4 * curSheetScale;
+            // Authentic slanted oval engraved notehead (tilted -24 deg like real Urtext sheet music!)
+            const noteHeadW = 10.2 * curSheetScale;
+            const noteHeadH = 7.2 * curSheetScale;
             const arcLift = -Math.sin(shT * Math.PI) * (narrow ? 28 : 68 + (idx % 4) * 14);
             curX = lerp(curX, sheetPos.x - noteHeadW * 0.5, shT);
             curY = lerp(curY, sheetPos.y - noteHeadH * 0.5, shT) + arcLift;
             curW = lerp(curW, noteHeadW, shT);
             curH = lerp(curH, noteHeadH, shT);
             curR = lerp(curR, noteHeadH * 0.5, shT);
-            curRot = lerp(0, -0.32 + curSheetRot, shT);
+            curRot = lerp(curRot, -0.38 + curSheetRot, shT);
           } else if (toNotes > 0.85 && np.visH < 8) {
             return;
           }
 
           const colorTop = n.hand === 'R' ? [116, 224, 255] : [252, 202, 102];
           const colorBot = n.hand === 'R' ? [24, 134, 218] : [218, 122, 34];
-          const inkRgb = [21, 26, 38];
+          const inkRgb = [22, 26, 34];
           const inkMix = smoothstep(0.35, 0.90, toSheet);
 
           morphCtx.save();
@@ -1441,7 +1814,7 @@
           grad.addColorStop(1, lerpRgb(colorBot, inkRgb, inkMix, barAlpha * 0.95));
           morphCtx.fillStyle = grad;
           morphCtx.fill();
-          if (inkMix < 0.8) {
+          if (inkMix < 0.78) {
             morphCtx.strokeStyle = `rgba(255, 255, 255, ${(barAlpha * (1 - inkMix) * 0.28).toFixed(3)})`;
             morphCtx.lineWidth = 0.9;
             morphCtx.stroke();
@@ -1463,20 +1836,21 @@
             morphCtx.fillText(n.finger, bx, by + 0.5);
           }
 
+          // Engraved vertical stems, sloped eighth-note beams, and refined Urtext italic fingering numerals (ZERO chunky cartoon bubbles!)
           if (stemReveal > 0.02) {
-            const stemLen = 28 * curSheetScale * stemReveal;
+            const stemLen = 24 * curSheetScale * stemReveal;
             const cosR = Math.cos(curSheetRot);
             const sinR = Math.sin(curSheetRot);
             const isUp = n.hand === 'R';
-            const sxLocal = (isUp ? 4.8 : -4.8) * curSheetScale;
+            const sxLocal = (isUp ? 4.3 : -4.3) * curSheetScale;
             const syEnd = isUp ? -stemLen : stemLen;
             const x1 = sheetPos.x + sxLocal * cosR;
             const y1 = sheetPos.y + sxLocal * sinR;
             const x2 = sheetPos.x + sxLocal * cosR - syEnd * sinR;
             const y2 = sheetPos.y + sxLocal * sinR + syEnd * cosR;
 
-            morphCtx.strokeStyle = `rgba(21, 26, 38, ${(stemReveal * masterAlpha).toFixed(3)})`;
-            morphCtx.lineWidth = Math.max(0.8, 1.45 * curSheetScale);
+            morphCtx.strokeStyle = `rgba(22, 26, 34, ${(stemReveal * masterAlpha).toFixed(3)})`;
+            morphCtx.lineWidth = Math.max(0.7, 1.18 * curSheetScale);
             morphCtx.beginPath();
             morphCtx.moveTo(x1, y1);
             morphCtx.lineTo(x2, y2);
@@ -1487,29 +1861,25 @@
               beamEndpoints.get(n.beam).push({ x: x2, y: y2 });
             }
 
-            if (curSheetScale > 0.55) {
-              const badgeOff = isUp ? -(stemLen + 11 * curSheetScale) : (stemLen + 11 * curSheetScale);
-              const bpx = sheetPos.x - badgeOff * sinR;
-              const bpy = sheetPos.y + badgeOff * cosR;
-              const br = 6.8 * curSheetScale;
-              morphCtx.beginPath();
-              morphCtx.arc(bpx, bpy, br, 0, Math.PI * 2);
+            // Refined Urtext fingering numeral (deep conservatory sapphire for RH, warm burnt amber for LH — no sticker circles!)
+            if (curSheetScale > 0.56) {
+              const numOff = isUp ? -(stemLen + 8.5 * curSheetScale) : (stemLen + 9.5 * curSheetScale);
+              const npx = sheetPos.x - numOff * sinR;
+              const npy = sheetPos.y + numOff * cosR;
               morphCtx.fillStyle = isUp
-                ? `rgba(13, 114, 178, ${(stemReveal * masterAlpha).toFixed(3)})`
-                : `rgba(201, 122, 22, ${(stemReveal * masterAlpha).toFixed(3)})`;
-              morphCtx.fill();
-              morphCtx.fillStyle = `rgba(255, 255, 255, ${(stemReveal * masterAlpha).toFixed(3)})`;
-              morphCtx.font = `700 ${Math.max(6, Math.round(8.2 * curSheetScale))}px "Plus Jakarta Sans", sans-serif`;
+                ? `rgba(18, 92, 152, ${(stemReveal * masterAlpha * 0.92).toFixed(3)})`
+                : `rgba(164, 90, 18, ${(stemReveal * masterAlpha * 0.92).toFixed(3)})`;
+              morphCtx.font = `italic 700 ${Math.max(7, Math.round(10.5 * curSheetScale))}px "Cormorant Garamond", Georgia, serif`;
               morphCtx.textAlign = 'center';
               morphCtx.textBaseline = 'middle';
-              morphCtx.fillText(n.finger, bpx, bpy + 0.5);
+              morphCtx.fillText(n.finger, npx, npy);
             }
           }
         });
 
         if (stemReveal > 0.25) {
-          morphCtx.strokeStyle = `rgba(21, 26, 38, ${(stemReveal * masterAlpha).toFixed(3)})`;
-          morphCtx.lineWidth = Math.max(1.8, 3.6 * curSheetScale);
+          morphCtx.strokeStyle = `rgba(22, 26, 34, ${(stemReveal * masterAlpha).toFixed(3)})`;
+          morphCtx.lineWidth = Math.max(1.6, 3.1 * curSheetScale);
           morphCtx.lineCap = 'butt';
           beamEndpoints.forEach((pts) => {
             if (pts.length >= 2) {
@@ -1519,6 +1889,21 @@
               morphCtx.stroke();
             }
           });
+        }
+
+        // Teacher's REAL foreground left thumb & right hand wrap OVER the unfolding booklet edges right as it seats into his hands!
+        const handsGripA = smoothstep(0.718, 0.742, p) * (1 - smoothstep(0.754, 0.77, p));
+        if (handsGripA > 0.01 && targetBook.rect && teacherHandsImg.complete && teacherHandsImg.naturalWidth > 0) {
+          morphCtx.save();
+          morphCtx.globalAlpha = handsGripA;
+          morphCtx.drawImage(
+            teacherHandsImg,
+            targetBook.rect.left,
+            targetBook.rect.top,
+            targetBook.rect.width,
+            targetBook.rect.height
+          );
+          morphCtx.restore();
         }
 
         // =================================================================
@@ -1703,8 +2088,8 @@
     // Step B: As her iPhone charges with golden-cyan light and the camera dollies in, a glowing golden
     //         comet arc & expanding harmonic portal rings trace the exact Etudia Logo launching out of her phone!
     const studioActive = smoothstep(0.70, 0.75, p) * (1 - smoothstep(0.86, 0.91, p));
-    const sheetPt = getStudioPoint(0.41, 0.515);
-    const phonePt = getStudioPoint(0.705, 0.595);
+    const sheetPt = getTeacherEmitPt();
+    const phonePt = getStudentPhonePt();
 
     if (studioActive > 0.01) {
       const flowIn = smoothstep(0.72, 0.78, p);
@@ -1929,8 +2314,8 @@
       el.header.inert = !showHeader;
     }
 
-    const actIdx = p < 0.13 ? 0 : p < 0.27 ? 1 : p < 0.41 ? 2 : p < 0.55 ? 3 : p < 0.69 ? 4 : p < 0.84 ? 5 : 6;
-    el.stepPills.forEach((btn, idx) => btn.classList.toggle('is-active', idx === actIdx));
+    const navIdx = p < 0.27 ? 0 : p < 0.55 ? 1 : p < 0.69 ? 2 : p < 0.84 ? 3 : 4;
+    el.stepPills.forEach((btn, idx) => btn.classList.toggle('is-active', idx === navIdx));
 
     // Smooth camera cross-dissolves across all 6 scenic backgrounds
     const t12 = smoothstep(0.10, 0.16, p);   // S1 -> S2 (Acoustic -> MP3 & Falling Notes)
@@ -1985,16 +2370,19 @@
       el.layers.s3Near.style.transform = `translate3d(${(lerp(-34, 4, drift) + px * 22).toFixed(1)}px, ${(lerp(12, 38, drift) + py * 12).toFixed(1)}px, 0)`;
     }
 
-    // Scene 4: Mahogany Desk (Act 5 A4 Sheet)
+    // Scene 4: Mahogany Desk (Act 5 A4 Sheet — subtle warm depth drift behind the engraved archival PDF!)
     const s4Op = t34 * (1 - t46);
     setScene(el.scenes.s4, s4Op, rm ? 1.0 : lerp(1.10, 1.0, t34) + t46 * 0.08, rm ? 0 : (1 - t34) * 3.5 + t46 * 3.5);
-    if (s4Op > 0.004) {
+    if (s4Op > 0.004 && el.layers.s4Scene) {
       const drift = rm ? 0 : seg(p, 0.54, 0.75);
+      el.layers.s4Scene.style.transformOrigin = 'center center';
       el.layers.s4Scene.style.transform = `translate3d(${(-px * 7).toFixed(1)}px, ${(lerp(18, -18, drift) - py * 5).toFixed(1)}px, 0) scale(1.06)`;
-      el.layers.s4Near.style.transform = `translate3d(${(lerp(28, 4, drift) + px * 22).toFixed(1)}px, ${(lerp(-16, 22, drift) + py * 12).toFixed(1)}px, 0)`;
+      if (el.layers.s4Near) {
+        el.layers.s4Near.style.transform = `translate3d(${(lerp(28, 4, drift) + px * 22).toFixed(1)}px, ${(lerp(-16, 22, drift) + py * 12).toFixed(1)}px, 0)`;
+      }
     }
 
-    // Scene 6: Teacher Holding A4 Sheet & Student Opening iPhone (Act 6 -> Camera Dollies Straight Into Her Phone!)
+    // Scene 6: 3-Layer Responsive Conservatory Studio (Empty Grand Piano Room + Transparent Teacher + Transparent Student!)
     const s6Op = t46 * (1 - t65);
     const phoneZoom = easeInOutCubic(smoothstep(0.79, 0.89, p));
     if (el.scenes.s6) {
@@ -2002,11 +2390,31 @@
       el.scenes.s6.classList.toggle('is-active', active);
       el.scenes.s6.style.opacity = s6Op.toFixed(3);
       el.scenes.s6.style.filter = (!rm && phoneZoom > 0.05) ? `blur(${(phoneZoom * 7.5).toFixed(1)}px)` : 'none';
-      if (active && el.layers.s6Scene) {
-        // Lock zoom origin right onto the student's iPhone (70.5%, 59.5%) so the camera dives INTO her phone!
-        el.layers.s6Scene.style.transformOrigin = '70.5% 59.5%';
-        const sc = rm ? 1.02 : lerp(1.06, 1.0, t46) + phoneZoom * 1.55;
-        el.layers.s6Scene.style.transform = `translate3d(${(-px * 6 * (1 - phoneZoom)).toFixed(1)}px, ${(-py * 4 * (1 - phoneZoom)).toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+      if (active) {
+        if (el.layers.s6Scene) {
+          el.layers.s6Scene.style.transformOrigin = '70% 60%';
+          const bgSc = rm ? 1.02 : lerp(1.06, 1.01, t46) + phoneZoom * 1.25;
+          el.layers.s6Scene.style.transform = `translate3d(${(-px * 6 * (1 - phoneZoom)).toFixed(1)}px, ${(-py * 4 * (1 - phoneZoom)).toFixed(1)}px, 0) scale(${bgSc.toFixed(3)})`;
+        }
+        if (el.layers.s6TeacherGroup) {
+          const tIn = rm ? 1 : easeOutCubic(t46);
+          const tX = rm ? 0 : lerp(-26, 0, tIn) + px * 11 * (1 - phoneZoom) - phoneZoom * (narrow ? 90 : 180);
+          const tY = rm ? 0 : lerp(12, 0, tIn) + py * 6 * (1 - phoneZoom);
+          el.layers.s6TeacherGroup.style.opacity = (1 - smoothstep(0.80, 0.87, p)).toFixed(3);
+          el.layers.s6TeacherGroup.style.transform = `translate3d(${tX.toFixed(1)}px, ${tY.toFixed(1)}px, 0)`;
+        }
+        if (el.layers.s6Sheet) {
+          // Real photographed sheet appears pixel-for-pixel ONLY once our unfolding A4 booklet finishes opening in his hands!
+          const realSheetA = smoothstep(0.724, 0.752, p);
+          el.layers.s6Sheet.style.opacity = realSheetA.toFixed(3);
+        }
+        if (el.layers.s6Student) {
+          const sIn = rm ? 1 : easeOutCubic(t46);
+          const sX = rm ? 0 : lerp(28, 0, sIn) + px * 15 * (1 - phoneZoom);
+          const sY = rm ? 0 : lerp(14, 0, sIn) + py * 7 * (1 - phoneZoom);
+          const sSc = rm ? 1.0 : 1.0 + phoneZoom * 1.45;
+          el.layers.s6Student.style.transform = `translate3d(${sX.toFixed(1)}px, ${sY.toFixed(1)}px, 0) scale(${sSc.toFixed(3)})`;
+        }
       }
     }
 
@@ -2041,7 +2449,7 @@
     const goalArc = document.getElementById('goal-ring-arc');
     if (goalArc && b6In > 0.01) {
       const fillP = rm || isScreenshot ? 1 : easeOutCubic(smoothstep(0.74, 0.79, p));
-      goalArc.style.strokeDashoffset = lerp(119.4, 16, fillP).toFixed(1);
+      goalArc.style.strokeDashoffset = lerp(113.1, 15, fillP).toFixed(1);
     }
 
     // =========================================================================
@@ -2057,7 +2465,7 @@
 
       if (b7Active && el.objs.launchLogoE) {
         // Measure settled target center of #launch-logo-e (without its transform) so start point locks 100% onto student's iPhone!
-        const phonePt = getStudioPoint(0.705, 0.595);
+        const phonePt = getStudentPhonePt();
         const stageEl = document.getElementById('finale-brand-stage');
         const stageRect = stageEl ? stageEl.getBoundingClientRect() : null;
         const logoRestX = stageRect ? (stageRect.left + 38) : (cW * 0.42);
