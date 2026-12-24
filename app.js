@@ -16,6 +16,15 @@
     return t * t * (3 - 2 * t);
   };
   const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+  // The practice act (p 0.44 → 0.54) holds five beats: it gets more of the scroll than its share of p,
+  // so each beat has about a screen of scrolling (see #scroll-track height).
+  const WARP_Q1 = 607 / 1740, WARP_Q2 = 1107 / 1740;
+  const warpP = (q) => q < WARP_Q1 ? q / WARP_Q1 * 0.44
+    : q < WARP_Q2 ? 0.44 + (q - WARP_Q1) / (WARP_Q2 - WARP_Q1) * 0.10
+    : 0.54 + (q - WARP_Q2) / (1 - WARP_Q2) * 0.46;
+  const unwarpP = (p) => p < 0.44 ? p / 0.44 * WARP_Q1
+    : p < 0.54 ? WARP_Q1 + (p - 0.44) / 0.10 * (WARP_Q2 - WARP_Q1)
+    : WARP_Q2 + (p - 0.54) / 0.46 * (1 - WARP_Q2);
   const easeInOutCubic = (t) => {
     const x = clamp01(t);
     return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
@@ -85,6 +94,10 @@
       b2: document.getElementById('beat-2'),
       b3: document.getElementById('beat-3'),
       b4: document.getElementById('beat-4'),
+      b4b: document.getElementById('beat-4b'),
+      b4c: document.getElementById('beat-4c'),
+      b4d: document.getElementById('beat-4d'),
+      b4e: document.getElementById('beat-4e'),
       b5: document.getElementById('beat-5'),
       b6: document.getElementById('beat-6'),
       b7: document.getElementById('beat-7'),
@@ -134,33 +147,32 @@
   }
 
   // Minimal 5-section product navigation stops (Import, Practice, Sheets, Curriculum, Try Piano)
-  const ACT_STOPS = [0.21, 0.48, 0.63, 0.78, 0.96];
+  const ACT_STOPS = [0.21, 0.452, 0.63, 0.78, 0.96];
   el.stepPills.forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = parseInt(btn.dataset.act, 10) || 0;
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       window.scrollTo({
-        top: maxScroll * ACT_STOPS[idx],
+        top: maxScroll * unwarpP(ACT_STOPS[idx]),
         behavior: reducedMotion() ? 'auto' : 'smooth',
       });
     });
   });
 
-  // Act 4 Interactive Single-Row Feature Spotlight (0: 3D Hands, 1: A-B Loop & Tempo, 2: Live Scoring & Progress)
-  const practiceSlides = Array.from(document.querySelectorAll('#practice-pillars .pillar-slide'));
-  const practiceDots = Array.from(document.querySelectorAll('#practice-pillars .pillar-dot'));
-  const pillarCounterEl = document.getElementById('pillar-counter');
-  let manualPracticeMode = null;
-  let manualModeTimer = null;
-  let lastRenderedMode = -1;
-  practiceDots.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const m = parseInt(btn.dataset.demo, 10);
-      manualPracticeMode = Number.isFinite(m) ? m : 0;
-      clearTimeout(manualModeTimer);
-      manualModeTimer = setTimeout(() => { manualPracticeMode = null; }, 9000);
-    });
-  });
+  // How much of each showcase is on screen (0…1), eased toward the active one so they crossfade.
+  const modeWeights = [1, 0, 0, 0, 0, 0];
+  let lastModeTime = null;
+  const easeModeWeights = (targets, t) => {
+    const dt = lastModeTime === null ? 1 : Math.min(0.1, Math.max(0, t - lastModeTime));
+    lastModeTime = t;
+    const k = isScreenshot ? 1 : 1 - Math.exp(-dt * 6.5);
+    for (let i = 0; i < modeWeights.length; i++) {
+      modeWeights[i] += ((targets[i] || 0) - modeWeights[i]) * k;
+      if (Math.abs(modeWeights[i] - (targets[i] || 0)) < 0.002) modeWeights[i] = targets[i] || 0;
+    }
+  };
+  // Last drawn 3D hands, for the skeleton the hand-check showcase draws over them.
+  const handRigs = { L: null, R: null };
 
   // Waitlist & App Store Dialog wiring (only shows "Added to waitlist" AFTER submitting a valid email)
   function syncWaitlistUI(forceEdit = false) {
@@ -669,11 +681,17 @@
     handOffCtx.restore();
 
     // Blit unified frosted 3D hand onto main canvas with soft studio drop shadow
+    // Soft studio shadow: a gradient under the palm. A canvas shadowBlur over the whole hand image
+    // cost a full blur pass for each hand on every frame.
     ctx.save();
+    const shR = palmDrawW * 0.62;
+    const shY = sol.palmCenter.y + Math.max(2.5, kw * 0.14) + palmDrawH * 0.08;
+    const sh = ctx.createRadialGradient(sol.palmCenter.x, shY, shR * 0.15, sol.palmCenter.x, shY, shR);
+    sh.addColorStop(0, `rgba(0, 0, 0, ${(alpha * 0.34).toFixed(3)})`);
+    sh.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = sh;
+    ctx.fillRect(sol.palmCenter.x - shR, shY - shR, shR * 2, shR * 2);
     ctx.globalAlpha = alpha * 0.84;
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.46)';
-    ctx.shadowBlur = Math.max(5, kw * 0.28);
-    ctx.shadowOffsetY = Math.max(2.5, kw * 0.14);
     ctx.drawImage(handOffCanvas, 0, 0, boxW * dpr, boxH * dpr, boxLeft, boxTop, boxW, boxH);
     ctx.restore();
 
@@ -719,6 +737,10 @@
       ctx.fillText(String(idx + 1), tip.x, tip.y + 0.5);
     }
     ctx.restore();
+    return {
+      palmCenter: sol.palmCenter, palmAngle, palmDrawH, isRight,
+      fingers: sol.fingers.map((f) => ({ pivot: f.pivot, tip: f.renderedTip })),
+    };
   }
 
   // Helper: Draw a calligraphic Grand Staff curly brace (authentic Henle/Urtext engraving)
@@ -1249,33 +1271,67 @@
 
         // Continuous Living Piano Console (Glides Left [Act 3] -> Right [Act 4])
         const glideP = easeInOutCubic(toPractice);
+        // Which practice beat is on: 0 Wait Mode (arcs + score), 1 sections, 3 hand check, 4 iPhone Duo, 5 two devices.
+        const activeMode = p < 0.458 ? 0 : p < 0.475 ? 1 : p < 0.492 ? 3 : p < 0.509 ? 4 : 5;
+        const modeTargets = activeMode === 0 ? [1, 0, 1] : [];
+        if (activeMode !== 0) modeTargets[activeMode] = 1;
+        easeModeWeights(glideP > 0.2 ? modeTargets : [1, 0, 1], t);
+        // The console is an iPhone 17 screen, grows into iPhone Duo's inner display, then splits in two.
+        const duoT = Math.min(1, modeWeights[4] + modeWeights[5]);
+        const splitT = modeWeights[5];
         const leftX3 = narrow ? cW * 0.06 : cW * 0.055;
         const w3 = narrow ? cW * 0.88 : Math.min(540, cW * 0.425);
-        const leftX4 = narrow ? cW * 0.06 : cW * 0.495;
-        const w4 = narrow ? cW * 0.88 : Math.min(585, cW * 0.455);
-
+        const leftX4o = narrow ? cW * 0.06 : cW * 0.495;
+        const w4o = narrow ? cW * 0.88 : Math.min(585, cW * 0.455);
+        // Act 3 console (glideP = 0), as before.
+        const wfTop3 = narrow ? Math.max(cH * 0.48, 378) : cH * 0.16;
+        const kbH3 = narrow ? Math.min(82, Math.max(66, cH * 0.095)) : 100;
+        const palm3 = 18;
+        const wfKbY3 = narrow ? Math.min(cH - kbH3 - palm3 - 14, Math.max(wfTop3 + 150, cH * 0.73)) : cH * 0.74;
+        // Act 4: the console is a device. An iPhone 17 held sideways, iPhone Duo's inner display stood
+        // half open, or two iPhones of the same size: the notes on one, the keyboard on the other.
+        const PAD_TOP = 48, GAP = narrow ? 18 : 26;
+        const centerX = leftX4o + w4o / 2;
+        const areaTop = narrow ? Math.max(cH * 0.48, 378) - PAD_TOP : cH * 0.11;
+        const areaBot = narrow ? cH - 10 : cH * 0.93;
+        const areaH = areaBot - areaTop;
+        const phone = { w: narrow ? cW * 0.88 : Math.min(700, cW * 0.48) };
+        phone.h = Math.min(areaH, phone.w * (narrow ? 0.62 : 0.47));
+        const duo = { w: narrow ? cW * 0.88 : Math.min(w4o, areaH * 0.8) };
+        duo.h = Math.min(areaH, duo.w / 0.8);
+        const twin = { w: narrow ? cW * 0.84 : Math.min(640, cW * 0.44) };
+        twin.h = Math.min((areaH - GAP) / 2, twin.w * (narrow ? 0.56 : 0.46));
+        const wPhone = Math.max(0, 1 - modeWeights[4] - modeWeights[5]);
+        const wDuoL = modeWeights[4], wTwinL = modeWeights[5];
+        const mix = (a, b, c) => wPhone * a + wDuoL * b + wTwinL * c;
+        const w4 = mix(phone.w, duo.w, twin.w);
+        // The hand check shows the whole hand and wrist in the camera's view: the frame grows to fit them.
+        const handRoom = modeWeights[3] * (narrow ? 70 : 96);
+        const totalH = mix(phone.h, duo.h, twin.h * 2 + GAP) + handRoom;
+        const frameTop4 = areaTop + (areaH - totalH) / 2;
+        // On iPhone Duo the fold is across the middle: the keys fill the lower half, as in the app.
+        const duoPalm = narrow ? 56 : 82;
+        // Keys about a third of the phone's height, like the practice screen held sideways.
+        const kbH4 = mix(phone.h * 0.33, Math.max(70, duo.h * 0.5 - duoPalm), twin.h * 0.4);
+        const palm4 = mix(narrow ? 38 : 50, duoPalm, twin.h * 0.6 - 8) + handRoom;
+        // one device: keys at the bottom above the hands; two: lane fills the top phone, keys start the bottom one
+        const laneBot1 = frameTop4 + totalH - palm4 - kbH4;
+        const laneBot2 = frameTop4 + twin.h - 10;
+        const keysTop2 = frameTop4 + twin.h + GAP + 8;
+        const laneBot4 = lerp(laneBot1, laneBot2, wTwinL);
+        const keysOff4 = Math.max(0, lerp(laneBot1, keysTop2, wTwinL) - laneBot4);
+        const leftX4 = centerX - w4 / 2;
         const wfLeft = lerp(leftX3, leftX4, glideP) - px * (10 * (1 - toSheet));
         const wfW = lerp(w3, w4, glideP);
-        const wfTop = narrow ? Math.max(cH * 0.48, 378) : lerp(cH * 0.16, cH * 0.17, glideP);
-        const kbH = narrow ? Math.min(82, Math.max(66, cH * 0.095)) : lerp(100, 114, glideP);
-        const palmStageH = lerp(18, narrow ? Math.max(66, kbH * 0.85) : Math.max(74, kbH * 0.70), glideP);
-        const wfKbY = narrow ? Math.min(cH - kbH - palmStageH - 14, Math.max(wfTop + 150, cH * 0.73)) : lerp(cH * 0.74, cH * 0.65, glideP);
+        const wfTop = lerp(wfTop3, frameTop4 + PAD_TOP, glideP);
+        const kbH = lerp(kbH3, kbH4, glideP);
+        const palmStageH = lerp(palm3, palm4, glideP);
+        const wfKbY = lerp(wfKbY3, laneBot4, glideP);
+        const keysOffG = keysOff4 * glideP;
         const wfLaneH = Math.max(120, wfKbY - wfTop);
         const kw = wfW / WHITE_COUNT;
 
         // Determine active visual showcase mode inside Act 4 (auto-cycles 1 row per scroll stop or user dot click!)
-        const autoMode = p < 0.465 ? 0 : p < 0.505 ? 1 : 2;
-        const activeMode = manualPracticeMode !== null ? manualPracticeMode : autoMode;
-        if (glideP > 0.20 && activeMode !== lastRenderedMode) {
-          lastRenderedMode = activeMode;
-          practiceSlides.forEach((slide, idx) => slide.classList.toggle('is-active', idx === activeMode));
-          practiceDots.forEach((dot, idx) => {
-            const on = idx === activeMode;
-            dot.classList.toggle('is-active', on);
-            dot.setAttribute('aria-selected', on ? 'true' : 'false');
-          });
-        }
-
         // Exact key-locked falling notes (visibly slows down when A-B Loop 75% Tempo mode is active!)
         const tempoScale = (glideP > 0.4 && activeMode === 1) ? 0.52 : 1.0;
         const flowOffset = (p - 0.30) * 3.1 * tempoScale + (isScreenshot ? 0.18 : t * 0.15 * tempoScale);
@@ -1303,6 +1359,211 @@
 
         // Draw Living Piano Console + Chờ nốt HUD + Articulated Hands (Acts 3 & 4)
         const kbAlpha = smoothstep(0.26, 0.33, p) * (1 - smoothstep(0.53, 0.59, p));
+        let drawShowcases345 = () => {};
+        {
+          // ---- Showcases 3–5: hand check, iPhone Duo, two devices. Drawn above the falling notes
+          // (called from the foreground overlays) and crossfaded by modeWeights. ----
+          drawShowcases345 = (ky, laneTop) => {
+          const consolePadTop = lerp(14, 48, glideP);
+          const consolePadBot = palmStageH;
+          const isEnS = document.body.classList.contains('en');
+          const showA = kbAlpha * smoothstep(0.42, 0.46, p);
+          const conL = wfLeft - 12, conT = laneTop - consolePadTop, conW = wfW + 24;
+          const conH = (ky - laneTop) + kbH + consolePadTop + consolePadBot + keysOffG;
+          // Captions in the page's own voice: a short hairline and spaced mono capitals, like the
+          // chapter eyebrows, over a soft shade instead of an outlined badge.
+          const pill = (text, x, y, color, a, align = 'center') => {
+            morphCtx.save();
+            morphCtx.font = '500 10.5px "JetBrains Mono", ui-monospace, monospace';
+            if ('letterSpacing' in morphCtx) morphCtx.letterSpacing = '1.6px';
+            const label = text.toLocaleUpperCase('vi');
+            const tw = morphCtx.measureText(label).width;
+            const rule = 18, gap = 10;
+            const w = rule + gap + tw;
+            const left = align === 'center' ? x - w / 2 : x;
+            const shade = morphCtx.createRadialGradient(left + w / 2, y, 4, left + w / 2, y, w * 0.7);
+            shade.addColorStop(0, `rgba(6, 9, 15, ${(a * 0.72).toFixed(3)})`);
+            shade.addColorStop(1, 'rgba(6, 9, 15, 0)');
+            morphCtx.fillStyle = shade;
+            morphCtx.fillRect(left - 30, y - 22, w + 60, 44);
+            morphCtx.fillStyle = `rgba(${color}, ${(a * 0.9).toFixed(3)})`;
+            morphCtx.fillRect(left, y - 0.5, rule, 1);
+            morphCtx.fillStyle = `rgba(245, 239, 228, ${(a * 0.94).toFixed(3)})`;
+            morphCtx.textAlign = 'left';
+            morphCtx.textBaseline = 'middle';
+            morphCtx.fillText(label, left + rule + gap, y + 0.5);
+            morphCtx.restore();
+          };
+          const GREEN = '62, 224, 158', ROSE = '255, 96, 128', GOLD = '245, 214, 142', SKY = '110, 218, 255';
+
+          const keysOff = keysOffG;
+          const kyK = ky + keysOff;
+
+          // 3 · Hand check: a camera frame around the console and the hand-pose skeleton over the
+          // two 3D hands on the keys. The right wrist sags and recovers every 4 s (red, then green).
+          const wHand = modeWeights[3] * showA;
+          if (wHand > 0.01) {
+            morphCtx.save();
+            // dim the notes, not the hands
+            morphCtx.fillStyle = `rgba(5, 8, 14, ${(wHand * 0.5).toFixed(3)})`;
+            morphCtx.fillRect(wfLeft, laneTop, wfW, ky - laneTop);
+            const vfL = conL + 14, vfT = conT + 14, vfR = conL + conW - 14, vfB = conT + conH - 14, c = 22;
+            morphCtx.strokeStyle = `rgba(245, 239, 228, ${(wHand * 0.8).toFixed(3)})`;
+            morphCtx.lineWidth = 2;
+            morphCtx.lineCap = 'round';
+            [[vfL, vfT, 1, 1], [vfR, vfT, -1, 1], [vfL, vfB, 1, -1], [vfR, vfB, -1, -1]].forEach(([x, y, sx, sy]) => {
+              morphCtx.beginPath();
+              morphCtx.moveTo(x, y + sy * c); morphCtx.lineTo(x, y); morphCtx.lineTo(x + sx * c, y);
+              morphCtx.stroke();
+            });
+            morphCtx.beginPath();
+            morphCtx.arc(vfR - 12, vfB - 12, 3.5 + (isScreenshot ? 0 : Math.sin(t * 4) * 0.8), 0, Math.PI * 2);
+            morphCtx.fillStyle = `rgba(${ROSE}, ${wHand.toFixed(3)})`;
+            morphCtx.fill();
+
+            const cyc = (t % 4) / 4;
+            const sag = isScreenshot ? 1 : smoothstep(0.12, 0.3, cyc) * (1 - smoothstep(0.6, 0.78, cyc));
+            const bone = (a, b, color, w) => {
+              morphCtx.strokeStyle = `rgba(0, 0, 0, ${(wHand * 0.5).toFixed(3)})`;
+              morphCtx.lineWidth = w + 3;
+              morphCtx.beginPath(); morphCtx.moveTo(a.x, a.y); morphCtx.lineTo(b.x, b.y); morphCtx.stroke();
+              morphCtx.strokeStyle = `rgba(${color}, ${wHand.toFixed(3)})`;
+              morphCtx.lineWidth = w;
+              morphCtx.beginPath(); morphCtx.moveTo(a.x, a.y); morphCtx.lineTo(b.x, b.y); morphCtx.stroke();
+            };
+            const dot = (q, r, color) => {
+              morphCtx.beginPath(); morphCtx.arc(q.x, q.y, r + 1.4, 0, Math.PI * 2);
+              morphCtx.fillStyle = `rgba(0, 0, 0, ${(wHand * 0.45).toFixed(3)})`; morphCtx.fill();
+              morphCtx.beginPath(); morphCtx.arc(q.x, q.y, r, 0, Math.PI * 2);
+              morphCtx.fillStyle = `rgba(${color}, ${wHand.toFixed(3)})`; morphCtx.fill();
+            };
+            let warnAt = null;
+            [handRigs.L, handRigs.R].forEach((rig) => {
+              if (!rig) return;
+              const sagHere = rig.isRight ? sag : 0;
+              const wristCol = sagHere > 0.4 ? ROSE : GREEN;
+              // the wrist: below the palm along its axis, lower while it sags
+              const drop = rig.palmDrawH * (0.42 + sagHere * 0.22);
+              const wrist = {
+                x: rig.palmCenter.x - Math.sin(rig.palmAngle) * drop,
+                y: Math.min(vfB - 8, rig.palmCenter.y + Math.cos(rig.palmAngle) * drop),
+              };
+              rig.fingers.forEach((f, i) => {
+                // a middle joint part way along each finger, as the app's skeleton has
+                const mid = { x: lerp(f.pivot.x, f.tip.x, 0.55), y: lerp(f.pivot.y, f.tip.y, 0.55) };
+                bone(wrist, f.pivot, wristCol, 2.6);
+                bone(f.pivot, mid, i === 0 ? '255, 255, 255' : GREEN, 3);
+                bone(mid, f.tip, i === 0 ? '255, 255, 255' : GREEN, 3);
+                dot(f.pivot, 2.6, '255, 255, 255');
+                dot(mid, 2.6, '255, 255, 255');
+              });
+              dot(wrist, 5.5, wristCol);
+              if (sagHere > 0.4) warnAt = wrist;
+            });
+            if (warnAt) {
+              pill(isEnS ? 'Wrist low' : 'Cổ tay thấp', warnAt.x, Math.min(warnAt.y + 22, vfB - 18), ROSE, wHand);
+            }
+            const good = !warnAt;
+            pill(isEnS ? (good ? 'Wrist level  ·  fingers curved' : 'Right wrist sagging  ·  lift it level') : (good ? 'Cổ tay ngang  ·  ngón cong' : 'Cổ tay phải võng  ·  nâng lên ngang'),
+                 conL + conW / 2, laneTop + (ky - laneTop) * 0.5, good ? GREEN : ROSE, wHand);
+            morphCtx.restore();
+          }
+
+          // 4 · iPhone Duo: the fold across the inner display between notes and keys, the upright
+          // half shaded as it leans back, and a small side view of the phone stood half open.
+          const wDuo = modeWeights[4] * showA * (1 - splitT);
+          if (wDuo > 0.01) {
+            morphCtx.save();
+            const foldY = ky - 2;
+            const lean = morphCtx.createLinearGradient(0, conT, 0, foldY);
+            lean.addColorStop(0, `rgba(0, 0, 0, ${(wDuo * 0.3).toFixed(3)})`);
+            lean.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            morphCtx.fillStyle = lean;
+            morphCtx.fillRect(wfLeft, laneTop, wfW, foldY - laneTop);
+            const band = morphCtx.createLinearGradient(0, foldY - 12, 0, foldY + 12);
+            band.addColorStop(0, 'rgba(0,0,0,0)');
+            band.addColorStop(0.5, `rgba(0, 0, 0, ${(wDuo * 0.6).toFixed(3)})`);
+            band.addColorStop(1, 'rgba(0,0,0,0)');
+            morphCtx.fillStyle = band;
+            morphCtx.fillRect(conL, foldY - 12, conW, 24);
+            const gx = conL + (isScreenshot ? 0.5 : (t * 0.35) % 1) * conW;
+            const glint = morphCtx.createLinearGradient(gx - 70, 0, gx + 70, 0);
+            glint.addColorStop(0, 'rgba(255,255,255,0)');
+            glint.addColorStop(0.5, `rgba(${GOLD}, ${(wDuo * 0.85).toFixed(3)})`);
+            glint.addColorStop(1, 'rgba(255,255,255,0)');
+            morphCtx.fillStyle = glint;
+            morphCtx.fillRect(conL, foldY - 1, conW, 2);
+            // side view, drawn in hairlines like the page's diagrams
+            const sx = conL + 44, sy = foldY - 22;
+            const open = (isScreenshot ? 110 : 110 + Math.sin(t * 1.3) * 10) * Math.PI / 180;
+            const shadeS = morphCtx.createRadialGradient(sx + 30, sy - 16, 4, sx + 30, sy - 16, 80);
+            shadeS.addColorStop(0, `rgba(6, 9, 15, ${(wDuo * 0.7).toFixed(3)})`);
+            shadeS.addColorStop(1, 'rgba(6, 9, 15, 0)');
+            morphCtx.fillStyle = shadeS;
+            morphCtx.fillRect(sx - 50, sy - 90, 200, 120);
+            morphCtx.lineCap = 'round';
+            morphCtx.strokeStyle = `rgba(245, 239, 228, ${(wDuo * 0.9).toFixed(3)})`;
+            morphCtx.lineWidth = 1.6;
+            morphCtx.beginPath();
+            morphCtx.moveTo(sx + 44, sy); morphCtx.lineTo(sx, sy);
+            morphCtx.lineTo(sx + Math.cos(open) * 44, sy - Math.sin(open) * 44);
+            morphCtx.stroke();
+            // the angle, as a dotted gold arc
+            morphCtx.setLineDash([2, 3]);
+            morphCtx.strokeStyle = `rgba(${GOLD}, ${(wDuo * 0.9).toFixed(3)})`;
+            morphCtx.beginPath(); morphCtx.arc(sx, sy, 16, -open, 0); morphCtx.stroke();
+            morphCtx.setLineDash([]);
+            morphCtx.font = '500 10px "JetBrains Mono", ui-monospace, monospace';
+            morphCtx.fillStyle = `rgba(${GOLD}, ${wDuo.toFixed(3)})`;
+            morphCtx.textAlign = 'left'; morphCtx.textBaseline = 'middle';
+            morphCtx.fillText(`${Math.round(open * 180 / Math.PI)}°`, sx + 50, sy - 8);
+            pill(isEnS ? 'Notes on the stand  ·  keys on the table' : 'Nốt rơi phía trên  ·  phím nằm trên bàn',
+                 conL + conW / 2, conT + 44, SKY, wDuo);
+            morphCtx.restore();
+          }
+
+          // 5 · Two devices: the keyboard is now its own phone (the frame splits it off); each key
+          // pressed there sends a light up to the notes, through a link badge in the gap.
+          const wTwo = modeWeights[5] * showA;
+          if (wTwo > 0.01) {
+            morphCtx.save();
+            for (let i = 0; i < 3; i++) {
+              const ph = isScreenshot ? 0.25 + i * 0.25 : ((t * 0.7 + i / 3) % 1);
+              const keyIdx = [3, 7, 10][i];
+              const x = wfLeft + (keyIdx + 0.5) * kw;
+              const y0 = kyK + kbH * 0.45, y1 = laneTop + (ky - laneTop) * 0.55;
+              const y = lerp(y0, y1, easeInOutCubic(ph));
+              const a = wTwo * Math.sin(ph * Math.PI);
+              const g = morphCtx.createRadialGradient(x, y, 0, x, y, 16);
+              g.addColorStop(0, `rgba(${GREEN}, ${a.toFixed(3)})`);
+              g.addColorStop(1, 'rgba(62,224,158,0)');
+              morphCtx.fillStyle = g;
+              morphCtx.fillRect(x - 16, y - 16, 32, 32);
+            }
+            // between the two phones: a dotted gold hairline and what links them
+            const by = ky + keysOff / 2 + 1;
+            morphCtx.setLineDash([2, 4]);
+            morphCtx.strokeStyle = `rgba(${GOLD}, ${(wTwo * 0.8).toFixed(3)})`;
+            morphCtx.lineWidth = 1;
+            morphCtx.lineDashOffset = isScreenshot ? 0 : -t * 14;
+            morphCtx.beginPath(); morphCtx.moveTo(conL + 24, by); morphCtx.lineTo(conL + conW - 24, by); morphCtx.stroke();
+            morphCtx.setLineDash([]);
+            morphCtx.font = '500 9.5px "JetBrains Mono", ui-monospace, monospace';
+            if ('letterSpacing' in morphCtx) morphCtx.letterSpacing = '1.6px';
+            const linkText = (isEnS ? 'Wi-Fi · Bluetooth' : 'Wi-Fi · Bluetooth').toUpperCase();
+            const ltw = morphCtx.measureText(linkText).width;
+            morphCtx.fillStyle = `rgba(7, 10, 17, ${wTwo.toFixed(3)})`;
+            morphCtx.fillRect(conL + conW / 2 - ltw / 2 - 12, by - 8, ltw + 24, 16);
+            morphCtx.fillStyle = `rgba(${GOLD}, ${wTwo.toFixed(3)})`;
+            morphCtx.textAlign = 'center'; morphCtx.textBaseline = 'middle';
+            morphCtx.fillText(linkText, conL + conW / 2, by + 0.5);
+            if ('letterSpacing' in morphCtx) morphCtx.letterSpacing = '0px';
+            pill(isEnS ? 'Phone 1: notes  ·  Phone 2: keyboard' : 'Máy 1: nốt rơi  ·  Máy 2: phím đàn',
+                 conL + conW / 2, conT + 44, GREEN, wTwo);
+            morphCtx.restore();
+          }
+          };
+        }
         if (kbAlpha > 0.01) {
           const enterSlide = lerp(38, 0, smoothstep(0.26, 0.34, p));
           const exitSlide = lerp(0, 44, smoothstep(0.53, 0.60, p));
@@ -1311,12 +1572,24 @@
           const consolePadTop = lerp(14, 48, glideP);
           const consolePadBot = palmStageH;
 
-          roundRectPath(morphCtx, wfLeft - 12, laneTop - consolePadTop, wfW + 24, (ky - laneTop) + kbH + consolePadTop + consolePadBot, 24);
-          morphCtx.fillStyle = `rgba(9, 13, 21, ${(kbAlpha * 0.86).toFixed(3)})`;
-          morphCtx.fill();
-          morphCtx.strokeStyle = lerpRgb([224, 173, 72], [92, 211, 255], glideP * 0.45, kbAlpha * 0.34);
-          morphCtx.lineWidth = 1.3;
-          morphCtx.stroke();
+          // The device: an iPhone 17 screen, iPhone Duo's inner display, then two phones
+          // (notes above, keyboard below) as the keys slide away.
+          const keysOff = keysOffG;
+          const frameL = wfLeft - 12, frameW = wfW + 24, frameT = laneTop - consolePadTop;
+          const frameB = ky + kbH + consolePadBot + keysOff;
+          const radius = lerp(24, lerp(34, 28, duoT), glideP);
+          const frameStroke = lerpRgb([224, 173, 72], [196, 204, 220], glideP * 0.8, kbAlpha * lerp(0.34, 0.6, glideP));
+          const shells = splitT > 0.01
+            ? [[frameT, ky + 10], [ky + keysOff - 8, frameB]]
+            : [[frameT, frameB]];
+          shells.forEach(([top, bottom]) => {
+            roundRectPath(morphCtx, frameL, top, frameW, bottom - top, radius);
+            morphCtx.fillStyle = `rgba(9, 13, 21, ${(kbAlpha * 0.86).toFixed(3)})`;
+            morphCtx.fill();
+            morphCtx.strokeStyle = frameStroke;
+            morphCtx.lineWidth = lerp(1.3, 2.2, glideP);
+            morphCtx.stroke();
+          });
 
           // Act 4 Bilingual Chờ nốt HUD
           const hudA = smoothstep(0.41, 0.47, p) * kbAlpha;
@@ -1339,7 +1612,9 @@
 
       // Live progress & accuracy badge right inside Act 4 Practice Console (top right)
       const isEn = document.body.classList.contains('en');
-      const chordText = activeChordNames.length ? `${activeChordNames.slice(0, 3).join(' · ')}  ✓` : 'C4 · E4 · G4  ✓';
+      // On a phone-width console there is room for two chord names and the percentage only.
+      const roomy = wfW > 420;
+      const chordText = activeChordNames.length ? `${activeChordNames.slice(0, roomy ? 3 : 2).join(' · ')}  ✓` : 'C4 · E4 · G4  ✓';
       morphCtx.fillStyle = `rgba(245, 239, 228, ${hudA.toFixed(3)})`;
       morphCtx.font = '700 12px "Plus Jakarta Sans", sans-serif';
       morphCtx.textAlign = 'left';
@@ -1347,7 +1622,7 @@
       morphCtx.fillText(`${isEn ? 'Wait Mode' : 'Chờ nốt'}  ·  ${chordText}`, wfLeft + 70, barY + 13);
 
       // Animated mini emerald accuracy ring + percentage (96% · 12p)
-      const ringCx = wfLeft + wfW - 118;
+      const ringCx = wfLeft + wfW - (roomy ? 118 : 46);
       const ringCy = barY + 13;
       morphCtx.beginPath();
       morphCtx.arc(ringCx, ringCy, 7.5, 0, Math.PI * 2);
@@ -1363,7 +1638,7 @@
       morphCtx.fillStyle = `rgba(245, 216, 150, ${(hudA * 0.94).toFixed(3)})`;
       morphCtx.font = '600 11px "Plus Jakarta Sans", sans-serif';
       morphCtx.textAlign = 'right';
-      morphCtx.fillText(isEn ? '96% · 23 Units' : '96% · 23 Chặng', wfLeft + wfW - 6, barY + 13);
+      morphCtx.fillText(roomy ? (isEn ? '96% · 23 Units' : '96% · 23 Chặng') : '96%', wfLeft + wfW - 6, barY + 13);
           }
 
           morphCtx.strokeStyle = `rgba(245, 239, 228, ${(kbAlpha * 0.055).toFixed(3)})`;
@@ -1376,15 +1651,16 @@
             morphCtx.stroke();
           }
 
+          const kyK = ky + keysOff;
           morphCtx.fillStyle = `rgba(176, 36, 48, ${(kbAlpha * 0.95).toFixed(3)})`;
-          morphCtx.fillRect(wfLeft, ky - 3, wfW, 3.5);
+          morphCtx.fillRect(wfLeft, kyK - 3, wfW, 3.5);
 
           for (let k = 0; k < WHITE_COUNT; k++) {
             const kx = wfLeft + k * kw + 1;
             const hitHand = struckWhite.get(k);
             const keyDip = hitHand ? 2.5 : 0;
-            roundRectPath(morphCtx, kx, ky + keyDip, kw - 2, kbH - keyDip, 5);
-            const g = morphCtx.createLinearGradient(0, ky, 0, ky + kbH);
+            roundRectPath(morphCtx, kx, kyK + keyDip, kw - 2, kbH - keyDip, 5);
+            const g = morphCtx.createLinearGradient(0, kyK, 0, kyK + kbH);
             if (hitHand === 'R') {
               g.addColorStop(0, `rgba(140, 234, 255, ${kbAlpha.toFixed(3)})`);
               g.addColorStop(1, `rgba(48, 174, 238, ${kbAlpha.toFixed(3)})`);
@@ -1400,13 +1676,13 @@
 
             if (hitHand) {
               const cx = kx + (kw - 2) * 0.5;
-              const bloom = morphCtx.createRadialGradient(cx, ky, 2, cx, ky, 36);
+              const bloom = morphCtx.createRadialGradient(cx, kyK, 2, cx, kyK, 36);
               bloom.addColorStop(0, hitHand === 'R'
                 ? `rgba(128, 232, 255, ${(kbAlpha * 0.78).toFixed(3)})`
                 : `rgba(255, 202, 98, ${(kbAlpha * 0.78).toFixed(3)})`);
               bloom.addColorStop(1, 'rgba(0,0,0,0)');
               morphCtx.fillStyle = bloom;
-              morphCtx.fillRect(cx - 36, ky - 36, 72, 48);
+              morphCtx.fillRect(cx - 36, kyK - 36, 72, 48);
             }
           }
 
@@ -1414,7 +1690,7 @@
             const bw = kw * 0.58;
             const bh = kbH * 0.58;
             const bx = wfLeft + bp * kw - bw * 0.5;
-            roundRectPath(morphCtx, bx, ky, bw, bh, 4);
+            roundRectPath(morphCtx, bx, kyK, bw, bh, 4);
             morphCtx.fillStyle = `rgba(16, 21, 32, ${kbAlpha.toFixed(3)})`;
             morphCtx.fill();
             morphCtx.strokeStyle = `rgba(224, 173, 72, ${(kbAlpha * 0.28).toFixed(3)})`;
@@ -1424,13 +1700,22 @@
 
           const handsA = smoothstep(0.40, 0.46, p) * kbAlpha;
           const handsSlide = lerp(38, 0, smoothstep(0.40, 0.47, p));
+          handRigs.L = handRigs.R = null;
           if (handsA > 0.01) {
-            drawArticulatedHand(morphCtx, {
-              isRight: false, wfLeft, kw, ky, kbH, stageH: palmStageH, alpha: handsA, slideY: handsSlide, struckWhite, activeKeys: activeHandKeys,
+            // The hands stay on the screen of the device, as in the app.
+            morphCtx.save();
+            if (glideP > 0.5) {
+              morphCtx.beginPath();
+              shells.forEach(([top, bottom]) => roundRectPath(morphCtx, frameL, top, frameW, bottom - top, radius));
+              morphCtx.clip();
+            }
+            handRigs.L = drawArticulatedHand(morphCtx, {
+              isRight: false, wfLeft, kw, ky: kyK, kbH, stageH: palmStageH, alpha: handsA, slideY: handsSlide, struckWhite, activeKeys: activeHandKeys,
             });
-            drawArticulatedHand(morphCtx, {
-              isRight: true, wfLeft, kw, ky, kbH, stageH: palmStageH, alpha: handsA, slideY: handsSlide, struckWhite, activeKeys: activeHandKeys,
+            handRigs.R = drawArticulatedHand(morphCtx, {
+              isRight: true, wfLeft, kw, ky: kyK, kbH, stageH: palmStageH, alpha: handsA, slideY: handsSlide, struckWhite, activeKeys: activeHandKeys,
             });
+            morphCtx.restore();
           }
 
           // Translucent A-B Loop background band sits cleanly BEHIND the falling notes
@@ -1450,6 +1735,7 @@
             morphCtx.stroke();
             morphCtx.restore();
           }
+
         }
 
         // Authentic Concert-Engraved A4 PDF Sheet (Act 5 -> Physically Unfolds Along Center Spine Into a 2-Page Booklet & Locks Pixel-Exact Between Teacher's Gripping Hands in Act 6!)
@@ -1934,7 +2220,10 @@
           const ky = wfKbY + enterSlide + exitSlide;
           const laneTop = wfTop + enterSlide * 0.4 + exitSlide * 0.4;
 
-          if (activeMode === 0) {
+          // Each showcase fades with its weight, so moving between them is a crossfade.
+          morphCtx.save();
+          if (modeWeights[0] > 0.01) {
+            morphCtx.globalAlpha = modeWeights[0];
             const arcPairs = [
               { fromK: 0, toK: 4, hand: 'L', label: '5 → 1' },
               { fromK: 9, toK: 11, hand: 'R', label: '3 → 5' },
@@ -1975,7 +2264,9 @@
               morphCtx.fillText(ap.label, mx, yPeak - 0.5);
               morphCtx.restore();
             });
-          } else if (activeMode === 1) {
+          }
+          if (modeWeights[1] > 0.01) {
+            morphCtx.globalAlpha = modeWeights[1];
             const loopTop = laneTop + (ky - laneTop) * 0.24;
             const loopBot = laneTop + (ky - laneTop) * 0.68;
 
@@ -2026,7 +2317,9 @@
             morphCtx.fillStyle = '#fff8eb';
             morphCtx.fill();
             morphCtx.restore();
-          } else {
+          }
+          if (modeWeights[2] > 0.01) {
+            morphCtx.globalAlpha = modeWeights[2];
             const shownHands = new Set();
             struckWhite.forEach((hand, k) => {
               if (shownHands.has(hand)) return;
@@ -2094,6 +2387,8 @@
             morphCtx.fillText(isEn ? '7-day streak · Synced' : 'Chuỗi 7 ngày · iCloud', cardX + 50, cardY + 37);
             morphCtx.restore();
           }
+          morphCtx.restore();
+          drawShowcases345(ky, laneTop);
         }
       }
     }
@@ -2240,15 +2535,34 @@
   let currentP = paramP !== null ? paramP : 0;
   let targetP = currentP;
 
+  // Writes a style only when it changes: rewriting the same value on every frame still makes the
+  // browser recalculate styles for that element.
+  const lastStyle = new WeakMap();
+  function setStyle(node, prop, value) {
+    let cache = lastStyle.get(node);
+    if (!cache) { cache = {}; lastStyle.set(node, cache); }
+    if (cache[prop] === value) return;
+    cache[prop] = value;
+    node.style[prop] = value;
+  }
+  // Scenes near the scroll position are kept laid out (at opacity 0) so their pictures are already
+  // drawn when they fade in: switching from display:none to visible mid-scroll cost a long frame.
+  const SCENE_WARM = { s1: [0, 0.2], s2: [0.04, 0.5], s3: [0.33, 0.65], s4: [0.48, 0.78], s6: [0.6, 0.94], s5: [0.76, 1.01] };
+  let warmP = 0;
   function setScene(sceneEl, opacity, scale, blurPx = 0) {
     if (!sceneEl) return;
-    const active = opacity > 0.004;
+    const key = Object.keys(el.scenes).find((k) => el.scenes[k] === sceneEl);
+    const range = SCENE_WARM[key];
+    const warm = !!range && warmP >= range[0] && warmP <= range[1];
+    const active = opacity > 0.004 || warm;
     sceneEl.classList.toggle('is-active', active);
     if (!active) return;
-    sceneEl.style.opacity = opacity.toFixed(3);
-    sceneEl.style.transform = `scale(${scale.toFixed(4)})`;
+    setStyle(sceneEl, 'opacity', opacity.toFixed(3));
+    setStyle(sceneEl, 'transform', `scale(${scale.toFixed(4)})`);
     // Dynamic full-scene CSS blur forces huge Retina GPU render targets that trigger iOS WebKit OOM crashes
-    sceneEl.style.filter = (!isMobileGPU() && blurPx > 0.15) ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+    // No animated blur: changing a blur re-rasters the whole full-screen 3840 px layer on every frame,
+    // which is what made scrolling between scenes stutter. Opacity and scale stay on the compositor.
+    if (sceneEl.style.filter) sceneEl.style.filter = '';
   }
 
   function animateBeat(key, inT, outT, rm) {
@@ -2259,16 +2573,16 @@
     const visible = alpha > 0.01;
 
     beatEl.classList.toggle('is-active', visible);
-    beatEl.style.opacity = alpha.toFixed(3);
+    setStyle(beatEl, 'opacity', alpha.toFixed(3));
 
     const exitY = rm ? 0 : -outT * 24;
     if (key === 'b6') {
-      beatEl.style.transform = `translate3d(0, ${exitY.toFixed(1)}px, 0)`;
+      setStyle(beatEl, 'transform', `translate3d(0, ${exitY.toFixed(1)}px, 0)`);
     } else if (key !== 'b7') {
       const mobile = window.innerWidth <= 980;
-      beatEl.style.transform = mobile
+      setStyle(beatEl, 'transform', mobile
         ? `translate3d(0, ${exitY.toFixed(1)}px, 0)`
-        : `translate3d(0, calc(-50% + ${exitY.toFixed(1)}px), 0)`;
+        : `translate3d(0, calc(-50% + ${exitY.toFixed(1)}px), 0)`);
     }
 
     if (!visible) return;
@@ -2280,41 +2594,40 @@
 
     meta.words.forEach((wordEl) => {
       if (rm || isScreenshot) {
-        wordEl.style.transform = 'translate3d(0, 0, 0)';
-        wordEl.style.opacity = '1';
-        wordEl.style.filter = 'none';
+        setStyle(wordEl, 'transform', 'translate3d(0, 0, 0)');
+        setStyle(wordEl, 'opacity', '1');
+        setStyle(wordEl, 'filter', 'none');
         return;
       }
       const wi = parseInt(wordEl.dataset.wi, 10) || 0;
       const delay = Math.min(0.42, wi * 0.06);
       const wt = easeOutCubic(clamp01((inT - delay) / Math.max(0.25, 1 - delay)));
       const ty = lerp(112, 0, wt);
-      const bl = isMobileGPU() ? 0 : lerp(5, 0, wt);
-      wordEl.style.transform = `translate3d(0, ${ty.toFixed(1)}%, 0)`;
-      wordEl.style.opacity = clamp01(wt * 1.25).toFixed(3);
-      wordEl.style.filter = bl > 0.2 ? `blur(${bl.toFixed(1)}px)` : 'none';
+      // Transform and opacity only: a per-word blur repainted every heading on every frame.
+      setStyle(wordEl, 'transform', `translate3d(0, ${ty.toFixed(1)}%, 0)`);
+      setStyle(wordEl, 'opacity', clamp01(wt * 1.25).toFixed(3));
     });
 
     meta.bodies.forEach((bodyEl) => {
       if (rm || isScreenshot) {
-        bodyEl.style.transform = 'none';
-        bodyEl.style.opacity = '1';
+        setStyle(bodyEl, 'transform', 'none');
+        setStyle(bodyEl, 'opacity', '1');
         return;
       }
       const bt = easeOutCubic(clamp01((inT - 0.16) / 0.72));
-      bodyEl.style.transform = `translate3d(0, ${lerp(20, 0, bt).toFixed(1)}px, 0)`;
-      bodyEl.style.opacity = bt.toFixed(3);
+      setStyle(bodyEl, 'transform', `translate3d(0, ${lerp(20, 0, bt).toFixed(1)}px, 0)`);
+      setStyle(bodyEl, 'opacity', bt.toFixed(3));
     });
 
     meta.chips.forEach((chip, ci) => {
       if (rm || isScreenshot) {
-        chip.style.transform = 'none';
-        chip.style.opacity = '1';
+        setStyle(chip, 'transform', 'none');
+        setStyle(chip, 'opacity', '1');
         return;
       }
       const ct = easeOutCubic(clamp01((inT - 0.24 - ci * 0.08) / 0.56));
-      chip.style.transform = `translate3d(0, ${lerp(16, 0, ct).toFixed(1)}px, 0) scale(${lerp(0.95, 1, ct).toFixed(3)})`;
-      chip.style.opacity = ct.toFixed(3);
+      setStyle(chip, 'transform', `translate3d(0, ${lerp(16, 0, ct).toFixed(1)}px, 0) scale(${lerp(0.95, 1, ct).toFixed(3)})`);
+      setStyle(chip, 'opacity', ct.toFixed(3));
     });
   }
 
@@ -2336,6 +2649,7 @@
     el.stepPills.forEach((btn, idx) => btn.classList.toggle('is-active', idx === navIdx));
 
     // Smooth camera cross-dissolves across all 6 scenic backgrounds
+    warmP = p;
     const t12 = smoothstep(0.10, 0.16, p);   // S1 -> S2 (Acoustic -> MP3 & Falling Notes)
     const t23 = smoothstep(0.39, 0.46, p);   // S2 -> S3 (Falling Notes -> Practice)
     const t34 = smoothstep(0.54, 0.61, p);   // S3 -> S4 (Practice -> Sheet Desk)
@@ -2408,7 +2722,7 @@
       el.scenes.s6.classList.toggle('is-active', active);
       if (active) {
         el.scenes.s6.style.opacity = s6Op.toFixed(3);
-        el.scenes.s6.style.filter = (!rm && !isMobileGPU() && phoneZoom > 0.05) ? `blur(${(phoneZoom * 7.5).toFixed(1)}px)` : 'none';
+        if (el.scenes.s6.style.filter) el.scenes.s6.style.filter = '';
         if (el.layers.s6Scene) {
           el.layers.s6Scene.style.transformOrigin = '70% 60%';
           const bgSc = rm ? 1.02 : lerp(1.06, 1.01, t46) + phoneZoom * 1.25;
@@ -2449,7 +2763,12 @@
     // Story copy beats (Acts 2 -> 6)
     animateBeat('b2', smoothstep(0.13, 0.18, p), smoothstep(0.24, 0.275, p), rm);
     animateBeat('b3', smoothstep(0.28, 0.335, p), smoothstep(0.39, 0.425, p), rm);
-    animateBeat('b4', smoothstep(0.415, 0.448, p), smoothstep(0.54, 0.57, p), rm);
+    // Practice act: five beats in turn over the same console.
+    animateBeat('b4', smoothstep(0.415, 0.448, p), smoothstep(0.456, 0.460, p), rm);
+    animateBeat('b4b', smoothstep(0.460, 0.464, p), smoothstep(0.473, 0.477, p), rm);
+    animateBeat('b4c', smoothstep(0.477, 0.481, p), smoothstep(0.490, 0.494, p), rm);
+    animateBeat('b4d', smoothstep(0.494, 0.498, p), smoothstep(0.507, 0.511, p), rm);
+    animateBeat('b4e', smoothstep(0.511, 0.515, p), smoothstep(0.54, 0.57, p), rm);
     animateBeat('b5', smoothstep(0.57, 0.62, p), smoothstep(0.68, 0.71, p), rm);
     const b6In = smoothstep(0.715, 0.76, p);
     animateBeat('b6', b6In, smoothstep(0.81, 0.845, p), rm);
@@ -2519,7 +2838,7 @@
           const ct = easeOutCubic(clamp01((tailP - delay) / Math.max(0.28, 1 - delay)));
           ch.style.opacity = ct.toFixed(3);
           ch.style.transform = `translate3d(${lerp(-18, 0, ct).toFixed(1)}px, ${lerp(10, 0, ct).toFixed(1)}px, 0)`;
-          ch.style.filter = (!isMobileGPU() && ct < 0.95) ? `blur(${lerp(6, 0, ct).toFixed(1)}px)` : 'none';
+
         });
 
         if (el.objs.finaleRule) {
@@ -2545,7 +2864,7 @@
       return;
     }
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    targetP = clamp01(window.scrollY / maxScroll);
+    targetP = warpP(clamp01(window.scrollY / maxScroll));
   }
 
   function warmDecodeOffscreen() {
@@ -2559,7 +2878,7 @@
   function boot() {
     if (paramP !== null) {
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      window.scrollTo(0, maxScroll * paramP);
+      window.scrollTo(0, maxScroll * unwarpP(paramP));
       currentP = paramP;
       targetP = paramP;
     }
@@ -2610,6 +2929,17 @@
     Promise.all(beat0.map(waitImg)).then(() => {
       clearTimeout(failsafeTimer);
       dismissLoader();
+      // Decode every scene's pictures ahead of time, one after another while the page is idle: a
+      // scene coming into view then only has to be drawn, not decoded (that caused the long frames).
+      const pending = Array.from(document.querySelectorAll('.scene img')).filter((img) => !beat0.includes(img));
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 60));
+      const next = () => {
+        const img = pending.shift();
+        if (!img) return;
+        const go = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => idle(next));
+        if (img.complete) go(); else img.addEventListener('load', go, { once: true });
+      };
+      idle(next);
       setTimeout(warmDecodeOffscreen, 250);
     });
 
