@@ -189,9 +189,9 @@
       const strong = document.createElement('strong');
       strong.textContent = savedEmail;
       if (isEn) {
-        el.waitlistConfirmedMsg.append('We have recorded ', strong, ' and will notify you as soon as Etudia launches on the App Store.');
+        el.waitlistConfirmedMsg.append('We have recorded ', strong, ' and will notify you as soon as Esprivo launches on the App Store.');
       } else {
-        el.waitlistConfirmedMsg.append('Chúng tôi đã ghi nhận ', strong, ' và sẽ gửi thông báo ngay khi Etudia chính thức lên App Store.');
+        el.waitlistConfirmedMsg.append('Chúng tôi đã ghi nhận ', strong, ' và sẽ gửi thông báo ngay khi Esprivo chính thức lên App Store.');
       }
     }
     if (el.waitlistError) el.waitlistError.textContent = '';
@@ -348,8 +348,8 @@
   // Act 5 (0.55-0.69): 16 Notes Arc Into Self-Drawing Ink A4 Sheet Music
   // Act 6 (0.69-0.83): A4 Sheet Glides Into Teacher's Hands -> Golden Light
   //                    Arcs Across Grand Piano Into Student's iPhone!
-  // Act 7 (0.83-1.00): Camera Dollies Into Student's iPhone -> Etudia 5-Key
-  //                    Logo Zooms & Rotates -90° Out Into [E]TUDIA Finale!
+  // Act 7 (0.83-1.00): Camera Dollies Into Student's iPhone -> Esprivo 5-Key
+  //                    Logo Zooms & Rotates -90° Out Into [E]SPRIVO Finale!
   // =========================================================================
   const morphCtx = el.morphCanvas ? el.morphCanvas.getContext('2d') : null;
   let cW = window.innerWidth;
@@ -431,7 +431,7 @@
   }
 
   // =========================================================================
-  // PHOTOREALISTIC 3D ARTICULATED HAND RIG (Exact 1:1 port of Etudia iOS HandGuideViews.swift!)
+  // PHOTOREALISTIC 3D ARTICULATED HAND RIG (Exact 1:1 port of Esprivo iOS HandGuideViews.swift!)
   // Uses the real 6-part sculpted 3D hand sprites pre-tinted in warm honey-amber (L) & glacier sky-blue (R),
   // composited into a single offscreen layer for seamless knuckle blending with zero double-alpha darkening.
   // =========================================================================
@@ -1123,7 +1123,7 @@
         morphCtx.textBaseline = 'middle';
         morphCtx.fillStyle = `rgba(245, 214, 146, ${(discAlpha * 0.95).toFixed(3)})`;
         morphCtx.font = `700 ${Math.max(7, Math.round(curDiscR * 0.068))}px "Plus Jakarta Sans", sans-serif`;
-        morphCtx.fillText('ETUDIA', vCx, vCy - labelR * 0.42);
+        morphCtx.fillText('ESPRIVO', vCx, vCy - labelR * 0.42);
         morphCtx.fillStyle = `rgba(252, 248, 240, ${discAlpha.toFixed(3)})`;
         morphCtx.font = `600 ${Math.max(9, Math.round(curDiscR * 0.095))}px "Cormorant Garamond", Georgia, serif`;
         morphCtx.fillText('Nocturne', vCx, vCy + labelR * 0.36);
@@ -1915,7 +1915,7 @@
             morphCtx.fillStyle = `rgba(114, 104, 88, ${(inkA * 0.85).toFixed(3)})`;
             morphCtx.font = `600 ${Math.max(5.5, Math.round(7.6 * curSheetScale))}px "Plus Jakarta Sans", sans-serif`;
             morphCtx.textAlign = 'right';
-            morphCtx.fillText('ETUDIA · A4', sw * 0.5 - marginX, -sh * 0.5 + sh * 0.195);
+            morphCtx.fillText('ESPRIVO · A4', sw * 0.5 - marginX, -sh * 0.5 + sh * 0.195);
           }
 
           const fullStaffW = sw - marginX * 2;
@@ -2397,7 +2397,7 @@
     // Step A: Luminous musical notes & silky double-ribbon stream physically flow from the Teacher's A4 Sheet
     //         across the grand piano straight INTO the Student's iPhone screen (70.5%, 59.5%).
     // Step B: As her iPhone charges with golden-cyan light and the camera dollies in, a glowing golden
-    //         comet arc & expanding harmonic portal rings trace the exact Etudia Logo launching out of her phone!
+    //         comet arc & expanding harmonic portal rings trace the exact Esprivo Logo launching out of her phone!
     const studioActive = smoothstep(0.70, 0.75, p) * (1 - smoothstep(0.86, 0.91, p));
     const sheetPt = getTeacherEmitPt();
     const phonePt = getStudentPhonePt();
@@ -2496,7 +2496,7 @@
       const ctrlY = lerp(phonePt.y, endY, 0.55) - 52;
       const curU = easeInOutCubic(launchT);
 
-      // Trail curve behind the soaring Etudia logo
+      // Trail curve behind the soaring Esprivo logo
       const trailGrad = morphCtx.createLinearGradient(phonePt.x, phonePt.y, endX, endY);
       trailGrad.addColorStop(0, 'rgba(245, 216, 150, 0)');
       trailGrad.addColorStop(0.55, `rgba(245, 216, 150, ${(launchArcVis * 0.50).toFixed(3)})`);
@@ -2791,7 +2791,7 @@
 
     // =========================================================================
     // ACT 7 FINALE: PIXEL-LOCKED LOGO LAUNCH RIGHT OUT OF STUDENT'S IPHONE
-    // -> CURVED S-ARC + -90° ROTATION -> [E]TUDIA + SLOGAN + MINI PIANO!
+    // -> CURVED S-ARC + -90° ROTATION -> [E]SPRIVO + SLOGAN + MINI PIANO!
     // =========================================================================
     if (el.beats.b7) {
       const b7Active = p >= 0.795;

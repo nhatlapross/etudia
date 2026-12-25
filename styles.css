@@ -291,7 +291,7 @@ html, body {
 .cover-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(4.2rem, min(14.5vw, 23dvh), 13.8rem);
+  font-size: clamp(3.6rem, min(13.2vw, 21dvh), 12.6rem);
   font-weight: 600;
   letter-spacing: 0.10em;
   line-height: 0.92;
@@ -1320,7 +1320,7 @@ html, body {
 }
 
 /* ===========================================================
-   ACT 7: CINEMATIC LOGO LAUNCH OUT OF IPHONE -> [E]TUDIA FINALE
+   ACT 7: CINEMATIC LOGO LAUNCH OUT OF IPHONE -> [E]SPRIVO FINALE
    =========================================================== */
 .finale-center {
   position: absolute;
@@ -2146,8 +2146,8 @@ body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
   }
 
   .cover-title {
-    font-size: clamp(3.4rem, 19vw, 6.2rem);
-    letter-spacing: 0.06em;
+    font-size: clamp(3.0rem, 15.5vw, 5.6rem);
+    letter-spacing: 0.055em;
   }
 }
 
