@@ -412,7 +412,6 @@ html, body {
 .btn-lang:focus-visible,
 .btn-appstore-sm:focus-visible,
 .btn-appstore:focus-visible,
-.btn-testflight:focus-visible,
 .btn-dialog-testflight:focus-visible,
 .btn-arp:focus-visible,
 .btn-waitlist-submit:focus-visible,
@@ -1560,10 +1559,8 @@ html, body {
 .finale-actions {
   margin-top: 20px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px;
 }
 
 /* Flagship Conservatory "Download on the App Store" Button (Pure obsidian lacquer + warm ivory/gold, zero extra tags) */
@@ -1614,36 +1611,6 @@ html, body {
 
 .btn-appstore:active {
   transform: translateY(0) scale(0.985);
-}
-
-/* TestFlight primary obsidian-lacquer + brushed champagne-gold button */
-.btn-testflight {
-  border: 1px solid rgba(245, 216, 150, 0.54);
-  background: linear-gradient(168deg, #22283a 0%, #101521 56%, #1c2233 100%);
-  box-shadow:
-    0 20px 44px rgba(0, 0, 0, 0.62),
-    0 8px 26px rgba(224, 173, 72, 0.14),
-    inset 0 1px 0 rgba(255, 245, 214, 0.28),
-    inset 0 -1px 0 rgba(224, 173, 72, 0.18);
-}
-
-.btn-testflight .appstore-apple,
-.btn-testflight .appstore-kicker {
-  color: var(--gold-soft);
-}
-
-.btn-testflight:hover {
-  transform: translateY(-2px);
-  border-color: rgba(245, 216, 150, 0.86);
-  background: linear-gradient(168deg, #283047 0%, #131928 56%, #22293e 100%);
-  box-shadow:
-    0 26px 52px rgba(0, 0, 0, 0.68),
-    0 12px 34px rgba(224, 173, 72, 0.26),
-    inset 0 1px 0 rgba(255, 249, 232, 0.36);
-}
-
-.btn-testflight:hover .appstore-apple {
-  color: #fff3d1;
 }
 
 .appstore-apple {
@@ -1797,7 +1764,7 @@ dialog#download-dialog::backdrop {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  margin-top: 15px;
+  margin: 0 0 16px;
   padding: 12px 18px;
   border-radius: 11px;
   border: 1px solid rgba(245, 216, 150, 0.72);
@@ -1957,10 +1924,9 @@ dialog#download-dialog::backdrop {
 
 /* Confirmed state after submitting email — warm obsidian + champagne gold ONLY (no green!) */
 .waitlist-confirmed {
-  padding: 16px 0 18px;
-  margin-bottom: 16px;
+  padding: 14px 0 0;
+  margin-bottom: 14px;
   border-top: 1px solid rgba(245, 216, 150, 0.34);
-  border-bottom: 1px solid rgba(245, 239, 228, 0.10);
 }
 
 .waitlist-confirmed[hidden],
@@ -2269,13 +2235,13 @@ body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
   }
 
   .btn-appstore {
-    min-width: 176px;
-    gap: 10px;
-    padding: 11px 18px 11px 15px;
+    min-width: 196px;
+    gap: 11px;
+    padding: 11px 20px 11px 17px;
   }
 
   .appstore-title {
-    font-size: 1.06rem;
+    font-size: 1.08rem;
   }
 
   .waitlist-input-row {
@@ -2284,7 +2250,7 @@ body.en span[data-lang="en"], body.en a[data-lang="en"] { display: inline; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-primary, .btn-appstore, .btn-appstore-sm, .btn-testflight, .btn-dialog-testflight, .btn-lang, .btn-arp, .appstore-sheen, #corner-header, #stage-loader, .ct-char, .pulse-dot, .scroll-line, .hud-wave i {
+  .btn-primary, .btn-appstore, .btn-appstore-sm, .btn-dialog-testflight, .btn-lang, .btn-arp, .appstore-sheen, #corner-header, #stage-loader, .ct-char, .pulse-dot, .scroll-line, .hud-wave i {
     transition: none;
     animation: none;
   }
